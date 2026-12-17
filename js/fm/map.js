@@ -53,7 +53,11 @@
   place('metro', { name: '섬 바닷가 기차역 "파도역"', district: 'CORE', x: -20, z: 29,
     bld: { type: 'station', w: 12, d: 7, h: 5 }, door: [-20, 25.2], interior: 'station_in', tags: ['station', 'bench'],
     spots: [[-25, 23, ['bench', 'station'], { seat: true, face: 0 }], [-15, 23, ['bench', 'station'], { seat: true, face: 0 }], [-13, 27, ['lostfound']]],
-    desc: '나무 대합실과 녹슨 시계가 있는 작은 기차역. 섬을 한 바퀴 도는 꼬마 기차가 서고, 밤 막차가 떠나면 조용해진다' });
+    desc: '나무 대합실과 녹슨 시계가 있는 작은 기차역. 섬을 한 바퀴 도는 증기기관차 "파도호"가 서고, 밤 막차가 떠나면 조용해진다' });
+  // 🚂 파도역 승강장에 선 증기기관차 — 기관사 진우의 일터 (기관실 바닥은 places4 에서 발판으로 올림)
+  place('train', { name: '증기기관차 "파도호"', district: 'CORE', x: -13.7, z: 37.3, tags: ['engine'],
+    spots: [[-13.7, 37.3, ['engine'], { face: 0 }]],
+    desc: '파도역 종점 철길에 선 남색 증기기관차와 객차 두 량. 굴뚝에서 하얀 김이 피어오르고, 기관실에는 늘 기관사 진우가 서 있다' });
   // ── 드라마용 새 장소 ──
   place('flowershop', { name: '하나의 꽃집 "오늘의 꽃말"', district: 'CORE', x: 36, z: 6, bld: { type: 'flowershop', w: 8, d: 6, h: 4.6 }, door: [36, 9.4], interior: 'flower_in', tags: ['flowers', 'shop', 'romance'],
     spots: [[33, 10.5, ['flowers']], [39, 10.5, ['flowers', 'bench'], { seat: true, face: Math.PI }]], desc: '유리창 가득 꽃이 핀 작은 꽃집. 비 오는 날엔 문 앞에 꽃 양동이가 나란히 선다' });

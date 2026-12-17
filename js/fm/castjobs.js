@@ -55,7 +55,7 @@
     c35: ['matsuri', 15, 22, [1], ['eat_snack', 'sing', 'cheer'], '마츠리 광장 타코야키 노점', 170],
     c36: ['pub', 11, 21, [3], null, '반점 「홍등」', 200],
     c37: ['matsuri', 17, 23, [0], ['perform', 'show_off', 'cute_pose'], '마츠리 광장 마술 무대', 130],
-    c38: ['metro', 6, 15, [5, 6], ['inspect', 'look_around', 'stretch'], '기차역 기관실', 230],
+    c38: ['train', 6, 15, [5, 6], ['inspect', 'look_around', 'stretch'], '파도호 기관실', 230],
     c39: ['school', 8, 15, WD, null, '섬 초등학교', 200],
     c40: ['school', 13, 18, [5, 6], null, '섬 초등학교 미술실', 140],
   };
@@ -104,6 +104,13 @@
       if (P.interior) return { k: 'go', place: j.place, inside: true, label, work: true };
       return { k: 'go', place: j.place, tags: P.tags, acts: j.acts || ['look_around'], label, work: true };
     } catch (e) { return b; }
+  };
+
+  // 근무 블록을 실제 하루 생각(think)에 반영 — 지금은 파도호 기관실(기관사)만
+  const LIVE_JOBS = new Set(['train']);
+  Sim.jobBlock = function (v) {
+    const j = jobOf(v); if (!j || !LIVE_JOBS.has(j.place)) return null;
+    const b = Sim.block(v); return b && b.work ? b : null;
   };
 
   // 직업 이름 (프로필 · 주민 카드)

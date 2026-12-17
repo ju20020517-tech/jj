@@ -59,6 +59,117 @@
   // =========================================================
   // 🚆 파도역 — 녹색 판자벽 · 빨간 기와 · 시계탑 · 뒤쪽 승강장과 종점 철길
   // =========================================================
+  // ---------------------------------------------------------
+  // 🚂 증기기관차 "파도호" — 역 기준 좌표 (앞 = -x). 기관실 바닥 높이 CAB_Y
+  // ---------------------------------------------------------
+  const TR = { dx: 0.35, cab0: -8.1, cab1: -6.0, CAB_Y: 1.62 };
+  function puffs(n, x, y0, z, hgt, size, spread) {
+    const pos = new Float32Array(n * 3), gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const tex = PM.ctex('trainPuff', 64, 64, (c, w, h) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(250,250,250,0.9)'); gr.addColorStop(0.55, 'rgba(235,235,240,0.35)'); gr.addColorStop(1, 'rgba(235,235,240,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+    const m = new THREE.PointsMaterial({ map: tex, size, transparent: true, opacity: 0.7, depthWrite: false, sizeAttenuation: true });
+    const pt = new THREE.Points(gg, m); pt.userData.keep = true; pt.userData.noBake = true; pt.frustumCulled = false;
+    pt.onBeforeRender = () => { const t = performance.now() / 1000; for (let i = 0; i < n; i++) { const k = (t * 0.22 + i / n) % 1; pos[i * 3] = x + k * spread * 1.6 + Math.sin(t * 0.7 + i) * 0.15 * k; pos[i * 3 + 1] = y0 + k * hgt; pos[i * 3 + 2] = z + Math.sin(i * 2.3) * spread * k; } gg.attributes.position.needsUpdate = true; m.opacity = 0.85; };
+    return pt;
+  }
+  function buildTrain(g, tz) {
+    const NAVY = 0x22345a, RD = 0xb8322a, BR = 0xd8aa48, BK = 0x2a2a30, GRN = 0x2f6a52, CRM = 0xf6ecd8;
+    const tg = new THREE.Group(); tg.position.set(TR.dx, 0, tz); g.add(tg);
+    const RT = 0.41, FY = TR.CAB_Y; // 레일 윗면 · 발판 높이
+    const B = (w, h, d, c, x, y, z, r = 0.03) => add(tg, box(w, h, d, r), mat(c), x, y, z);
+    const C = (rt, rb, h, c, x, y, z, seg = 16) => add(tg, cyl(rt, rb, h, seg), mat(c), x, y, z);
+    const CX = (r, len, c, x, y, z, seg = 20) => { const o = C(r, r, len, c, x, y, z, seg); o.rotation.z = PI / 2; return o; };
+    const wheel = (x, r, z, spokes) => {
+      const w = new THREE.Group(); w.position.set(x, RT + r, z); tg.add(w);
+      const a = mesh(cyl(r, r, 0.14, 22), mat(spokes ? RD : BK), 0, 0, 0); a.rotation.x = PI / 2; w.add(a);
+      const t = mesh(cyl(r + 0.02, r + 0.02, 0.1, 22), mat(0x9aa0a8), 0, 0, Math.sign(z) * -0.04); t.rotation.x = PI / 2; w.add(t);
+      const hub = mesh(cyl(r * 0.22, r * 0.22, 0.18, 12), mat(BR), 0, 0, 0); hub.rotation.x = PI / 2; w.add(hub);
+      if (spokes) for (let i = 0; i < 6; i++) { const sp = mesh(box(0.05, r * 1.7, 0.03, 0.01), mat(0xf4e6d0), 0, 0, Math.sign(z) * 0.08); sp.rotation.z = i * PI / 6; w.add(sp); }
+    };
+    // ── 기관차 ──
+    B(7.0, 0.5, 1.2, BK, -9.6, 1.15, 0);                                   // 주 프레임
+    B(7.3, 0.1, 2.3, NAVY, -9.75, FY - 0.05, 0, 0.02);                      // 발판
+    for (const s of [-1, 1]) B(7.3, 0.22, 0.08, RD, -9.75, FY - 0.2, s * 1.12, 0.02); // 빨간 띠
+    for (const x of [-11.0, -9.6, -8.2]) for (const s of [-1, 1]) wheel(x, 0.58, s * 0.72, true);
+    for (const s of [-1, 1]) { wheel(-12.45, 0.32, s * 0.72, false); B(2.9, 0.09, 0.06, 0xc8ccd2, -9.6, RT + 0.58, s * 0.88, 0.02); B(1.5, 0.07, 0.05, 0xc8ccd2, -10.4, RT + 0.72, s * 0.92, 0.02); }
+    for (const s of [-1, 1]) { CX(0.3, 1.1, NAVY, -12.1, 1.05, s * 0.98); CX(0.32, 0.06, BR, -12.66, 1.05, s * 0.98); CX(0.32, 0.06, BR, -11.54, 1.05, s * 0.98); }
+    B(0.25, 0.55, 2.4, RD, -13.12, 1.25, 0);                                // 앞 완충대
+    for (const s of [-1, 1]) { CX(0.08, 0.3, BK, -13.35, 1.25, s * 0.78, 10); CX(0.17, 0.05, 0xc8ccd2, -13.52, 1.25, s * 0.78, 14); }
+    { const cc = add(tg, box(0.08, 0.7, 2.1, 0.02), mat(RD), -13.3, 0.78, 0); cc.rotation.z = -0.7; for (let i = -3; i <= 3; i++) { const bar = add(tg, box(0.06, 0.72, 0.05, 0.01), mat(BK), -13.28, 0.8, i * 0.28); bar.rotation.z = -0.7; } }
+    CX(0.78, 4.3, NAVY, -10.25, 2.3, 0, 28);                                // 보일러
+    for (const x of [-11.9, -10.6, -9.3, -8.3]) CX(0.8, 0.07, BR, x, 2.3, 0, 28);
+    CX(0.82, 0.95, BK, -12.85, 2.3, 0, 28);                                 // 연기실
+    CX(0.74, 0.08, 0x3a3a44, -13.34, 2.3, 0, 28); CX(0.1, 0.06, BR, -13.4, 2.3, 0, 10);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; CX(0.04, 0.05, BR, -13.38, 2.3 + Math.sin(a) * 0.6, Math.cos(a) * 0.6, 8); }
+    B(0.36, 0.34, 0.34, BK, -13.1, 3.2, 0, 0.05); lit(tg, sphere(0.15, 14, 10), 0xfff2b0, -13.3, 3.2, 0);  // 전조등
+    { const hl = new THREE.PointLight(0xffe6a0, 0.6, 7); hl.position.set(-13.8 + TR.dx, 3.1, tz); hl.userData.keep = true; g.add(hl); }
+    C(0.24, 0.3, 0.85, BK, -12.8, 3.4, 0); C(0.38, 0.3, 0.16, BK, -12.8, 3.88, 0); C(0.39, 0.39, 0.05, BR, -12.8, 3.97, 0); // 굴뚝
+    C(0.32, 0.38, 0.38, BR, -10.6, 3.18, 0); add(tg, geo('p4dome32', () => new THREE.SphereGeometry(0.32, 16, 10, 0, PI * 2, 0, PI / 2)), mat(BR), -10.6, 3.36, 0);   // 증기 돔
+    C(0.24, 0.28, 0.28, NAVY, -9.3, 3.12, 0); add(tg, geo('p4dome24', () => new THREE.SphereGeometry(0.24, 14, 8, 0, PI * 2, 0, PI / 2)), mat(NAVY), -9.3, 3.25, 0);   // 모래 돔
+    for (const s of [-1, 1]) { const rl = CX(0.035, 4.0, BR, -10.4, 2.75, s * 0.68, 8); rl.position.y = 2.72; }
+    // 기관실 (뒤가 트이고 옆으로 몸을 내밀 수 있는 창)
+    const cx0 = TR.cab0, cx1 = TR.cab1, cm = (cx0 + cx1) / 2, cl = cx1 - cx0;
+    B(0.12, 1.8, 2.3, NAVY, cx0, FY + 0.9, 0, 0.02);
+    for (const s of [-1, 1]) {
+      add(tg, geo('p4porthole', () => new THREE.CircleGeometry(0.22, 18)), AC.winMat('#ffe8b0'), cx0 - 0.07, FY + 1.35, s * 0.55).rotation.y = -PI / 2;
+      const ring = add(tg, geo('p4portring', () => new THREE.TorusGeometry(0.23, 0.04, 8, 20)), mat(BR), cx0 - 0.08, FY + 1.35, s * 0.55); ring.rotation.y = PI / 2;
+      B(cl, 0.95, 0.08, NAVY, cm, FY + 0.47, s * 1.12, 0.02);                  // 아래 벽
+      B(cl + 0.04, 0.07, 0.12, BR, cm, FY + 0.97, s * 1.12, 0.02);             // 놋쇠 손잡이 띠
+      B(0.55, 0.85, 0.08, NAVY, cx0 + 0.3, FY + 1.37, s * 1.12, 0.02);          // 앞 창틀
+      const wn = add(tg, geo('p4cabwin', () => new THREE.PlaneGeometry(0.36, 0.5)), AC.winMat('#ffe8b0'), cx0 + 0.3, FY + 1.42, s * 1.165); wn.rotation.y = s > 0 ? 0 : PI;
+      C(0.05, 0.05, 1.85, BK, cx1 - 0.05, FY + 0.93, s * 1.1, 8);              // 뒤 기둥
+      label(tg, '파도호 38', 1.1, 0.32, cm + 0.15, FY + 0.5, s * 1.17, '#d8aa48', '#22345a', s > 0 ? 0 : PI);
+    }
+    B(cl + 0.5, 0.12, 2.7, BK, cm + 0.05, FY + 1.86, 0, 0.05); B(cl + 0.52, 0.06, 2.72, RD, cm + 0.05, FY + 1.78, 0, 0.02); // 지붕
+    C(0.05, 0.07, 0.35, BR, cx0 - 0.15, FY + 2.05, 0.3, 10);                // 기적
+    // 안쪽: 화실 문 불빛 · 압력계 · 조절 레버 · 의자
+    B(0.2, 0.7, 0.9, BK, cx0 + 0.15, FY + 0.45, 0, 0.04); lit(tg, box(0.02, 0.3, 0.42, 0.02), 0xff8a30, cx0 + 0.26, FY + 0.45, 0);
+    for (const s of [-1, 1]) { add(tg, cyl(0.11, 0.11, 0.04, 16), mat(BR), cx0 + 0.09, FY + 1.05, s * 0.32).rotation.z = PI / 2; add(tg, geo('p4gauge', () => new THREE.CircleGeometry(0.09, 16)), mat(0xfffbef), cx0 + 0.115, FY + 1.05, s * 0.32).rotation.y = PI / 2; }
+    { const lv = B(0.05, 0.5, 0.05, BR, cx0 + 0.35, FY + 1.2, 0.15, 0.01); lv.rotation.z = -0.5; }
+    B(0.4, 0.5, 0.4, 0x6a4a34, cx1 - 0.35, FY + 0.25, -0.75, 0.05);
+    { const lp = new THREE.PointLight(0xff9a50, 0.5, 3.5); lp.position.set(cx0 + 0.6 + TR.dx, FY + 0.8, tz); lp.userData.keep = true; g.add(lp); }
+    // ── 석탄차 ──
+    B(3.3, 0.1, 2.3, NAVY, -4.2, FY - 0.05, 0, 0.02); B(3.0, 0.45, 1.2, BK, -4.2, 1.15, 0);
+    for (const s of [-1, 1]) B(3.3, 0.22, 0.08, RD, -4.2, FY - 0.2, s * 1.12, 0.02);
+    for (const x of [-5.1, -3.3]) for (const s of [-1, 1]) wheel(x, 0.42, s * 0.72, false);
+    add(tg, box(3.1, 1.25, 2.2, 0.08), tm('panel', NAVY), -4.2, FY + 0.62, 0);
+    for (const s of [-1, 1]) { B(3.12, 0.06, 2.22, BR, -4.2, FY + 1.22, 0, 0.02); label(tg, 'PADO', 1.3, 0.38, -4.2, FY + 0.6, s * 1.12, '#22345a', '#d8aa48', s > 0 ? 0 : PI); }
+    for (let i = 0; i < 9; i++) { const c = add(tg, geo('p4coal', () => new THREE.DodecahedronGeometry(0.36, 0)), mat(0x1c1c22), -5.3 + (i % 5) * 0.55, FY + 1.3 + (i > 4 ? 0.12 : 0), (i % 3 - 1) * 0.5); c.scale.set(1, 0.55, 1); c.rotation.y = i; }
+    // ── 객차 2량 (아래 초록 · 위 크림 · 불 켜진 창) ──
+    const coach = (x0, n) => {
+      const L2 = 5.6, x = x0 + L2 / 2;
+      B(L2 - 0.4, 0.35, 1.5, BK, x, 1.12, 0);
+      for (const bx of [-1.9, 1.9]) { B(1.5, 0.25, 1.7, 0x3a3a44, x + bx, 0.85, 0, 0.04); for (const wx of [-0.45, 0.45]) for (const s of [-1, 1]) wheel(x + bx + wx, 0.34, s * 0.72, false); }
+      add(tg, box(L2, 1.8, 2.3, 0.14), tm('siding', CRM), x, 2.2, 0);
+      add(tg, box(L2 + 0.03, 0.85, 2.33, 0.12), tm('panel', GRN), x, 1.72, 0);
+      B(L2 + 0.04, 0.06, 2.34, BR, x, 2.16, 0, 0.02);
+      for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+        const wx = x - 1.95 + i * 1.3;
+        const wn = add(tg, geo('p4coachwin', () => new THREE.PlaneGeometry(0.85, 0.62)), AC.winMat('#ffe0a0'), wx, 2.58, s * 1.165); wn.rotation.y = s > 0 ? 0 : PI;
+        B(0.95, 0.06, 0.05, 0xffffff, wx, 2.24, s * 1.17, 0.01); B(0.95, 0.06, 0.05, 0xffffff, wx, 2.92, s * 1.17, 0.01);
+      }
+      const rf = add(tg, geo('p4coachroof', () => new THREE.CylinderGeometry(1.25, 1.25, 1, 20, 1, false, -PI / 2, PI)), mat(0x4a4e58), x, 3.1, 0); rf.rotation.z = PI / 2; rf.scale.set(0.32, L2 + 0.25, 1);
+      for (const vx of [-1.6, 0, 1.6]) C(0.12, 0.14, 0.16, 0x3a3a44, x + vx, 3.5, 0, 10);
+      for (const ex of [-1, 1]) { B(0.12, 1.7, 1.2, 0x3a3a44, x + ex * (L2 / 2 + 0.06), 2.2, 0, 0.03); B(0.3, 0.1, 0.12, BK, x + ex * (L2 / 2 + 0.15), 1.2, 0, 0.02); }
+      label(tg, n + '호차', 0.6, 0.26, x + 2.45, 2.58, 1.17, '#22345a', '#f6ecd8');
+      label(tg, n + '호차', 0.6, 0.26, x + 2.45, 2.58, -1.17, '#22345a', '#f6ecd8', PI);
+    };
+    coach(-2.25, 1); coach(3.75, 2);
+    // 굴뚝 연기 + 실린더 김
+    // (구운 메시에 합쳐지지 않도록 역 그룹 바로 아래에 keep 으로 둠)
+    for (const s of [-1, 1]) g.add(puffs(5, -12.3 + TR.dx, 0.75, tz + s * 1.15, 0.9, 0.8, 0.3));
+    g.add(puffs(18, -12.8 + TR.dx, 4.05, tz, 4.6, 2.3, 0.6));
+  }
+  // 기관실 바닥 · 기관차 충돌 (월드 좌표: 역은 문이 북쪽이라 180° 돌아 있음)
+  if (P.metro && P.metro.bld) {
+    const m = P.metro, { w, d } = m.bld, ang = Math.atan2(m.door[0] - m.x, m.door[1] - m.z), ca = Math.cos(ang), sa = Math.sin(ang);
+    const sy = Math.min(T.height(m.x - w / 2, m.z), T.height(m.x + w / 2, m.z), T.height(m.x, m.z - d / 2), T.height(m.x, m.z + d / 2), T.height(m.x, m.z)) - 0.05;
+    const tz = -(d - 1.6) / 2 - 2.2 - 3.3;
+    const W = (lx, lz) => [m.x + lx * ca + lz * sa, m.z - lx * sa + lz * ca];
+    const a = W(TR.cab0 + TR.dx + 0.15, tz - 1.0), b = W(TR.cab1 + TR.dx - 0.1, tz + 1.0);
+    T.FOOTBRIDGES.push({ x0: Math.min(a[0], b[0]), x1: Math.max(a[0], b[0]), z0: Math.min(a[1], b[1]), z1: Math.max(a[1], b[1]), y: sy + TR.CAB_Y, noDeck: true });
+    for (let lx = -13; lx <= 9.6; lx += 1.2) { if (lx > -9.6 && lx < -4.7) continue; const [x, z] = W(lx + TR.dx, tz); T.addSolid(x, z, 1.0, 'train'); }
+    if (FM.DECOR && FM.DECOR.trees) { const t = FM.DECOR.trees; for (let i = t.length - 1; i >= 0; i--) { const [lx, lz] = [(t[i].x - m.x) * ca - (t[i].z - m.z) * sa, (t[i].x - m.x) * sa + (t[i].z - m.z) * ca]; if (Math.abs(lx) < 16 && lz < -3 && lz > tz - 4) t.splice(i, 1); } }
+  }
   const GREEN = 0x2f6a52, CREAM = 0xf6ecd8, RED = 0xc4553e;
   BLD.station = (p) => {
     const g = new THREE.Group(); const { w, d } = p.bld;
@@ -97,22 +208,13 @@
     for (const x of [-4.2, 0, 4.2]) bench(g, x, pz + 0.8, PI);
     for (const x of [-w / 2 - 1, w / 2 + 1]) { const s = new THREE.Group(); s.position.set(x, 0.55, pz - 0.6); g.add(s); for (const sx of [-0.7, 0.7]) s.add(mesh(cyl(0.05, 0.05, 1.8, 8), mat(0x3a3a44), sx, 0.9, 0)); label(s, '파도역  PADO', 1.6, 0.5, 0, 1.6, 0.04, '#ffffff', '#2f6a52'); label(s, '파도역  PADO', 1.6, 0.5, 0, 1.6, -0.04, '#ffffff', '#2f6a52', PI); }
     // 종점 철길: 자갈 + 침목 + 레일 + 양 끝 차막이
-    const tz = pz - 3.3, L = w + 10;
+    const tz = pz - 3.3, L = w + 16;
     g.add(tbox(L, 0.22, 2.8, 'stone', 0x9a948a, 0, 0, tz, 0.05, 2));
     for (let x = -L / 2 + 0.4; x < L / 2; x += 0.9) g.add(mesh(box(0.28, 0.1, 2.1, 0.02), tm('plank', 0x6a4a34), x, 0.26, tz));
     for (const s of [-0.62, 0.62]) g.add(mesh(box(L, 0.1, 0.1, 0.02), mat(0x9aa0a8), 0, 0.36, tz + s));
     for (const sx of [-1, 1]) { const b = new THREE.Group(); b.position.set(sx * (L / 2 - 0.3), 0, tz); g.add(b); b.add(tbox(0.5, 0.9, 1.9, 'plank', 0xd94a3a, 0, 0.2, 0, 0.05, 1)); b.add(mesh(box(0.08, 0.3, 1.9, 0.02), mat(0xffffff), -sx * 0.27, 0.75, 0)); lit(b, sphere(0.1, 10, 8), 0xff5040, -sx * 0.3, 1.25, 0); }
-    // 꼬마 기차 2량 (둥근 지붕 · 불 켜진 창)
-    const trn = new THREE.Group(); trn.position.set(-1.5, 0.42, tz); g.add(trn);
-    const car = (x, c, head) => {
-      trn.add(mesh(box(3.6, 1.5, 1.85, 0.25), tm('panel', c), x, 1.05, 0));
-      const rf = mesh(geo('p4carroof', () => new THREE.CylinderGeometry(0.95, 0.95, 3.7, 16, 1, false, -PI / 2, PI)), mat(0xf6f2ea), x, 1.8, 0); rf.rotation.z = PI / 2; rf.scale.set(0.35, 1, 1); trn.add(rf);
-      for (const wx of [-1.1, 0, 1.1]) for (const s of [-1, 1]) { const wn = mesh(geo('p4carwin', () => new THREE.PlaneGeometry(0.75, 0.6)), AC.winMat('#ffe0a0'), x + wx, 1.25, s * 0.94); wn.rotation.y = s > 0 ? 0 : PI; trn.add(wn); }
-      trn.add(mesh(box(3.65, 0.12, 1.9, 0.03), mat(0xffffff), x, 0.72, 0));
-      for (const wx of [-1.15, 1.15]) for (const s of [-0.8, 0.8]) trn.add(mesh(cyl(0.26, 0.26, 0.12, 14), mat(0x3a3a44), x + wx, 0.26, s).rotateX(PI / 2));
-      if (head) { trn.add(mesh(box(0.5, 0.9, 1.5, 0.2), tm('panel', c), x - 2.0, 0.85, 0)); lit(trn, sphere(0.15, 12, 8), 0xfff2b0, x - 2.28, 1.0, 0); trn.add(mesh(cyl(0.12, 0.16, 0.5, 10), mat(0x3a3a44), x - 1.2, 2.25, 0)); }
-    };
-    car(-2, 0x3b7bbf, true); car(1.8, 0xe9c46a);
+    // 증기기관차 "파도호" + 객차 2량 (기관사 진우가 기관실에 선다)
+    buildTrain(g, tz);
     return g;
   };
   // 🚏 동네 기차 정류장 — 작은 지붕 · 벤치 · 시간표 · 화분

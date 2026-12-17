@@ -1216,6 +1216,7 @@
   }
   function think(v) {
     let blk = block(v);
+    if (Sim.jobBlock) { try { blk = Sim.jobBlock(v, blk) || blk; } catch (e) { console.error('job', e); } }
     if (Sim.blockHook) { try { blk = Sim.blockHook(v, blk) || blk; } catch (e) { console.error('schedule', e); } }
     v.blockLabel = blk.label || '';
     if (Sim.thinkHook) { try { if (Sim.thinkHook(v, blk)) return; } catch (e) { console.error('thinkHook', e); } }
@@ -1475,7 +1476,7 @@
       if (!done && v.loc === 'island' && (v.checkT = (v.checkT || 0) - dtR) < 0) {
         v.checkT = has(v, 'CURIOUS') ? 1.2 : 2.5;
         if (FM.Soc && FM.Soc.onWalkCheck) FM.Soc.onWalkCheck(v);
-        if (has(v, 'CURIOUS') && chance(0.12) && !v.child) {
+        if (has(v, 'CURIOUS') && chance(0.12) && !v.child && !(Sim.jobBlock && Sim.jobBlock(v))) {
           const sp = SPOTS.find(s => !s.occ && s !== v.spot && Math.hypot(s.x - v.x, s.z - v.z) < D.DETECT_R);
           if (sp) { goSpot(v, sp, 'inspect'); Sim.emote(v, '❓'); }
         }
