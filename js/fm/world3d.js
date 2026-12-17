@@ -303,7 +303,7 @@
     const pl = new THREE.Mesh(new THREE.CircleGeometry(14, 48), H.soften(new THREE.MeshLambertMaterial({ color: 0xe4d6c0, map: PM.ctex('plaza2', 512, 512, (c, w, h) => { c.fillStyle = '#e8dcc6'; c.fillRect(0, 0, w, h); const cx = w / 2; for (let ring = 0; ring < 12; ring++) { const r0 = 18 + ring * 20, n = Math.round(r0 * 0.35) + 6; for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2; const v = 225 + ((i * 7 + ring * 13) % 25); c.fillStyle = ring % 3 === 2 ? `rgb(${v - 30},${v - 60},${v - 70})` : `rgb(${v},${v - 10},${v - 30})`; c.beginPath(); c.arc(cx, cx, r0 + 17, a0 + 0.02, a1 - 0.02); c.arc(cx, cx, r0 + 1, a1 - 0.02, a0 + 0.02, true); c.closePath(); c.fill(); } } }) }), 0.1));
     pl.rotation.x = -Math.PI / 2; pl.position.set(0, 6.08, 10); pl.receiveShadow = true; g.add(pl);
     // 부두 데크
-    for (const b of T.FOOTBRIDGES) { const deck = mesh(box(b.x1 - b.x0, 0.3, b.z1 - b.z0, 0.05), mat(0xc99760), (b.x0 + b.x1) / 2, (b.y !== undefined ? b.y : T.groundY((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2)) - 0.15, (b.z0 + b.z1) / 2); g.add(deck); if (b.pier) for (let z = b.z0 + 1; z < b.z1; z += 3) for (const x of [b.x0 + 0.3, b.x1 - 0.3]) g.add(mesh(cyl(0.2, 0.2, 3), mat(0x8a5a3b), x, (b.y || 1) - 1.5, z)); }
+    for (const b of T.FOOTBRIDGES) { if (b.noDeck) continue; const deck = mesh(box(b.x1 - b.x0, 0.3, b.z1 - b.z0, 0.05), mat(0xc99760), (b.x0 + b.x1) / 2, (b.y !== undefined ? b.y : T.groundY((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2)) - 0.15, (b.z0 + b.z1) / 2); g.add(deck); if (b.pier) for (let z = b.z0 + 1; z < b.z1; z += 3) for (const x of [b.x0 + 0.3, b.x1 - 0.3]) g.add(mesh(cyl(0.2, 0.2, 3), mat(0x8a5a3b), x, (b.y || 1) - 1.5, z)); }
     scene.add(PM.bake(g));
   }
 
@@ -632,7 +632,7 @@
     place(PM.decor('pocha'), 40, 81.2, Math.PI);
     for (const x of [-78, -72, -66]) place(PM.decor('stall'), x, 67, Math.PI);
     place(PM.decor('soapbox'), 7, 16);
-    place(PM.decor('lighthouse'), 72, 98);
+    // (바다 한가운데 떠 있던 흰 등대 장식은 지움 — 방파제 끝 빨간 등대 · 관제탑으로 대체)
     const fb = PM.decor('ferryBoat'); place(fb, 58, 102, 0, 0.6); dyn.ferry = fb;
     place(PM.decor('mailbox'), -41.5, -25);
     place(PM.decor('goal'), -66, 36);

@@ -57,20 +57,20 @@
   // ── 드라마용 새 장소 ──
   place('flowershop', { name: '하나의 꽃집 "오늘의 꽃말"', district: 'CORE', x: 36, z: 6, bld: { type: 'flowershop', w: 8, d: 6, h: 4.6 }, door: [36, 9.4], interior: 'flower_in', tags: ['flowers', 'shop', 'romance'],
     spots: [[33, 10.5, ['flowers']], [39, 10.5, ['flowers', 'bench'], { seat: true, face: Math.PI }]], desc: '유리창 가득 꽃이 핀 작은 꽃집. 비 오는 날엔 문 앞에 꽃 양동이가 나란히 선다' });
-  place('ctower', { name: '항구 관제탑 무전실', district: 'SOUTH', x: 38, z: 90, bld: { type: 'ctower', w: 5, d: 5, h: 11 }, door: [38, 87.1], interior: 'tower_in', tags: ['sea', 'ferry', 'quiet'],
-    spots: [[34, 86, ['sea', 'bench'], { seat: true, face: Math.PI }]], desc: '페리 터미널 옆 하얀 탑. 꼭대기 무전실에서 날씨와 배를 지킨다' });
-  place('warehouse', { name: '부두 창고 7호', district: 'SOUTH', x: -61, z: 87.5, bld: { type: 'warehouse', w: 8, d: 6, h: 5.2 }, door: [-61, 90.9], interior: 'wh_in', tags: ['secret', 'sea'],
-    spots: [[-63, 92, ['secret']]], desc: '녹슨 철문 너머 오래된 그물과 상자가 쌓인 창고. 누군가 숨겨 둔 물건이 있다' });
+  place('ctower', { name: '항구 관제탑 무전실', district: 'SOUTH', x: 69, z: 99.5, door: [69, 96.3], interior: 'tower_in', tags: ['sea', 'ferry', 'quiet'],
+    spots: [[66, 95.2, ['sea', 'bench'], { seat: true, face: Math.PI / 2 }], [72.6, 101, ['sea', 'view'], { face: 0 }]], desc: '페리 터미널 옆 하얀 탑. 꼭대기 무전실에서 날씨와 배를 지킨다' });
+  place('warehouse', { name: '부두 창고 7호', district: 'SOUTH', x: -61, z: 88, bld: { type: 'warehouse', w: 8, d: 6, h: 5.2 }, door: [-61, 84.6], interior: 'wh_in', tags: ['secret', 'sea'],
+    spots: [[-66, 86.6, ['secret']]], desc: '녹슨 철문 너머 오래된 그물과 상자가 쌓인 창고. 누군가 숨겨 둔 물건이 있다' });
   place('breakwater', { name: '방파제와 빨간 등대', district: 'SOUTH', x: 88, z: 96, tags: ['sea', 'quiet', 'romance', 'alone', 'view'],
     spots: [[88, 92, ['sea', 'alone'], { face: 0 }], [88, 104, ['sea', 'alone', 'romance'], { face: 0 }], [88.6, 112, ['sea', 'romance', 'view'], { face: 0 }]], desc: '테트라포드가 쌓인 긴 둑. 끝의 작은 빨간 등대 아래서 혼자 우는 사람이 있다' });
   place('orchard', { name: '사과 과수원', district: 'NORTH', x: -100, z: -57, tags: ['farm', 'orchard', 'season'],
     spots: [[-103, -57, ['orchard']], [-97, -57, ['orchard']], [-100, -52, ['orchard', 'bench'], { seat: true, face: Math.PI }]], desc: '사과나무 줄과 나무 사다리, 수확 상자. 가을이면 섬 전체가 사과 냄새' });
-  place('pavilion', { name: '느티나무 정자', district: 'WEST', x: -62, z: 62, tags: ['pavilion', 'elder', 'rumor', 'bench'],
-    spots: [[-63, 62, ['pavilion', 'bench'], { seat: true, face: 0 }], [-61, 62, ['pavilion', 'bench'], { seat: true, face: Math.PI }], [-62, 66.5, ['pavilion']]], desc: '큰 느티나무 아래 평상. 화투판과 소문이 함께 펼쳐지는 곳' });
-  place('treehouse', { name: '나무 위 비밀기지', district: 'WEST', x: -100, z: 16, tags: ['kids', 'secret', 'alone'],
-    spots: [[-98, 18.5, ['kids', 'secret']]], desc: '줄사다리로만 오르는 판잣집. 깃발과 비밀 상자가 있다. 어른은 못 올라간다' });
-  place('memorial', { name: '바람 언덕 추모 정원', district: 'NORTH', x: 45, z: -110, tags: ['memorial', 'quiet', 'alone', 'view'],
-    spots: [[45, -107, ['memorial', 'alone'], { face: Math.PI }], [42, -106, ['memorial', 'bench'], { seat: true, face: Math.PI }]], desc: '작은 돌과 풍경이 걸린 바람 부는 언덕. 떠난 이를 기억하는 곳' });
+  place('pavilion', { name: '느티나무 정자', district: 'WEST', x: -107, z: 67, tags: ['pavilion', 'elder', 'rumor', 'bench'],
+    spots: [[-107.8, 67, ['pavilion', 'bench'], { seat: true, face: Math.PI / 2 }], [-106.2, 67, ['pavilion', 'bench'], { seat: true, face: -Math.PI / 2 }], [-103.5, 64.5, ['pavilion']]], desc: '큰 느티나무 아래 평상. 화투판과 소문이 함께 펼쳐지는 곳' });
+  place('treehouse', { name: '나무 위 비밀기지', district: 'WEST', x: -101, z: 9, tags: ['kids', 'secret', 'alone'],
+    spots: [[-98.6, 12, ['kids', 'secret']]], desc: '줄사다리로만 오르는 판잣집. 깃발과 비밀 상자가 있다. 어른은 못 올라간다' });
+  place('memorial', { name: '바람 언덕 추모 정원', district: 'NORTH', x: 32, z: -99, tags: ['memorial', 'quiet', 'alone', 'view'],
+    spots: [[32, -98, ['memorial', 'alone'], { face: Math.PI }], [29.6, -98.6, ['memorial', 'bench'], { seat: true, face: Math.PI / 2 }]], desc: '작은 돌과 풍경이 걸린 바람 부는 언덕. 떠난 이를 기억하는 곳' });
   // (예전 방송국 자리) — 뉴스는 없어지고 섬 우체국이 들어섬. 내부 id는 저장 호환을 위해 studio 그대로
   place('studio', { name: '섬 우체국 & 빨간 우체통', district: 'CORE', x: 20, z: 29,
     bld: { type: 'post', w: 10, d: 7, h: 5.2 }, door: [20, 25.2], interior: 'studio_in', tags: ['post'],
@@ -277,6 +277,10 @@
     ['s_deck', 's_bar'], ['s_beachw', 's_pier'], ['s_pier', 's_camp'], ['n_w', 'n_onsen'], ['n_onsen', 'n_g'], ['c_plw', 'c_photo'], ['c_photo', 'c_w'], ['s_off', 's_busk'], ['s_busk', 'w_busk'], ['w_busk', 's_hall'], ['s_busk', 's_hallE'], ['g_w', 'w_farm'], ['e_ar', 'e_matsuri'], ['e_matsuri', 'e_arc'], ['c_ne1', 'e_nw'], ['e_nw', 'e_metro'], ['e_nw', 'e_photo'], ['e_nw', 'e_matS'], ['e_matS', 'e_mw'], ['e_matS', 'e_matIn'], ['e_matS', 'e_sky'], ['e_sky', 'e_x'], ['e_x', 'e_off'], ['e_x', 'e_x2'], ['e_x2', 'e_club2'], ['e_x2', 'e_matE'], ['s_bar', 's_pocha'], ['s_deck', 's_volley'], ['s_volley', 's_beach'], ['s_beachw', 's_camp'], ['s_camp', 's_beach'],
     ['e_md', 's_cot0'], ['v12f', 'v12w'], ['v12w', 's_ferry'], ['v12f', 'v13f'], ['v12f', 's_light'], ['v14f', 's_pier'], ['v15f', 's_beachw'], ['v16f', 's_beach'], ['v17f', 's_volley'], ['v17f', 's_deck'], ['v18f', 's_deck'], ['v18f', 's_bar'], ['v19f', 's_bar'], ['s_pocha', 's_cot0'], ['s_cot0', 's_cot1'], ['s_cot1', 's_cot2'], ['w_flea', 's_hbeach'], ['s_hbeach', 's_hw'], ['s_mid', 's_cen'], ['s_cen', 's_deck'],
   ];
+
+  // 새 장소로 가는 샛길
+  Object.assign(N, { o_orch: [-101, -50.5], m_mem: [30.5, -93], b_bw: [86, 89.5], p_pav: [-104, 63.5], t_th: [-99, 13.5] });
+  E.push(['g_w', 'o_orch'], ['n_tower', 'm_mem'], ['v13f', 'b_bw'], ['w_lib', 'p_pav'], ['w_ham', 't_th']);
 
   // 각 장소가 속한 기차 구역(가장 가까운 역)
   const HUB = { CORE: 'C', NORTH: 'N', WEST: 'W', EAST: 'E', SOUTH: 'S' };
