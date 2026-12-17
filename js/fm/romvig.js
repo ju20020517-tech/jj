@@ -284,6 +284,12 @@
     blue: ['closedDoor', 'insomnia', 'therapy', 'letterToSelf', 'lunchbox', 'smileAgain'],
   };
   RV.KIND = KIND;
+  // 드라마 종류 표시: 우울(blue)은 'depMid', 나머지는 'romance'
+  for (const [cat, ks] of Object.entries(KIND)) for (const k of ks) {
+    const f = D2[k]; if (!f || f._tagged) continue;
+    D2[k] = function () { const c = f.apply(this, arguments); if (c && !c.dkind) c.dkind = cat === 'blue' ? 'depMid' : 'romance'; return c; };
+    D2[k]._tagged = true;
+  }
 
   // =========================================================
   // 발생

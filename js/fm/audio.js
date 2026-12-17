@@ -206,6 +206,8 @@
       case 'step_water': noise(t, 0.12, 0.06, 900, 1); break;
       case 'step_sand': case 'step_candy': noise(t, 0.06, 0.04, 1200, 1); break;
       case 'step_grass': noise(t, 0.05, 0.025, 800, 0.8); break;
+      case 'wind': noise(t, 2.8, 0.05, 420, 0.6, sfxGain, 'lowpass'); noise(t + 0.9, 1.8, 0.03, 700, 0.8, sfxGain, 'lowpass'); break;
+      case 'heartbeat': for (const d of [0, 0.22, 0.9, 1.12]) tone(58, t + d, 0.16, 'sine', 0.22, sfxGain, 0.005, 0.12); break;
       case 'knock': for (let i = 0; i < 3; i++) { tone(160, t + i * 0.18, 0.05, 'sine', 0.3, sfxGain, 0.001, 0.05); noise(t + i * 0.18, 0.05, 0.1, 500, 2); } break;
       case 'glass': for (let i = 0; i < 8; i++) tone(2000 + Math.random() * 3000, t + i * 0.02, 0.2, 'sine', 0.06, sfxGain, 0.001, 0.4); noise(t, 0.4, 0.2, 5000, 1, sfxGain, 'highpass'); break;
       case 'bell': for (const f of [523, 659, 784]) tone(f, t, 1.8, 'sine', 0.12, sfxGain, 0.005, 2); break;

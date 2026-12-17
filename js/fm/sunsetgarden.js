@@ -364,7 +364,7 @@
       if (k === 'date' || k === 'lock') { const a = pick(couples), b = Sim.byId(partnerOf(a.id)); if (b) Cut.enqueue(k === 'date' ? date(a, b) : lock(a, b)); }
       else if (k === 'lantern') { const a = pick(vs); const fr = vs.filter(o => o !== a && fp(a, o) >= 30).slice(0, 3); if (fr.length >= 2) Cut.enqueue(lanternNight(a, fr)); }
       else if (k === 'concert') { concert(pick(vs.filter(v => Sim.canPerform(v)))); }
-      else if (k === 'comfort') { const a = vs.filter(v => (v.depression || 0) > 45).sort((x, y) => y.depression - x.depression)[0]; const b = vs.filter(o => o !== a && fp(o, a) >= 35).sort((x, y) => fp(y, a) - fp(x, a))[0]; if (a && b) Cut.enqueue(comfort(a, b)); }
+      else if (k === 'comfort') { const a = vs.filter(v => (v.depression || 0) > 45).sort((x, y) => y.depression - x.depression)[0]; const b = vs.filter(o => o !== a && fp(o, a) >= 35).sort((x, y) => fp(y, a) - fp(x, a))[0]; if (a && b) Cut.enqueue(Object.assign(comfort(a, b), { dkind: 'depMid' })); }
       else if (k === 'confess') { const a = pick(vs.filter(v => v.crush && v.crush.target && v.crush.target !== P && (v.crush.intensity || 0) >= 55)); const b = a && Sim.byId(a.crush.target); if (a && b && free(b) && Soc.runConfession) Soc.runConfession(a, b, 'sunset_cliff'); }
     } catch (e) { console.error('sunset event', e); }
   }

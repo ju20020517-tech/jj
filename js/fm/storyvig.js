@@ -107,7 +107,7 @@
       { poses: [['A', 'hug'], ['B', 'hug']], t: 1700 }, { fx: 'hearts', at: 'A' },
       { split: ['A', 'B'], caps: [`🌟 ${v.name}`, '🤝 나'], t: 2000 },
       { outcome: 'happy', endText: [`${v.name} 이야기 완결 「${TITLES[4]}」`, `${d.dream} — 이루었다!`] }];
-    const c = Object.assign({ theme: n === 3 ? 'fight' : n === 2 ? 'reunion' : n === 4 ? 'party' : 'friend', cast, beats, key: keyOf(cast) + '|story' + n, vig: true, sub: `${v.name} 이야기 ${n + 1}화`, force: true },
+    const c = Object.assign({ theme: n === 3 ? 'fight' : n === 2 ? 'reunion' : n === 4 ? 'party' : 'friend', cast, beats, key: keyOf(cast) + '|story' + n, vig: true, sub: `${v.name} 이야기 ${n + 1}화`, force: true, dkind: 'story' },
       { venue: n === 1 ? { loc: 'island', x: -72, z: -86, place: 'cliff' } : venueOf(d.place) });
     c.resolve = () => {
       const s = S().story[v.id] || (S().story[v.id] = {});
@@ -150,12 +150,12 @@
     if (id === 'storyGo' && v) {
       const n = nextEp(v);
       if (n === 3) return { text: sty(v, `${STORY[v.castId].crisis}… 어떡하지? 나 어떻게 해야 할까?`), options: [{ id: 'storyGo4', label: '🤝 "내가 같이 할게!"', arg: 'together' }, { id: 'storyGo4', label: '💪 "넌 혼자서도 할 수 있어!"', arg: 'solo' }] };
-      const c = episode(v, n); if (c) Cut.enqueue(c, true);
+      const c = episode(v, n); if (c) { c.byPlayer = true; Cut.enqueue(c, true); }
       return { text: sty(v, '고마워. …가자!'), close: true, options: [] };
     }
     if (id === 'storyGo4' && v) {
       const st = S(); st.story = st.story || {}; (st.story[v.id] = st.story[v.id] || {}).route = arg;
-      const c = episode(v, 3, arg); if (c) Cut.enqueue(c, true);
+      const c = episode(v, 3, arg); if (c) { c.byPlayer = true; Cut.enqueue(c, true); }
       return { text: sty(v, arg === 'solo' ? '…응. 해 볼게!' : '…응! 같이 가자!'), close: true, options: [] };
     }
     return oChoose.apply(this, arguments);

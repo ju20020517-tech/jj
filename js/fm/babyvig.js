@@ -395,7 +395,9 @@
     if (!c) return false;
     if (K.child) { K.child.vig = K.child.vig || {}; K.child.vig[kind] = day(); K.child.vigDay = day(); }
     lastAt.t = S().time;
-    Cut.enqueue(c, force || ps.some(p => p.id === P));
+    c.dkind = kind === 'sendOff' ? 'independence' : 'growth';
+    if (ps.some(p => p.id === P)) c.byPlayer = true;
+    Cut.enqueue(c, force || c.byPlayer);
     return true;
   }
   BV.run = run;
@@ -449,8 +451,8 @@
         if (!K) { const ad = S().villagers.filter(v => !v.child); const a = ad.find(v => Soc.genderOf(v.id) === 'F'), b = ad.find(v => Soc.genderOf(v.id) === 'M'); if (a && b && Soc.makeChild) K = Soc.makeChild(a.id, b.id); }
         if (!K) return;
         if (K.child && K.child.stage !== STAGE[k]) { K.child.stage = K.child.growth_stage = STAGE[k]; FM.bus.emit('outfit', K); }
-        if (k === 'sendOff') { const c = sendOff(Object.assign(Object.create(K), { grownUp: { parents: K.child.parents } })); c.resolve = null; return Cut.enqueue(c, true); }
-        const c = MAKE[k](K); return Cut.enqueue(c, true);
+        if (k === 'sendOff') { const c = sendOff(Object.assign(Object.create(K), { grownUp: { parents: K.child.parents } })); c.resolve = null; c.dkind = 'independence'; return Cut.enqueue(c, true); }
+        const c = MAKE[k](K); c.dkind = 'growth'; return Cut.enqueue(c, true);
       }
       return origRun(kind);
     };

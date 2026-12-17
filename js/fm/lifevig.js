@@ -327,7 +327,11 @@
   // =========================================================
   const cool = {};
   const ready = (k, hours) => { const t = S().time; if (cool[k] && t - cool[k] < hours * 60) return false; return true; };
-  const mark = k => { cool[k] = S().time; cool._any = S().time; };
+  let lastMark = null;
+  const mark = k => { cool[k] = S().time; cool._any = S().time; lastMark = k; };
+  // 드라마 종류: 섬 전체가 모이는 사건은 'event', 나머지는 'daily'
+  const EVENT_MARK = { meteor: 1, sports: 1, clean: 1, cook: 1, ugm: 1, cave: 1, lotto: 1 };
+  const EVENT_MAKE = { meteor: 1, sportsDay: 1, cleanup: 1, cookOff: 1, ugMeeting: 1, caveExplore: 1, lottery: 1 };
   const hashB = s => { let h = 7; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
   const bdayOf = v => v.bday || (hashB(v.id + 'bd') % 28) + 1;
   function tryHour(h) {
@@ -367,7 +371,7 @@
     if (FM.Ug && FM.Ug.isOpen() && h === 20 && ready('ugm', 24 * 6)) { const l = A.filter(v => v.home && v.home.startsWith('ug-')).slice(0, 4); if (l.length >= 3) { mark('ugm'); return ugMeeting(l); } }
     return null;
   }
-  FM.bus.on('hour', h => { try { const c = tryHour(h); if (c) Cut.enqueue(c); } catch (e) { console.error('lifevig', e); } });
+  FM.bus.on('hour', h => { try { lastMark = null; const c = tryHour(h); if (c) { c.dkind = c.dkind || (EVENT_MARK[lastMark] ? 'event' : lastMark === 'lhc' ? 'romance' : 'daily'); Cut.enqueue(c); } } catch (e) { console.error('lifevig', e); } });
   // 이사 환영회: 누가 입주하면
   const baseFromLog = Cut.fromLog;
   Cut.fromLog = function (e) {
@@ -390,7 +394,7 @@
       if (!Cut.playing || Cut.playing() || !Cut.queueLength() || Date.now() - lastStart < 20000) return;
       if (document.getElementById('newsShow') || (FM.UI.modalOpen && FM.UI.modalOpen()) || FM.UI.editing) return;
       const dlg = document.getElementById('dialog'); if (dlg && !dlg.hidden) return;
-      Cut.playNext();
+      if (Cut.autoNext) Cut.autoNext(); else Cut.playNext();
     } catch (e) { /* */ }
   }, 3000);
 
@@ -405,7 +409,7 @@
         const lover = () => { const a = A.find(v => Soc.genderOf(v.id) === 'F'), b = A.find(v => Soc.genderOf(v.id) === 'M'); return [a, b]; };
         const args = { twinSwap: [tw[0], tw[1], A.find(v => !tw.includes(v))], twinBirthday: tw, secretStage: tw, housewarm: [A[0], A.slice(1, 3)], cookOff: [A[0], A[1], A[2]], noise: [A[0], A[1]], wallet: [A[0], A[1]], meteor: [A.slice(0, 3)],
           wrongLetter: [A[0], A[1], A[2]], lottery: [A[0], A.slice(1, 3)], promotion: [A[0], A.slice(1, 3)], sportsDay: [A.slice(0, 4)], cleanup: [A.slice(0, 4)], lighthouseConfess: lover(), caveExplore: [A.slice(0, 3)], ugMeeting: [A.slice(0, 4)] }[k];
-        const c = MAKE[k](...args); c.resolve = null; return Cut.enqueue(c, true);
+        const c = MAKE[k](...args); c.resolve = null; c.dkind = EVENT_MAKE[k] ? 'event' : k === 'lighthouseConfess' ? 'romance' : 'daily'; return Cut.enqueue(c, true);
       }
       return origRun(kind);
     };

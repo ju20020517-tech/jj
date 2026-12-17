@@ -147,44 +147,142 @@
     for (const r of LOGCUT) if (r.type === e.type && r.re.test(e.text)) {
       const ids = (e.who || []).slice();
       const c = r.make(ids); if (!c) return null;
-      c.title = e.text; c.fromLog = true; c.key = Object.values(c.cast).map(v => v.id).sort().join('|');
+      c.title = e.text; c.fromLog = true; if (r.type === 'baby') c.dkind = 'birth'; c.key = Object.values(c.cast).map(v => v.id).sort().join('|');
       return c;
     }
     return null;
   }
 
   // ---------------------------------------------------------
-  // 큐 · 자동 재생
+  // 드라마 큐
+  //  · 조건이 맞아도 바로 틀지 않고 큐에 넣음. 우선순위가 높은 것부터
+  //  · 저절로 재생은 하루 4편까지. 나머지는 "👀 장면 보러가기" 알림으로 남음
+  //  · 같은 주민이 나오는 드라마는 하루 2편까지 (우선순위 1·2는 예외)
+  //  · 플레이어가 근처에 있을 때만 저절로 재생, 멀리 있으면 알림
+  //  · 못 본 알림은 2일 뒤 사라짐. 비밀 연쇄·주민 스토리·우울 드라마는 볼 때까지 남음
+  //  · 플레이어가 직접 일으킨 드라마(내가 나오거나 대화로 시작한 것)와 신의 툴은 바로 재생
+  //
+  //  드라마 데이터 형식
+  //   { theme, cast: { A, B, … }, beats: [ … ], dkind, place | venue, sub, outcome, resolve, branch, byPlayer }
+  //   dkind — 아래 KINDS 중 하나. 없으면 테마로 짐작
   // ---------------------------------------------------------
+  const KINDS = {
+    depMax: { p: 1, keep: true, name: '우울 맥스' }, event: { p: 1, name: '섬 사건' }, wedding: { p: 1, name: '결혼식' }, birth: { p: 1, name: '아기 탄생' }, independence: { p: 1, name: '독립' },
+    chain: { p: 2, keep: true, name: '비밀 연쇄' }, story: { p: 2, keep: true, name: '주민 스토리' }, romance: { p: 2, name: '연애' }, depMid: { p: 2, keep: true, name: '우울 알림' },
+    growth: { p: 3, name: '성장' }, relation: { p: 3, name: '관계 변화' }, season: { p: 3, name: '계절' },
+    daily: { p: 4, name: '일상' }, interact: { p: 4, name: '상호작용' }, chem: { p: 4, name: '케미' },
+  };
+  const THEME_KIND = { wedding: 'wedding', confess: 'romance', propose: 'romance', breakup: 'romance', divorce: 'romance', affair: 'romance', triangle: 'romance', reunion: 'romance', fate: 'romance', jealous: 'romance', crushEnd: 'romance',
+    fight: 'relation', makeup: 'relation', brawl: 'relation', runaway: 'relation', scam: 'event', cult: 'event', fashion: 'event', baby: 'growth' };
+  Cut.KINDS = KINDS;
+  Cut.DAILY_AUTO = 4;          // 하루에 저절로 재생되는 드라마 수
+  Cut.PER_RESIDENT = 2;        // 한 주민이 하루에 나오는 드라마 수
+  Cut.NEAR = 30;               // 이 거리(m) 안이면 "근처"
+  function classify(c) {
+    if (!c.dkind || !KINDS[c.dkind]) {
+      let k = THEME_KIND[c.theme] || null;
+      if (c.theme === 'baby' && (c.beats || []).some(b => b.stork)) k = 'birth';
+      if (!k) k = c.mine ? 'interact' : 'daily';
+      c.dkind = k;
+    }
+    c.prio = KINDS[c.dkind].p; c.keep = !!KINDS[c.dkind].keep;
+    return c;
+  }
+  Cut.classify = classify;
   const queue = [];
   const recent = new Map();
   let playing = null;
-  const busy = () => (FM.UI.modalOpen && FM.UI.modalOpen()) || FM.UI.editing || $('#newsShow') || (FM.G && FM.G.view === 'observe' && false);
+  let manual = 0;              // 신의 툴 등 직접 튼 드라마
+  let pend = null;             // 곧 저절로 재생될 예정
+  Cut.manual = fn => { manual++; try { return fn(); } finally { manual--; } };
+  const busy = () => (FM.UI.modalOpen && FM.UI.modalOpen()) || FM.UI.editing || $('#newsShow');
+  // 오늘의 기록 (저장 데이터에 들어감)
+  function today() {
+    const s = st(), d = Sim.time.day();
+    if (!s.dramaQ || s.dramaQ.day !== d) s.dramaQ = { day: d, auto: 0, vil: {} };
+    return s.dramaQ;
+  }
+  Cut.today = () => Object.assign({}, today());
+  const residents = c => Object.values(c.cast).filter(v => v && v.id !== P).map(v => v.id);
+  const sortQ = () => queue.sort((a, b) => a.prio - b.prio || a.t - b.t);
+  // 플레이어가 드라마 장소 근처에 있는지
+  function near(c) {
+    if (c.mine) return true;
+    const p = st().player; if (!p) return false;
+    let v = null; try { v = venueClear(c); } catch (e) { v = null; }
+    if (!v) return false;
+    if (v.loc !== 'island') return p.loc === v.loc;
+    if (p.loc !== 'island') return false;
+    return Math.hypot((p.x || 0) - v.x, (p.z || 0) - v.z) <= Cut.NEAR;
+  }
+  Cut.near = near;
   function enqueue(c, force) {
-    if (!c) return;
+    if (!c || !c.cast) return false;
     const now = st().time;
-    const last = recent.get(c.key + c.theme);
-    if (last !== undefined && now - last < 60) return;           // 같은 사건 중복 방지 (게임 1시간)
-    if (c.fromLog) { const lt = recent.get('theme:' + c.theme); if (lt !== undefined && now - lt < 180) return; recent.set('theme:' + c.theme, now); }
+    c.mine = Object.values(c.cast).some(v => v && v.id === P);
+    classify(c);
+    const direct = manual > 0 || c.byPlayer || (c.mine && force);
+    if (!direct) {
+      const last = recent.get(c.key + c.theme);
+      if (last !== undefined && now - last < 60) return false;           // 같은 사건 중복 방지 (게임 1시간)
+      if (c.fromLog) { const lt = recent.get('theme:' + c.theme); if (lt !== undefined && now - lt < 180) return false; recent.set('theme:' + c.theme, now); }
+      // 같은 주민은 하루 2편까지 (중요한 드라마는 예외)
+      const T = today();
+      if (c.prio >= 3 && residents(c).some(id => (T.vil[id] || 0) >= Cut.PER_RESIDENT)) return false;
+    }
     recent.set(c.key + c.theme, now);
-    const mine = Object.values(c.cast).some(v => v.id === P);
-    c.mine = mine;
+    const T = today();
+    for (const id of residents(c)) T.vil[id] = (T.vil[id] || 0) + 1;
     c.t = now; c.day = Sim.time.day();
-    queue.push(c); if (queue.length > 8) queue.shift();
+    queue.push(c);
+    sortQ();
+    // 큐가 넘치면 남겨 둘 필요가 없는 것 중 가장 덜 중요하고 오래된 것부터 버림
+    while (queue.length > 12) {
+      let j = -1;
+      for (let k = queue.length - 1; k >= 0; k--) if (!queue[k].keep && queue[k] !== c) { if (j < 0 || queue[k].prio > queue[j].prio || (queue[k].prio === queue[j].prio && queue[k].t < queue[j].t)) j = k; }
+      if (j < 0) break;
+      queue.splice(j, 1);
+    }
     badge();
-    const s = st();
-    const auto = s.flags.autoCut !== false;
-    if ((force || mine || (auto && s.speed <= 15)) && !playing && !busy()) setTimeout(() => { if (!playing && !busy()) Cut.playNext(); }, 400);
-    else if (!playing) teaser(c);
+    if (direct) {
+      // 직접 일으킨 드라마는 바로 (재생 중이면 끝난 뒤 바로)
+      c.direct = true;
+      queue.splice(queue.indexOf(c), 1); queue.unshift(c);
+      if (!playing && !busy()) setTimeout(() => { if (!playing && !busy() && queue[0] === c) Cut.playNext(); }, 400);
+      return true;
+    }
+    if (!autoNext()) if (!playing) teaser(c);
+    return true;
   }
   Cut.enqueue = enqueue;
+  // 저절로 재생: 근처 · 하루 4편 · 자동 재생 켜짐 · 빨리 감기 아님
+  function autoNext() {
+    const s = st();
+    if (!s || playing || pend || busy() || s.flags.autoCut === false || s.speed > 15) return false;
+    const dlg = $('#dialog'); if (dlg && !dlg.hidden) return false;
+    pruneQueue();
+    const d0 = queue.find(x => x.direct);
+    if (d0) { queue.splice(queue.indexOf(d0), 1); badge(); play(d0); return true; }
+    const T = today(); if (T.auto >= Cut.DAILY_AUTO) return false;
+    const c = queue.find(near); if (!c) return false;
+    pend = setTimeout(() => {
+      pend = null;
+      if (playing || busy() || !queue.includes(c)) return;
+      queue.splice(queue.indexOf(c), 1); today().auto++; badge();
+      play(c);
+    }, 400);
+    return true;
+  }
+  Cut.autoNext = autoNext;
   Cut.queueLength = () => { pruneQueue(); return queue.length; };
-  // 2일이 지난 드라마는 저절로 사라짐
+  Cut.queue = () => { pruneQueue(); return queue.slice(); };
+  // 2일이 지난 알림은 저절로 사라짐 (볼 때까지 남는 종류는 예외)
   const EXPIRE = 1440 * 2;
   Cut.EXPIRE_DAYS = 2;
-  const pruneQueue = () => { const now = st() ? st().time : 0; for (let i = queue.length - 1; i >= 0; i--) if (now - (queue[i].t || now) >= EXPIRE) queue.splice(i, 1); };
+  const pruneQueue = () => { const now = st() ? st().time : 0; for (let i = queue.length - 1; i >= 0; i--) if (!queue[i].keep && now - (queue[i].t || now) >= EXPIRE) queue.splice(i, 1); };
   Cut.pruneQueue = pruneQueue;
-  Cut.playNext = function () { pruneQueue(); const c = queue.shift(); badge(); if (c) play(c); };
+  // 직접 보기 (🎬 버튼 · 알림 · 앨범): 하루 4편에 들어가지 않음
+  Cut.playNext = function (c) { pruneQueue(); if (c && queue.includes(c)) queue.splice(queue.indexOf(c), 1); else c = queue.shift(); badge(); if (c) play(c); };
   function badge() {
     const b = $('#btnCut'); if (!b) return;
     b.dataset.badge = queue.length ? String(queue.length) : '';
@@ -193,10 +291,11 @@
   function teaser(c) {
     const el = $('#cutTeaser'); if (!el) return;
     const vs = Object.values(c.cast).slice(0, 3);
-    el.innerHTML = `<span class="ct-tag">👀 장면</span>${vs.map(v => FM.Face.img(v, 30)).join('')}<span class="ct-t">${esc(THEME[c.theme].titles[0])} — 보러가기</span>`;
+    const tag = c.prio === 1 ? '❗ 큰 사건' : c.keep ? '📌 장면' : '👀 장면';
+    el.innerHTML = `<span class="ct-tag">${tag}</span>${vs.map(v => FM.Face.img(v, 30)).join('')}<span class="ct-t">${esc(c.sub || THEME[c.theme].titles[0])} — 보러가기</span>`;
     el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
     clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 7000);
-    el.onclick = () => { el.hidden = true; if (!playing) Cut.playNext(); };
+    el.onclick = () => { el.hidden = true; if (!playing) Cut.playNext(c); };
   }
 
   // ---------------------------------------------------------
@@ -578,6 +677,25 @@
     playing = { el, c };
     const flash = (bolt) => { const f = el.querySelector('.cs-flash'); f.className = 'cs-flash'; void f.offsetWidth; f.classList.add('on'); if (bolt) f.classList.add('bolt'); };
     const scr = k => (stage && stage.actors[k] ? stage.toScreen(k) : [innerWidth / 2, innerHeight * 0.4]);
+    // 배경음 잠깐 끄기 (침묵 · 슬로)
+    let muteT = null, muted = null;
+    const mute = ms => { try { if (muted === null) muted = FM.Audio.cur; FM.Audio.cur = null; clearTimeout(muteT); muteT = setTimeout(() => { if (!done && muted) FM.Audio.play(muted); muted = null; }, ms); } catch (e) { /* 무시 */ } };
+    // 날씨 연출: 흐림 · 비 · 폭풍 · 맑음(null)
+    const weather = w => {
+      document.body.classList.remove('cine-cloud', 'cine-storm');
+      const amb = el.querySelector('.cs-amb');
+      if (!w) { ambient(amb, T.fx); return; }
+      if (w === 'cloud') { document.body.classList.add('cine-cloud'); ambient(amb, ''); }
+      else if (w === 'rain') { document.body.classList.add('cine-cloud'); ambient(amb, 'rain'); }
+      else if (w === 'storm') { document.body.classList.add('cine-cloud', 'cine-storm'); ambient(amb, 'rain'); flash(true); sfx('boom'); }
+    };
+    // 화면 전환: 꽃잎 · 물결 · 페이지 · 필름 끊김
+    const transition = kind => {
+      const d = document.createElement('div'); d.className = 'cs-trans t-' + kind;
+      if (kind === 'petals') d.innerHTML = Array.from({ length: 22 }, (_, j) => `<i style="left:${(j * 4.7) % 100}%;--d:${(j % 7) * 0.05}s">🌸</i>`).join('');
+      el.appendChild(d); sfx(kind === 'page' ? 'page' : kind === 'wave' ? 'splash' : kind === 'film' ? 'creak' : 'bird');
+      setTimeout(() => d.remove(), 1000);
+    };
     const finish = () => {
       if (done) return; done = true;
       clearInterval(typing); clearTimeout(adv);
@@ -586,10 +704,11 @@
       if (!c.replay) { try { if (c.resolve) c.resolve(c.results); } catch (e) { console.error('cut resolve', e); } try { Cut.saveAlbum && Cut.saveAlbum(c); } catch (e) { console.error('album', e); } }
       setTimeout(() => {
         try { if (stage) stage.dispose(); } catch (e) { console.error('cut dispose', e); try { FM.G.endCine(); FM.Chars.hidden = null; } catch (e2) { /* 무시 */ } }
-        el.remove(); playing = null; delete document.body.dataset.cine; document.body.classList.remove('cine-gray', 'cine-thriller', 'cine-holy', 'cine-sepia', 'cine-night');
+        el.remove(); playing = null; delete document.body.dataset.cine; document.body.classList.remove('cine-gray', 'cine-thriller', 'cine-holy', 'cine-sepia', 'cine-night', 'cine-silhouette', 'cine-cloud', 'cine-storm');
+        clearTimeout(muteT); if (muted) { try { FM.Audio.play(muted); } catch (e) { /* 무시 */ } muted = null; }
         const cur = st(); if (cur && cur.speed === 0) cur.speed = savedSpeed;
         FM.UI.paint && FM.UI.paint();
-        if (queue.length && cur.flags.autoCut !== false) setTimeout(() => { if (!playing && !busy()) Cut.playNext(); }, 1200);
+        if (queue.length) setTimeout(() => { if (!playing) autoNext(); }, 1200);
       }, 450);
     };
     let ended = false;
@@ -600,7 +719,7 @@
       if (stage) stage.shot('wide');
       const end = el.querySelector('.cs-end');
       const txt = c.endText || (c.outcome === 'happy' ? ['💕 해피 엔딩', 'Happy End'] : c.outcome === 'sad' ? ['💧 슬픈 엔딩', '...그리고 시간은 흐른다'] : c.outcome === 'comedy' ? ['🤪 막장 엔딩', '이 섬, 정말 괜찮은 걸까...?'] : ['⚡ 다음 화에 계속', 'To be continued...']);
-      end.innerHTML = `<b>${esc(txt[0])}</b><small>${esc(txt[1])}</small>`;
+      end.innerHTML = `<b>${esc(txt[0])}</b><small>${esc(txt[1])}</small>${c.preview ? `<em class="cs-preview">다음 화 — ${esc(J(c.preview))}</em>` : ''}`;
       end.hidden = false;
       if (c.outcome === 'happy') { burst(fx, innerWidth / 2, innerHeight * 0.55, ['💕', '💖', '✨', '🎉'], 18); sfx('fireworks'); }
       else if (c.outcome === 'sad') sfx('piano');
@@ -664,6 +783,8 @@
           const ex = b.expr || FM.Anim.exprOfText(text, hot) || THEME_EXPR[c.theme] || pick(['smile', null, 'happy']); curExpr[b.say] = ex; stage.expr(b.say, ex);
           for (const k2 of stage.keys) if (k2 !== b.say) { const r = REACT[ex]; if (r && Math.random() < 0.75) stage.expr(k2, pick(r)); } }
         el.classList.toggle('lines', hot);
+        box.classList.remove('b-shake', 'b-small', 'b-thought');
+        if (b.bubble) box.classList.add('b-' + b.bubble);
         if (hot) { stage && stage.shake(0.6); sfx('thud'); }
         talkBox(v.id === P ? v.name + ' (나)' : v.name, FM.Face.img(v, 64, '', curExpr[b.say]), text, hot, c.pitch && c.pitch[b.say], v);
         return;
@@ -724,6 +845,23 @@
       else if (b.soul) { const [x, y] = scr(b.soul); const d = document.createElement('div'); d.className = 'cs-soul'; d.textContent = '👻'; d.style.left = x + 'px'; d.style.top = (y + 55) + 'px'; fx.appendChild(d); setTimeout(() => d.remove(), 2600); stage && stage.shot('zoom', b.soul); sfx('drone'); wait = 2400; }
       else if (b.spark) { const [x1, y1] = scr(b.spark[0]), [x2, y2] = scr(b.spark[1]); const d = document.createElement('div'); d.className = 'cs-spark'; d.style.left = ((x1 + x2) / 2) + 'px'; d.style.top = ((y1 + y2) / 2 + 40) + 'px'; d.textContent = '⚡'; fx.appendChild(d); setTimeout(() => d.remove(), 1500); flash(true); sfx('boom'); stage && stage.shot('wide'); wait = 1400; }
       else if (b.smoke) { const [x, y] = b.at ? scr(b.at) : stage ? stage.localToScreen(0, 0.4, 0) : [innerWidth / 2, innerHeight / 2]; pop(fx, x, y + 60, '💨', 'big'); pop(fx, x + 40, y + 20, b.smoke === true ? '뿅!' : b.smoke, 'txt'); sfx('pop'); wait = 1300; }
+      // ---- 연출 태그 (연출·BGM 설계) ----
+      else if (b.cutin) {   // 컷인: 화면 가로로 인물 눈만 확대
+        const v = c.cast[b.cutin];
+        if (v) { over.innerHTML = `<div class="cs-cutin"><div class="ci-strip"><img src="${FM.Face.url(v)}"></div>${b.text ? `<b>${esc(J(b.text))}</b>` : ''}</div>`; flash(); sfx('boom'); }
+        wait = b.t || 1700; setTimeout(() => { if (!done) over.innerHTML = ''; }, wait - 80);
+      }
+      else if (b.zoomOut) { if (stage) stage.shot('top', b.zoomOut === true ? Object.keys(c.cast)[0] : b.zoomOut); wait = b.t || 2600; }
+      else if (b.slow) {   // 슬로: 2배 느리게 + 소리 빠짐
+        el.classList.add('slow'); mute(b.slow === true ? 2400 : b.slow);
+        if (stage && b.at) stage.shot('zoom', b.at);
+        wait = b.slow === true ? 2400 : b.slow; setTimeout(() => el.classList.remove('slow'), wait);
+      }
+      else if (b.silhouette !== undefined) { document.body.classList.toggle('cine-silhouette', !!b.silhouette); if (b.silhouette && stage && c.cast[b.silhouette]) stage.shot('low', b.silhouette); wait = b.t || 900; }
+      else if (b.silence) { mute(b.silence === true ? 3000 : b.silence); sfx('wind'); box.hidden = true; wait = b.silence === true ? 3000 : b.silence; }
+      else if (b.weather !== undefined) { weather(b.weather); wait = b.t || 600; }
+      else if (b.trans) { transition(b.trans); wait = 900; }
+      else if (b.bgm) { try { FM.Audio.play(b.bgm); } catch (e) { /* 무시 */ } wait = 10; }
       else if (b.outcome) { c.outcome = b.outcome; if (b.endText) c.endText = b.endText; wait = 10; }
       else if (b.wait) wait = b.wait;
       else if (b.sfx) { sfx(b.sfx); wait = 200; }
@@ -756,7 +894,7 @@
     el.onclick = () => { if (!el.classList.contains('started') || waiting) return; next(); };
     try { FM.Audio.play(c.bgm || BGM_OF[c.theme] || 'romance'); } catch (e) { /* 무시 */ }
     sfx(c.theme === 'breakup' || c.theme === 'divorce' || c.theme === 'runaway' ? 'piano' : ['affair', 'fight', 'triangle', 'brawl', 'scam', 'cult'].includes(c.theme) ? 'drone' : 'chime');
-    setTimeout(() => { el.classList.add('started'); el.querySelector('.cs-title').classList.add('gone'); if (stage) stage.shot('wide'); setTimeout(() => { if (stage) stage.snap(); next(); }, 1500); }, 2300);
+    setTimeout(() => { el.classList.add('started'); el.querySelector('.cs-title').classList.add('gone'); if (c.trans) transition(c.trans); if (stage) stage.shot('wide'); setTimeout(() => { if (stage) stage.snap(); next(); }, 1500); }, 2300);
   }
   Cut.play = play;
   Cut.fromLog = fromLog;
@@ -772,6 +910,7 @@
     const hb = $('.hud-btns');
     if (hb && !$('#btnCut')) { const b = document.createElement('button'); b.id = 'btnCut'; b.title = '장면 다시 보기'; b.textContent = '🎬'; hb.insertBefore(b, hb.firstChild); b.onclick = () => { if (queue.length) Cut.playNext(); else FM.UI.toast('🎬 아직 새 드라마가 없어요. 고백 · 이별 · 결혼 같은 사건이 생기면 여기에 쌓여요!'); }; }
     if (!$('#cutTeaser')) { const d = document.createElement('div'); d.id = 'cutTeaser'; d.hidden = true; $('#hud').appendChild(d); }
+    if (FM.Vig && FM.Vig.run && !FM.Vig.run._manual) { const r0 = FM.Vig.run; FM.Vig.run = function () { const a = arguments; return Cut.manual(() => r0.apply(this, a)); }; FM.Vig.run._manual = true; }
     FM.bus.on('majorScene', sc => { try { const c = Cut.fromScene(sc); if (c) enqueue(c, c.force); } catch (e) { console.error('cut', e); } });
     FM.bus.on('log', e => { try { const c = Cut.fromLog(e); if (c) enqueue(c, c.force); } catch (er) { console.error('cutlog', er); } });
     badge();
