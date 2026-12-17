@@ -362,7 +362,7 @@
     g.add(mesh(box(w + 1, 0.2, 0.3, 0.05), mat(0x3a7bd5), 0, 4.1, d / 2 + 0.5));
     // 에스컬레이터 출입구
     const esc = mesh(box(3, 0.2, 4, 0.05), mat(0x55595f), 0, 0.3, 0.5); esc.rotation.x = -0.35; g.add(esc);
-    roofSign(g, 'Ⓜ 센트럴 메트로 환승역', 7, 5.2, d / 2, '#3a7bd5', '#ffffff');
+    roofSign(g, 'Ⓜ 파도역 환승역', 7, 5.2, d / 2, '#3a7bd5', '#ffffff');
     const board = sign('노선도: Ⓒ센트럴 ─ Ⓝ북 · Ⓔ동 · Ⓦ서 · Ⓢ남', 4.5, 1.1, '#1a2340', '#ffd84a'); board.position.set(-w / 2 - 0.1, 2.2, 0); board.rotation.y = -Math.PI / 2; g.add(board);
     return g;
   };

@@ -162,7 +162,7 @@
       const d = Math.hypot(v.x - p.x, v.z - p.z);
       if (d > 30) { p.x = v.x + 2.5; p.z = v.z + 2.5; if (!FM.T.canWalk(p.x, p.z, p.x, p.z)) { p.x = v.x + 1; p.z = v.z; } UI.toast(`🚶 ${v.name} 근처로 이동했어요`); G().fade(0.3); }
       else G().target = { x: v.x + 1.2, z: v.z + 1.2 };
-    } else if (v.loc === 'metro') UI.toast(v.taxi ? `${v.name}은(는) 택시를 타고 약속 장소로 가는 중이에요 🚕` : `${v.name}은(는) 지하철을 타고 이동 중이에요`);
+    } else if (v.loc === 'metro') UI.toast(v.taxi ? `${v.name}은(는) 택시를 타고 약속 장소로 가는 중이에요 🚕` : `${v.name}은(는) 기차를 타고 이동 중이에요`);
     else if (FM.INTERIORS[v.loc]) {
       const I = FM.INTERIORS[v.loc];
       if (I.kind === 'room' && I.place === 'apartment') { G().observe(v.loc); }
@@ -356,7 +356,7 @@
   };
   function locName(v) {
     if (v.loc === 'island') { const d = FM.T.district(v.x, v.z); return MAP.DISTRICTS[d].short + ' 지구'; }
-    if (v.loc === 'metro') return v.taxi ? '🚕 택시' : '🚇 지하철';
+    if (v.loc === 'metro') return v.taxi ? '🚕 택시' : '🚆 기차';
     return FM.INTERIORS[v.loc] ? FM.INTERIORS[v.loc].name : v.loc;
   }
   function paintVillagers(body = $('#sideBody')) {
@@ -583,7 +583,7 @@
   }
   function paintHelp(body = $('#sideBody')) {
     body.innerHTML = `<ul class="help">
-      <li>⌨️ WASD/방향키 이동 · Shift 달리기 · <b>E/Space</b> 행동(대화·들어가기·지하철) · F 낚시 · B 곤충 채집 · C 앉기 · O 아파트 관찰 · M 지도 · 드래그 회전 · 휠 확대</li>
+      <li>⌨️ WASD/방향키 이동 · Shift 달리기 · <b>E/Space</b> 행동(대화·들어가기·기차) · F 낚시 · B 곤충 채집 · C 앉기 · O 아파트 관찰 · M 지도 · 드래그 회전 · 휠 확대</li>
       <li>📱 왼쪽 아래 조이스틱, 오른쪽 아래 버튼 · 땅을 누르면 그곳으로 걸어가요</li>
       <li>📔 <b>폰 → 다이어리</b>: 매일 바뀌는 <b>오늘의 할 일 3개</b>(코인 보상 · 다 하면 보너스), 14일 <b>달력</b>(주민 생일 · 낚시 대회 · 유성우 · 아이 성장일), <b>업적</b></li>
       <li>🗞️ 소문은 주민에게 듣거나 엿들어야 소문 수첩에 적혀요. 엿들은 소문은 가끔 헛소문! 당사자에게 <b>🔍 사실이야?</b> 하고 확인해 보세요</li>
@@ -601,7 +601,7 @@
       <li>⏱️ 1초 = 게임 1분 (속도 조절 가능). 평일 09~18시 주민들은 남쪽 오피스로 출근해요</li>
       <li>❗ 주민 머리 위 <b>고민 풍선</b>이 뜨면 말을 걸어 코칭해 주세요 (분홍=짝사랑, 붉은=질투, 보라=권태기)</li>
       <li>🏢 시티 타워 20개 창문: 💭고민 · 🟢손님 · 💤수면(꿈 훔쳐보기) · 🔥싸움 · 💖고백 결심</li>
-      <li>🚇 센트럴 환승역에서 동·서·남·북 지구로 지하철 이동 · 북쪽 고지대는 계단 → 구름다리로만 걸어갈 수 있어요</li>
+      <li>🚆 파도역에서 동·서·남·북 지구로 기차 이동 · 북쪽 고지대는 계단 → 구름다리로만 걸어갈 수 있어요</li>
       <li>💐 플레이어 연애: 호감도 80 + 설렘 70 이상일 때 '고백의 꽃다발' 선물 · 결혼: 연애 14일 + 호감도 95 + 설렘 80 + 2단계 집 + 약혼반지/청혼의 깃털</li>
       <li>🏠 방 꾸미기: 관찰 화면 → 🛠️ 방 꾸미기 (6개 레이어, 재질 8종, 색, DIY 무늬, 인테리어 코드)</li>
       <li>📋 기획서 반영 체크리스트: 저장소의 <b>SPEC_CHECKLIST.md</b></li></ul>
@@ -713,10 +713,10 @@
     });
   };
   UI.metro = function (from) {
-    modal('🚇 센트럴 메트로 — 어디로 갈까요?', `<p class="muted">동, 서, 남, 북 모든 노선은 센트럴 환승역을 거쳐요.</p><div class="grid-btn">${Object.entries(MAP.STATIONS).filter(([k]) => k !== from).map(([k, s]) => `<button data-s="${k}">Ⓜ ${esc(s.name)}<small>${MAP.DISTRICTS[s.district].name}</small></button>`).join('')}</div>`, b => b.querySelectorAll('[data-s]').forEach(x => x.onclick = () => {
+    modal('🚆 파도역 — 어디로 갈까요?', `<p class="muted">동, 서, 남, 북 모든 노선은 파도역을 거쳐요.</p><div class="grid-btn">${Object.entries(MAP.STATIONS).filter(([k]) => k !== from).map(([k, s]) => `<button data-s="${k}">Ⓜ ${esc(s.name)}<small>${MAP.DISTRICTS[s.district].name}</small></button>`).join('')}</div>`, b => b.querySelectorAll('[data-s]').forEach(x => x.onclick = () => {
       const s = MAP.STATIONS[x.dataset.s], p = st().player;
       closeModal(); G().fade(0.6);
-      setTimeout(() => { p.x = s.x + 1; p.z = s.z + 2.5; Sim.get().time += from !== 'C' && x.dataset.s !== 'C' ? 6 : 3; UI.toast(`🚇 ${s.name} 도착!`); }, 250);
+      setTimeout(() => { p.x = s.x + 1; p.z = s.z + 2.5; Sim.get().time += from !== 'C' && x.dataset.s !== 'C' ? 6 : 3; UI.toast(`🚆 ${s.name} 도착!`); }, 250);
     }));
   };
   UI.apartmentMenu = function () {

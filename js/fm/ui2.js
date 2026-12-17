@@ -20,7 +20,7 @@
 
   function locName(v) {
     if (v.loc === 'island') { const d = FM.T.district(v.x, v.z); return FM.MAP.DISTRICTS[d].short + ' 지구'; }
-    if (v.loc === 'metro') return v.taxi ? '택시' : '지하철';
+    if (v.loc === 'metro') return v.taxi ? '택시' : '기차';
     return FM.INTERIORS[v.loc] ? FM.INTERIORS[v.loc].name : v.loc;
   }
   const homeName = id => (FM.INTERIORS[id] ? FM.INTERIORS[id].name : '없음');

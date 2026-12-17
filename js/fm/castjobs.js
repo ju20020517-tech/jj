@@ -18,7 +18,7 @@
   // [근무지 장소 id, 시작, 끝, 쉬는 요일(0=월 … 6=일), 하는 일, 근무지 이름, 일당]
   const WD = [5, 6];
   const JOBS = {
-    c01: ['cliff', 8, 16, WD, ['water_flowers', 'smell_flower', 'pull_weeds'], '노을 정원 꽃 가판대', 160],
+    c01: ['flowershop', 8, 16, WD, ['water_flowers', 'smell_flower', 'pull_weeds'], '하나의 꽃집 (주말엔 노을 정원 가판대)', 160],
     c02: ['conv', 15, 22, [2], null, '24시 편의점', 150],
     c03: ['observatory', 20, 25, [0], ['stargaze', 'fortune', 'candle'], '별빛 천문대 타로 부스', 170],
     c04: ['teahouse', 11, 19, [0], null, '달빛 차관', 210],
@@ -40,9 +40,9 @@
     c20: ['library', 10, 18, [2, 6], null, '시립 도서관 헌책 코너', 150],
     c21: ['club', 21, 28, [0, 1], null, '라이브 클럽 "더 베이스먼트" DJ 부스', 230],
     c22: ['park', 7, 15, WD, ['water_flowers', 'pull_weeds', 'sweep'], '센트럴 파크 정원 관리', 170],
-    c23: ['ferry', 8, 17, WD, ['look_around', 'watch_sea'], '페리 터미널 관제실', 220],
+    c23: ['ctower', 8, 17, WD, ['look_around', 'watch_sea'], '항구 관제탑 무전실', 220],
     c24: ['alley', 10, 17, [4], ['paint', 'sketch', 'look_around'], '미식 골목 벽화 작업', 150],
-    c25: ['farm', 7, 15, [5], ['water_flowers', 'pull_weeds', 'eat_snack'], '주민 텃밭 과수원', 140],
+    c25: ['orchard', 7, 15, [5], ['water_flowers', 'pull_weeds', 'eat_snack'], '사과 과수원', 140],
     c26: ['ferry', 6, 15, [6], ['look_around', 'watch_sea', 'polite_bow'], '페리 선착장 (선장)', 240],
     c27: ['photo', 10, 19, [3], null, '추억 사진관 "포토 블루"', 140],
     c28: ['medical', 9, 18, WD, null, '메디컬 센터 24시 약국', 200],
@@ -55,7 +55,7 @@
     c35: ['matsuri', 15, 22, [1], ['eat_snack', 'sing', 'cheer'], '마츠리 광장 타코야키 노점', 170],
     c36: ['pub', 11, 21, [3], null, '반점 「홍등」', 200],
     c37: ['matsuri', 17, 23, [0], ['perform', 'show_off', 'cute_pose'], '마츠리 광장 마술 무대', 130],
-    c38: ['metro', 6, 15, [5, 6], ['inspect', 'look_around', 'stretch'], '지하철역 기관실', 230],
+    c38: ['metro', 6, 15, [5, 6], ['inspect', 'look_around', 'stretch'], '기차역 기관실', 230],
     c39: ['school', 8, 15, WD, null, '섬 초등학교', 200],
     c40: ['school', 13, 18, [5, 6], null, '섬 초등학교 미술실', 140],
   };

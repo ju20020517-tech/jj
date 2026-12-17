@@ -107,7 +107,7 @@
     if (!v.sched) return null;
     const d = Sim.time.day(), h0 = Sim.time.hour(); let h;
     if (v.sched.day === d && h0 >= 5) h = h0; else if (v.sched.day === d - 1 && h0 < 5) h = h0 + 24; else return null;   // 자정 넘긴 클럽 · 천문대 일정
-    // 약속 시간에 맞춰 이동 시간만큼 미리 출발 (걸어서 분당 1.35m, 멀면 지하철)
+    // 약속 시간에 맞춰 이동 시간만큼 미리 출발 (걸어서 분당 1.35m, 멀면 기차)
     return v.sched.slots.find(s => h >= s.from - travelH(v, s.place) && h < s.to) || null;
   };
   const venueOf = loc => { const I = FM.INTERIORS[loc]; return I && I.kind === 'venue' ? I : null; };

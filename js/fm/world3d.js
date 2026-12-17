@@ -636,7 +636,7 @@
     const fb = PM.decor('ferryBoat'); place(fb, 58, 102, 0, 0.6); dyn.ferry = fb;
     place(PM.decor('mailbox'), -41.5, -25);
     place(PM.decor('goal'), -66, 36);
-    // 지하철 출구
+    // 기차 출구
     for (const [k, s] of Object.entries(MAP.STATIONS)) if (k !== 'C') place(PM.BLD.exitStation(s.name), s.x, s.z, 0);
     // 비둘기
     const pg = new THREE.Group();

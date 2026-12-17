@@ -438,7 +438,7 @@
     { id: 'lostfound', name: '분실물 센터', w: 0.3, cond: () => inH(hour(), 8, 20), run() {
       const v = pick(who(v => at(v, 'metro', 15) || has(v, 'ARTISTIC'))); if (!v) return;
       Sim.scene({ title: '분실물 센터', actors: { A: v }, steps: [{ go: 'A', to: { place: 'metro', spot: 'lostfound' } }, { pose: 'A', p: 'crouch', t: 1.5 }, { do: () => { v.status.hatOverride = pick(['crown', 'nightcap', 'straw', 'bow', 'bucket']); v.status.hatUntil = day() + 3; emit('outfit', v); } }, { say: 'A', text: L.say(v, 'lostHat', {}, true), t: 3 }, { emote: 'A', e: '😎' }] });
-      Sim.log('quirk', `🎩 ${v.name}이(가) 지하철 분실물 센터에서 괴상한 모자를 주워 쓰고 만족해해요.`, [v.id], 1);
+      Sim.log('quirk', `🎩 ${v.name}이(가) 기차 분실물 센터에서 괴상한 모자를 주워 쓰고 만족해해요.`, [v.id], 1);
     } },
     // ---------------- 동쪽 번화가 ----------------
     { id: 'billfight', name: '계산서 육탄전', w: 0.4, cond: () => inH(hour(), 18, 23), run() {

@@ -68,7 +68,7 @@
   };
 
   // =========================================================
-  // 센트럴 메트로 — 둥근 아치 지붕 승강장
+  // 파도역 — 둥근 아치 지붕 승강장
   // =========================================================
   BLD.station = (p) => {
     const g = new THREE.Group(); const { w, d } = p.bld;
@@ -79,7 +79,7 @@
     vault.rotation.z = Math.PI / 2; vault.material.side = THREE.DoubleSide; vault.scale.set(0.45, 1, 1); g.add(vault);
     const esc = mesh(box(3, 0.2, 4, 0.05), mat(0x55595f), 0, 0.5, 0.5); esc.rotation.x = -0.35; g.add(esc);
     for (const s of [-1, 1]) g.add(mesh(box(0.15, 0.9, 4, 0.05), glass(0xbfe8ff), s * 1.6, 1.0, 0.5).rotateX(-0.35));
-    sign(g, 'Ⓜ 센트럴 메트로 환승역', 6.5, 5.8, d / 2 - 0.2, '#3a7bd5', '#ffffff');
+    sign(g, 'Ⓜ 파도역 환승역', 6.5, 5.8, d / 2 - 0.2, '#3a7bd5', '#ffffff');
     const board = PM.sign('노선도: Ⓒ센트럴 ─ Ⓝ북 · Ⓔ동 · Ⓦ서 · Ⓢ남', 4.5, 1.1, '#1a2340', '#ffd84a'); board.position.set(-w / 2 - 0.1, 2.2, 0); board.rotation.y = -Math.PI / 2; g.add(board);
     for (const x of [-3.5, 3.5]) { const pl = K.planter(0xe0d0b8, 0xffd84a); pl.position.set(x, 0.5, d / 2 - 0.9); g.add(pl); }
     return g;

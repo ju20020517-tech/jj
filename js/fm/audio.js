@@ -80,7 +80,7 @@
     morning:  { name: '상쾌한 아침', bpm: 108, chords: [[60, 64, 67], [67, 71, 74], [65, 69, 72], [67, 71, 74]], mel: 'arp', inst: 'sine', pad: true },
     rain:     { name: '빗소리 피아노', bpm: 64, chords: [[57, 60, 64], [53, 57, 60], [55, 59, 62], [57, 60, 64]], mel: 'piano', inst: 'triangle', quiet: true, rain: true },
     market:   { name: '야시장 골목', bpm: 104, chords: [[62, 65, 69], [60, 64, 67], [57, 60, 64], [60, 64, 67]], mel: 'penta', inst: 'triangle', drums: 'soft', bass: true },
-    subway:   { name: '지하철 환승', bpm: 118, chords: [[57, 60, 64], [53, 57, 60], [55, 59, 62], [57, 60, 64]], mel: 'club', inst: 'sawtooth', drums: 'soft', quiet: true },
+    subway:   { name: '기차 환승', bpm: 118, chords: [[57, 60, 64], [53, 57, 60], [55, 59, 62], [57, 60, 64]], mel: 'club', inst: 'sawtooth', drums: 'soft', quiet: true },
   };
   Au.TRACKS = TRACKS;
   // 장소 · 시간 · 날씨에 맞는 BGM 고르기

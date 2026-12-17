@@ -1,7 +1,7 @@
 /* =========================================================
  *  시뮬레이션 코어
  *  - 시간/날씨, 주민 생성(4레이어 성격), 스탯 가중치 융합
- *  - 길 찾기(도로 그래프 + 지하철), 실내/실외 이동
+ *  - 길 찾기(도로 그래프 + 기차), 실내/실외 이동
  *  - 24시간 스케줄, 행동 두뇌(스마트 오브젝트 우선순위), 장면(Scene) 엔진
  *  THREE 없이도 동작 (Node 테스트 가능)
  * ========================================================= */
@@ -237,7 +237,7 @@
   Sim.interiorSize = interiorSize;
 
   // ---------------------------------------------------------
-  // 경로 계획 (걷기 / 실내 출입 / 지하철)
+  // 경로 계획 (걷기 / 실내 출입 / 기차)
   // ---------------------------------------------------------
   function islandLegs(ax, az, bx, bz, opts = {}) {
     const legs = [];
@@ -261,7 +261,7 @@
       const A = MAP.STATIONS[sa.id], B = MAP.STATIONS[sb.id];
       legs.push({ k: 'walk', pts: graphPath(ax, az, A.x, A.z).pts });
       if (sa.id !== 'C' && sb.id !== 'C') {
-        // 모든 주민이 반드시 거쳐 가는 센트럴 환승역 — 잠깐 지상으로 나와 환승
+        // 모든 주민이 반드시 거쳐 가는 파도역 — 잠깐 지상으로 나와 환승
         const C = MAP.STATIONS.C;
         legs.push({ k: 'ride', from: sa.id, to: 'C', t: 3 });
         legs.push({ k: 'walk', pts: [[C.x + 2.5, C.z - 1.5], [C.x, C.z]] });
@@ -1031,10 +1031,10 @@
         if (has(v, 'ATHLETIC') || has(v, 'DILIGENT') || has(v, 'EARLY_BIRD') || has(v, 'FITNESS')) return { k: 'go', place: 'plaza', tags: ['plaza'], acts: ['jog', 'stretch', 'morning_stretch'], label: '아파트 기상 ➔ 광장 조깅' };
         return { k: 'home', acts: ['cook', 'breakfast'], label: '아침 식사' };
       }
-      if (inH(h, 8.5, 9)) return { k: 'commute', to: 'office', label: '지하철역 이용 (남쪽 오피스로 출근)' };
+      if (inH(h, 8.5, 9)) return { k: 'commute', to: 'office', label: '기차역 이용 (남쪽 오피스로 출근)' };
       if (inH(h, 9, 12) || inH(h, 13, 18)) return { k: 'work', place: 'office', label: '오피스 타워 근무' };
       if (inH(h, 12, 13)) return { k: 'go', district: 'SOUTH', tags: ['pocha', 'sand', 'deck'], acts: ['eat_snack', 'watch_sea'], label: '12:00 해변/포장마차 점심' };
-      if (inH(h, 18, 19)) return { k: 'commute', to: 'home', label: '퇴근길 지하철역 집결' };
+      if (inH(h, 18, 19)) return { k: 'commute', to: 'home', label: '퇴근길 기차역 집결' };
     }
     if (!we && v.job === 'freelance' && (inH(h, 10, 12) || inH(h, 14, 16))) return { k: 'home', acts: ['work_home'], label: '재택 근무' };
     // 저녁/밤

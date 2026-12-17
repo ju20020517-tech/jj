@@ -46,7 +46,7 @@
   Gd.whereIs = function (v) {
     if (!v) return null;
     if (v.loc === 'island') return { x: v.x, z: v.z, label: MAP.DISTRICTS[FM.T.district(v.x, v.z)].short + ' 지구 야외', outdoor: true };
-    if (v.loc === 'metro') { const s = MAP.STATIONS.C; return { x: s.x, z: s.z + 2, label: '지하철 안 (센트럴역에서 기다려 보세요)', place: 'metro' }; }
+    if (v.loc === 'metro') { const s = MAP.STATIONS.C; return { x: s.x, z: s.z + 2, label: '기차 안 (센트럴역에서 기다려 보세요)', place: 'metro' }; }
     const I = FM.INTERIORS[v.loc];
     if (!I) return null;
     const f = Gd.placeFront(I.place) || { x: 0, z: 0 };
