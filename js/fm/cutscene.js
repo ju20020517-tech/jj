@@ -723,7 +723,7 @@
       end.hidden = false;
       if (c.outcome === 'happy') { burst(fx, innerWidth / 2, innerHeight * 0.55, ['💕', '💖', '✨', '🎉'], 18); sfx('fireworks'); }
       else if (c.outcome === 'sad') sfx('piano');
-      adv = setTimeout(finish, 3200);
+      adv = setTimeout(finish, c.preview ? 5000 : 3200);
     };
     const talkBox = (name, faceHtml, text, hot, pitch, speaker) => {
       full = J(text);
