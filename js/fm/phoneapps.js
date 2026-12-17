@@ -125,7 +125,6 @@
     return `${e ? `<div class="pa-card pa-ncard" id="paSwipe"><button class="pa-nav l" data-ns="-1">‹</button><button class="pa-nav r" data-ns="1">›</button>${hero}<div class="pa-nbody"><span class="pa-tag">${idx.n === 0 ? '오늘의 톱뉴스' : '섬 소식'}</span><div class="pa-qt">${esc(e.text)}</div><div class="pa-sub">${e.day}일차 ${esc(e.hm || '')}</div></div></div>` : '<div class="pa-card pa-empty">아직 들은 소문이 없어요<div class="pa-sub">주민과 이야기하거나, 수다 떠는 주민 곁에 가 보세요 👂</div></div>'}
       <div class="pa-dots">${dots}</div>
       ${upcoming().map(t => `<div class="pa-todo"><span>${esc(t)}</span></div>`).join('')}
-      <div class="pa-acts" style="margin-top:6px"><button class="on" id="paTv">📺 뉴스 방송 보기</button></div>
       ${foot('news', '📋 전체 소식 · 랭킹')}`;
   }
   function bindNews(body) {

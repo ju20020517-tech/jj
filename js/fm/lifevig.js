@@ -95,7 +95,7 @@
       { move: ['A', 0.3, 1.2], run: true, t: 1100 }, { poses: [['A', 'hug'], ['B', 'hug']], t: 1700 }, { say: 'A', text: sty(F, '흐앙~ 와 줬구나! 바쁘다더니!') },
       { fx: 'hearts', at: 'A' }, { unprop: 'pd' }, { outcome: 'happy', endText: ['🎤 몰래 보러 간 무대', '맨 뒷자리의 첫 번째 팬'] },
     ];
-    const c = mk('twins', cast, beats, { venue: { loc: 'studio_in' }, slots: { A: [0, -0.4], B: [0.3, 2.2] }, sub: '몰래 보러 간 무대' });
+    const c = mk('twins', cast, beats, { venue: { loc: 'club_in' }, slots: { A: [0, -0.4], B: [0.3, 2.2] }, sub: '몰래 보러 간 무대' });
     c.resolve = () => { friends(F, M, 10, 8, '응원'); F.mood = Math.min(100, (F.mood || 50) + 25); mem(F, 'gift', `${M.name} 오빠가 내 무대를 몰래 보러 왔어`); logD(`🎤 ${F.name}의 쇼케이스 객석 맨 뒤에서 몰래 응원하던 ${M.name}이(가) 들켰어요`, [F.id, M.id]); };
     return c;
   }

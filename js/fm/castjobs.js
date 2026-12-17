@@ -49,7 +49,7 @@
     c29: ['waterfall', 9, 16, [0], ['look_around', 'alone_sit', 'observe_bugs'], '망각의 수련 폭포 숲길', 160],
     c30: ['mall', 11, 20, [2], null, '플래티넘 타워 편집숍', 250],
     c31: ['beachbar', 11, 19, [0], ['cheer', 'eat_snack', 'look_around'], '해변 떡볶이 푸드트럭', 180],
-    c32: ['studio', 13, 20, [6], null, '방송국 연습실', 120],
+    c32: ['busk', 13, 20, [6], null, '버스킹 무대 연습', 120],
     c33: ['cathedral', 8, 17, [6], null, '대성당 (관리 집사)', 210],
     c34: ['onsen', 14, 22, [2], null, '온천 마사지실', 200],
     c35: ['matsuri', 15, 22, [1], ['eat_snack', 'sing', 'cheer'], '마츠리 광장 타코야키 노점', 170],

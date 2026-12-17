@@ -1035,7 +1035,6 @@
       if (inH(h, 9, 12) || inH(h, 13, 18)) return { k: 'work', place: 'office', label: '오피스 타워 근무' };
       if (inH(h, 12, 13)) return { k: 'go', district: 'SOUTH', tags: ['pocha', 'sand', 'deck'], acts: ['eat_snack', 'watch_sea'], label: '12:00 해변/포장마차 점심' };
       if (inH(h, 18, 19)) return { k: 'commute', to: 'home', label: '퇴근길 지하철역 집결' };
-      if (inH(h, 19, 19.5)) return { k: 'go', place: 'studio', tags: ['news'], acts: ['look_around'], label: '광장 전광판 뉴스 시청' };
     }
     if (!we && v.job === 'freelance' && (inH(h, 10, 12) || inH(h, 14, 16))) return { k: 'home', acts: ['work_home'], label: '재택 근무' };
     // 저녁/밤

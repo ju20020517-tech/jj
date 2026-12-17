@@ -497,10 +497,10 @@
   function breaking(e) {
     const bx = $('#breaking'); if (!bx) return;
     const people = (e.who || []).map(who).filter(Boolean).slice(0, 2);
-    bx.innerHTML = `<span class="bk-tag">속보</span>${people.map(v => face(v, 28)).join('')}<span class="bk-t">${esc(J(e.text))}</span>`;
+    bx.innerHTML = `<span class="bk-tag">섬 소식</span>${people.map(v => face(v, 28)).join('')}<span class="bk-t">${esc(J(e.text))}</span>`;
     bx.hidden = false; bx.classList.remove('in'); void bx.offsetWidth; bx.classList.add('in');
     clearTimeout(bx._t); bx._t = setTimeout(() => { bx.hidden = true; }, 6500);
-    bx.onclick = () => { bx.hidden = true; FM.UI.newsShow({ day: e.day, hm: e.hm, cards: [{ text: e.text.replace(/^[^\s]+\s/, ''), who: e.who || [], icon: (e.text.match(/^(\S+)\s/) || [])[1] || '📰' }], anchorId: (FM.Ev && FM.Ev.staffById('s_anchor') ? 's_anchor' : (st().villagers.find(v => v.job === 'anchor') || {}).id), special: true }); };
+    bx.onclick = () => { bx.hidden = true; };
   }
   const BREAK_TYPES = { couple: 1, breakup: 1, wedding: 1, engage: 1, baby: 1, affair: 1, triangle: 1, confess: 1, divorce: 1 };
 
@@ -514,15 +514,11 @@
     const last = s.news[s.news.length - 1];
     const rk = (arr, f) => (arr || []).map((x, i) => { const v = s.villagers.find(o => o.name === x.name); return `<span>${i + 1}. ${v ? face(v, 22) : ''} ${esc(x.name)}${f ? ` <small>${f(x)}</small>` : ''}</span>`; }).join('') || '<span class="muted">-</span>';
     body.innerHTML = `
-      <button class="news-hero" id="nsPlay"><span class="tv">📺</span><span><b>찐구모아 뉴스 보기</b><small>${last ? `${last.day}일차 ${last.hm} 방송${unseen() ? ` · 새 방송 ${unseen()}개` : ''}` : '첫 방송은 9시! 지금은 특별 방송'}</small></span></button>
-      <button class="btn small ghost" id="nsArc" style="width:100%;margin:4px 0 8px">📼 지난 방송 다시 보기</button>
       <h4>🏆 섬 랭킹</h4>
       <div class="rank2"><div><b>👑 인싸</b>${rk(R.insider)}</div><div><b>💰 부자</b>${rk(R.rich)}</div><div><b>💘 설렘 유발자</b>${rk(R.love)}</div><div><b>💸 빚쟁이</b>${rk((R.debt || []).filter(x => x.val > 0), x => x.val)}</div></div>
       ${s.album && s.album.length ? `<h4>📸 앨범</h4><ul class="list">${s.album.map(a => `<li>${a.day}일차 · ${esc(J(a.title))} (${a.who.length}명)</li>`).join('')}</ul>` : ''}
       <h4>🗞️ 섬 소식</h4><div class="chips">${Object.entries(types).map(([k, v]) => `<button data-f="${k}" class="${nf === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <div class="log2">${logs.map(e => { const ppl = (e.who || []).map(who).filter(Boolean).slice(0, 2); return `<div class="lg ${e.imp >= 2 ? 'hi' : ''}"><div class="lg-f">${ppl.map(v => face(v, 30)).join('') || '<span class="lg-i">📰</span>'}</div><div><small>${e.day}일 ${e.hm}</small><span>${esc(e.text)}</span></div></div>`; }).join('') || '<p class="muted">아직 소식이 없어요</p>'}</div>`;
-    body.querySelector('#nsPlay').onclick = () => UI.newsShow();
-    body.querySelector('#nsArc').onclick = () => newsArchive();
     body.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { nf = b.dataset.f; UI.pn(body); });
   };
 
@@ -535,23 +531,19 @@
     if (hb && !$('#btnNews')) {
       const mk = (id, t, txt) => { const b = document.createElement('button'); b.id = id; b.title = t; b.textContent = txt; hb.insertBefore(b, hb.firstChild); return b; };
       mk('btnHome', '우리 집 꾸미기 (H)', '🏠');
-      mk('btnNews', '찐구모아 뉴스 (N)', '📺');
     }
     if (!$('#breaking')) { const d = document.createElement('div'); d.id = 'breaking'; d.hidden = true; $('#hud').appendChild(d); }
     origInit();
-    $('#btnNews').onclick = () => UI.newsShow();
     if ($('#hudTitle')) $('#hudTitle').onclick = () => UI.toTitle();
     $('#btnHome').onclick = () => UI.myHome();
     FM.bus.on('news', () => {
       paintNewsBadge();
       const s = st();
-      if (s.flags.autoNews !== false && !UI.modalOpen() && !UI.editing && G().view !== 'observe' && s.speed <= 4) UI.newsShow();
-      else UI.toast('📺 찐구모아 뉴스가 방송됐어요! 📺 버튼으로 볼 수 있어요');
+      void s;
     });
     FM.bus.on('log', e => { if (e && e.imp >= 2 && !e.secret && BREAK_TYPES[e.type]) breaking(e); });
     document.addEventListener('keydown', e => {
       if (/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return;
-      if (e.key === 'n' || e.key === 'N') { if (showState) closeNews(); else if (!UI.modalOpen()) UI.newsShow(); }
       if ((e.key === 'h' || e.key === 'H') && !UI.modalOpen() && !UI.editing) UI.myHome();
       if (e.key === 'Escape' && showState) closeNews();
     });

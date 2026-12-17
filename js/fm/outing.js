@@ -23,7 +23,7 @@
   };
   const B = [
     ['cafe', 8, 21, '카페 앙상블', v => w(v, { EXTROVERT: 2, ROMANTIC: 1.5, FASHIONISTA: 1.5, GOSSIP: 2, FOOD: 1, FRIENDSHIP: 1, CHIC: 2.5, FRESH: 2, CUTIE: 2, DANDY: 1.5, PURE: 0.5, LOVE: 1 })],
-    ['studio', 9, 20, '방송국', v => w(v, { FAME: 3, EXTROVERT: 1, LEADER: 1.5, CHARISMA: 2.5, HIP: 1.5, FRESH: 1, CUTIE: 1, MUSICIAN: 1 })],
+    ['studio', 9, 18, '우체국', v => w(v, { ROMANTIC: 2, CLASSIC: 2, SHY: 1.5, WARM: 1.5, SCHOLARLY: 1 })],
     ['cathedral', 8, 20, '대성당', v => w(v, { TRADITION: 3, FAMILY: 1.5, SAINT: 1.5, HONEST: 1, ROMANTIC: 1, OCCULT: 1, ELEGANT: 2, PURE: 2, CLASSIC: 2.5, MYSTIC: 1, DEVOTED: 1 })],
     ['observatory', 18, 26, '천문대', v => w(v, { SCHOLARLY: 2, ROMANTIC: 1.5, ADVENTURER: 1.5, OCCULT: 2, INTROVERT: 1, MYSTIC: 4, PURE: 0.5, NIGHT_OWL: 1.5 })],
     ['school', 9, 17, '어린이 학교', v => w(v, { GROWTH: 2.5, SCHOLARLY: 1.5, LEADER: 1, BEAGLE: 1, TOMBOY: 1, CLASSIC: 0.5, FAMILY: 1 })],

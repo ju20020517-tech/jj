@@ -20,7 +20,6 @@
   // 스태프 NPC (부장님, 공무원, 판사, 의사, DJ, 셰프 ...)
   // =========================================================
   const STAFF = [
-    { id: 's_anchor', name: '나래', role: 'anchor', loc: 'studio_in', x: 0, z: -1.5, ry: 0, look: { species: 'cat', top: 'vest', shirt: 0x2a3a6a, shirt2: 0xffffff, bottom: 'skirt', pants: 0x2a3a6a, fur: 0xfff1e0, eyes: 'sparkle', brows: 'thin', mouth: 'smile', hairStyle: 'bob', hair: 0x3a2a24 } },
     { id: 's_boss', name: '부장님', role: 'boss', loc: 'office_in', x: 3, z: -4.7, ry: 0, look: { species: 'bear', top: 'vest', shirt: 0x2f3b4e, shirt2: 0xffffff, bottom: 'pants', pants: 0x2f3b4e, glasses: 'square', eyes: 'smug', brows: 'thick' } },
     { id: 's_clerk', name: '공무원', role: 'clerk', loc: 'hall_in', x: -4, z: -3.8, ry: 0, look: { species: 'dog', top: 'vest', shirt: 0x5b6b9a, bottom: 'pants', glasses: 'round', brows: 'worried' } },
     { id: 's_judge', name: '판사님', role: 'judge', loc: 'hall_in', x: 4.5, z: -4.2, ry: 0, look: { species: 'sheep', top: 'dress', shirt: 0x1a1a22, glasses: 'square', brows: 'thick' } },
@@ -153,7 +152,6 @@
   // =========================================================
   Ev.hourly = function (h) {
     const st = S();
-    if (h === 9 || h === 19) broadcastNews();
     // 월급 (City Coin): 평일 18시 (오피스), 16시 (재택)
     if (!weekend() && (h === 18 || h === 16)) {
       for (const v of st.villagers) {
