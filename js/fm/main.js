@@ -27,7 +27,7 @@
     camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
     islandScene = new THREE.Scene();
     intScene = new THREE.Scene();
-    intScene.background = new THREE.Color(0x3a2a34);
+    intScene.background = new THREE.Color(0x3b2e26);
     const ih = new THREE.HemisphereLight(0xffeedd, 0x6a5058, 0.42); intScene.add(ih);
     const ia = new THREE.AmbientLight(0xffe4cc, 0.1); intScene.add(ia);
     const dl = new THREE.DirectionalLight(0xffe2c0, 0.3); dl.position.set(3, 8, 6); intScene.add(dl);
@@ -99,7 +99,7 @@
     intScene.add(G.interior.group);
     const room = Sim.get().rooms[iid];
     const I = FM.INTERIORS[iid];
-    intScene.background = new THREE.Color(room && room.theme === 'space' ? 0x05081a : room && room.theme === 'aquarium' ? 0x0a3a5a : I.kind === 'venue' ? 0x2a2438 : 0x3a3048);
+    intScene.background = new THREE.Color(room && room.theme === 'space' ? 0x05081a : room && room.theme === 'aquarium' ? 0x0a3a5a : I.kind === 'venue' ? 0x2e241e : 0x3b2e26);
     // 스타일 방 분위기 조명 (전체 톤) — 없으면 기본값
     const md = G.interior.mood, L = G.intLights;
     const hm = md ? md.hemi : [0xffeedd, 0x6a5058, 0.42], am = md ? md.amb : [0xffe4cc, 0.1], dm = md ? md.dir : [0xffe2c0, 0.3];

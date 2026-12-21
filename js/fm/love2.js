@@ -311,11 +311,11 @@
         <div><span class="pa-tag">${STAGE_KO[r.status] || (Lv.married ? STAGE_KO.MARRIED : '')}</span></div>
         <div class="pa-ring" style="margin-top:8px">${face(v, 104)}</div>
         <div class="pa-name">${esc(v.name)} 💕 ${esc(pl().name)}</div>
-        <div class="pa-sub" style="font-size:20px;color:#ff6fa8">${Lv.married ? '결혼' : '사귄 지'} D+${dPlus(Lv)}</div>
+        <div class="pa-sub" style="font-size:20px;color:#f69578">${Lv.married ? '결혼' : '사귄 지'} D+${dPlus(Lv)}</div>
         <div class="pa-sub">${a ? `🎉 오늘 ${a.label} 기념일!` : nextA ? `다음 기념일: ${Lv.married ? '결혼' : ''} ${nextA}일 (D-${nextA - dPlus(Lv)})` : ''}</div>
         <div class="pa-sub" style="text-align:left;margin-top:8px">💗 설렘 ${Math.round(f.romance)}</div>${bar(f.romance)}
         <div class="pa-sub" style="text-align:left">🤝 호감 ${Math.round(af)}</div>${bar(af, 'linear-gradient(90deg,#7ad8f0,#9ab8f0)')}
-        <div class="pa-sub" style="text-align:left">🥱 권태 ${Math.round(r.boredom || 0)} · ${bsKo}</div>${bar(r.boredom, 'linear-gradient(90deg,#d8d0e8,#9a8cb8)')}
+        <div class="pa-sub" style="text-align:left">🥱 권태 ${Math.round(r.boredom || 0)} · ${bsKo}</div>${bar(r.boredom, 'linear-gradient(90deg,#91bf7d,#bea086)')}
         <div class="pa-sub">📍 ${esc(w ? w.label : '')}${work ? ` · 💼 ${esc(j.where)} 근무 중` : j ? ` · 💼 ${esc(j.where)} (${Math.floor(j.from)}시~${Math.floor(j.to) % 24}시)` : ''}</div>
         <div class="pa-sub">💑 데이트 ${r.dates || 0}회</div>
         <div class="pa-todo" style="margin-top:8px"><span>${esc(nextGoal(Lv))}</span></div>
@@ -345,7 +345,7 @@
       if (!['DATING', 'ENGAGED', 'MARRIED'].includes(r.status) || r.subject_id === P || r.target_id === P) continue;
       const k = [r.subject_id, r.target_id].sort().join(); if (seenK.has(k)) continue; seenK.add(k);
       const a = byId(r.subject_id), b = byId(r.target_id); if (!a || !b) continue;
-      out.push(`<div class="pa-todo">${face(a, 32)}<b style="color:#ff6fa8">♥</b>${face(b, 32)}<span style="flex:1">${esc(a.name)} · ${esc(b.name)}<br><small>${STAGE_KO[r.status]} · D+${day() - (r.since || day()) + 1}</small></span></div>`);
+      out.push(`<div class="pa-todo">${face(a, 32)}<b style="color:#f69578">♥</b>${face(b, 32)}<span style="flex:1">${esc(a.name)} · ${esc(b.name)}<br><small>${STAGE_KO[r.status]} · D+${day() - (r.since || day()) + 1}</small></span></div>`);
     }
     const crushes = st.villagers.filter(v => v.crush && v.crush.target && v.crush.target !== P).slice(0, 6).map(v => `<div class="pa-todo">${face(v, 30)}<span style="flex:1">${esc(v.name)} → ${esc(Sim.nameOf(v.crush.target))} <small>짝사랑 중</small></span></div>`);
     return `<div class="pa-sub" style="margin:4px">💑 섬의 커플 (${out.length})</div>${out.join('') || '<div class="pa-todo"><span>아직 커플이 없어요 — 🤝 관계 만들어주기로 이어 주세요</span></div>'}

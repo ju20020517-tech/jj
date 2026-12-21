@@ -14,23 +14,23 @@
 
   // [id, 아이콘, 이름, 배경, 동작(tab 이름이면 폰 안에서 열림 / 함수면 실행 후 폰 닫음), 배지 버튼 id]
   const APPS = [
-    ['villagers', '👥', '주민', 'linear-gradient(135deg,#ffc8dc,#ff9ac8)', 'villagers'],
-    ['love', '💞', '연애', 'linear-gradient(135deg,#ffd6e8,#ff7ab0)', 'love'],
-    ['quest', '📜', '퀘스트', 'linear-gradient(135deg,#fff0b0,#ffd27a)', 'quest'],
+    ['villagers', '👥', '주민', 'linear-gradient(135deg,#ffe6cf,#f5a77c)', 'villagers'],
+    ['love', '💞', '연애', 'linear-gradient(135deg,#ffdcd2,#f3876a)', 'love'],
+    ['quest', '📜', '퀘스트', 'linear-gradient(135deg,#fff0b8,#f0bf4c)', 'quest'],
     ['news', '📰', '소식', 'linear-gradient(135deg,#d0ecff,#8fc8ff)', 'news', 'rumorBadge'],
-    ['bag', '🎒', '가방', 'linear-gradient(135deg,#d8f4c8,#9adc8a)', 'bag'],
-    ['map', '🗺️', '지도', 'linear-gradient(135deg,#c8f4ec,#7ad8c8)', () => UI.toggleMap()],
-    ['rel', '🕸️', '관계도', 'linear-gradient(135deg,#e8dcff,#b69cff)', () => FM.Drama && FM.Drama.openMap()],
-    ['album', '📸', '앨범', 'linear-gradient(135deg,#ffe0f0,#ffb0d8)', () => FM.Photo && FM.Photo.album ? FM.Photo.album() : UI.toast('앨범이 아직 없어요')],
+    ['bag', '🎒', '가방', 'linear-gradient(135deg,#e4f2c8,#8ccb66)', 'bag'],
+    ['map', '🗺️', '지도', 'linear-gradient(135deg,#dcf0e0,#79c49c)', () => UI.toggleMap()],
+    ['rel', '🕸️', '관계도', 'linear-gradient(135deg,#f6e8c8,#d4a463)', () => FM.Drama && FM.Drama.openMap()],
+    ['album', '📸', '앨범', 'linear-gradient(135deg,#fde8cc,#eeae6c)', () => FM.Photo && FM.Photo.album ? FM.Photo.album() : UI.toast('앨범이 아직 없어요')],
     ['tv', '📺', '뉴스', 'linear-gradient(135deg,#ffe0c8,#ffb07a)', () => click('#btnNews'), 'btnNews'],
-    ['drama', '🎬', '장면', 'linear-gradient(135deg,#ffd0d8,#ff7a9a)', () => click('#btnCut'), 'btnCut'],
-    ['home', '🏠', '우리 집', 'linear-gradient(135deg,#fff0d8,#ffc890)', () => click('#btnHome')],
+    ['drama', '🎬', '장면', 'linear-gradient(135deg,#ffe2d2,#e27f62)', () => click('#btnCut'), 'btnCut'],
+    ['home', '🏠', '우리 집', 'linear-gradient(135deg,#fff0d8,#f8c27e)', () => click('#btnHome')],
     ['observe', '🏢', '관찰', 'linear-gradient(135deg,#d8e8ff,#9ab8f0)', () => click('#btnObserve')],
     ['god', '✨', '신의 툴', 'linear-gradient(135deg,#fff6c8,#ffe070)', 'god'],
   ];
   const DOCK = [
-    ['settings', '⚙️', '설정', 'linear-gradient(135deg,#f0ecf4,#cfc6dc)', 'settings'],
-    ['help', '❓', '도움말', 'linear-gradient(135deg,#e8f4ff,#bcd8f4)', 'help'],
+    ['settings', '⚙️', '설정', 'linear-gradient(135deg,#f4eddc,#cbb894)', 'settings'],
+    ['help', '❓', '도움말', 'linear-gradient(135deg,#e4eff0,#a6c7cd)', 'help'],
   ];
   const TITLE = { villagers: '👥 주민', love: '💞 연애', quest: '📜 퀘스트', news: '📰 소식', bag: '🎒 가방', god: '✨ 신의 툴', settings: '⚙️ 설정', help: '❓ 도움말' };
   function click(sel) { const b = $(sel); if (b) b.click(); }
