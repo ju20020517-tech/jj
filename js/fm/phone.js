@@ -55,6 +55,8 @@
       <path d="M38.5 9.5c-2.3-1.6-3.6-2.8-3.6-4.3 0-1.1.9-2 2-2 .7 0 1.3.3 1.6.9.3-.6.9-.9 1.6-.9 1.1 0 2 .9 2 2 0 1.5-1.3 2.7-3.6 4.3z" fill="#ff6f8f" stroke="#fff" stroke-width="1"/></svg>`,
   };
   const ico = a => SVG[a[0]] ? `<i class="svg" style="background:${a[3]}">${SVG[a[0]]}</i>` : `<i style="background:${a[3]}">${a[1]}</i>`;
+  // 수첩에서 뺀 메뉴: 뉴스(기능 없음) · 소식(오늘의 섬 '최근 소식'과 겹침) · 관찰 · 신의 툴(개발용)
+  const HIDE = new Set(['tv', 'news', 'observe', 'god']);
   // 오른쪽 가장자리 색 책갈피
   const MARKS = [['today', '오늘', '#f7896b'], ['villagers', '주민', '#ff9ab5'], ['quest', '퀘스트', '#f2b43a'], ['bag', '가방', '#6cc05a'], ['settings', '설정', '#9fb5d8']];
 
@@ -64,7 +66,7 @@
     scr = document.createElement('div'); scr.className = 'ph-scr'; scr.dataset.mode = 'home';
     scr.innerHTML = `<div class="ph-bar"><span id="phClock">--:--</span><span class="notch"></span><span>📶 🔋</span></div>
       <div class="ph-home"><div class="ph-hello" id="phHello">섬 생활 수첩</div><div class="ph-sub" id="phSub">오늘도 좋은 하루!</div>
-        <div class="ph-apps">${APPS.map(a => `<button class="ph-app" data-app="${a[0]}">${ico(a)}${a[2]}</button>`).join('')}</div>
+        <div class="ph-apps">${APPS.filter(a => !HIDE.has(a[0])).map(a => `<button class="ph-app" data-app="${a[0]}">${ico(a)}${a[2]}</button>`).join('')}</div>
         <div class="ph-dock">${DOCK.map(a => `<button class="ph-app" data-app="${a[0]}">${ico(a)}</button>`).join('')}</div></div>
       <div class="nb-ring"></div>
       <div class="nb-right"><div class="ph-head"><button class="ph-back" id="phBack" title="오늘">◀</button><span id="phTitle"></span><button class="ph-back ph-x" id="phX2" title="닫기">✕</button></div>
