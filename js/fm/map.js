@@ -67,8 +67,8 @@
     spots: [[-66, 86.6, ['secret']]], desc: '녹슨 철문 너머 오래된 그물과 상자가 쌓인 창고. 누군가 숨겨 둔 물건이 있다' });
   place('breakwater', { name: '방파제와 빨간 등대', district: 'SOUTH', x: 88, z: 96, tags: ['sea', 'quiet', 'romance', 'alone', 'view'],
     spots: [[88, 92, ['sea', 'alone'], { face: 0 }], [88, 104, ['sea', 'alone', 'romance'], { face: 0 }], [88.6, 112, ['sea', 'romance', 'view'], { face: 0 }]], desc: '테트라포드가 쌓인 긴 둑. 끝의 작은 빨간 등대 아래서 혼자 우는 사람이 있다' });
-  place('orchard', { name: '사과 과수원', district: 'NORTH', x: -100, z: -57, tags: ['farm', 'orchard', 'season'],
-    spots: [[-103, -57, ['orchard']], [-97, -57, ['orchard']], [-100, -52, ['orchard', 'bench'], { seat: true, face: Math.PI }]], desc: '사과나무 줄과 나무 사다리, 수확 상자. 가을이면 섬 전체가 사과 냄새' });
+  place('orchard', { name: '사과 과수원', district: 'NORTH', x: -100, z: -60.5, tags: ['farm', 'orchard', 'season'],
+    spots: [[-103.6, -61.1, ['orchard']], [-96.4, -61.1, ['orchard']], [-105.5, -56.7, ['orchard', 'bench'], { seat: true, face: Math.PI }]], desc: '사과나무 줄과 나무 사다리, 수확 상자. 가을이면 섬 전체가 사과 냄새' });
   place('pavilion', { name: '느티나무 정자', district: 'WEST', x: -107, z: 67, tags: ['pavilion', 'elder', 'rumor', 'bench'],
     spots: [[-107.8, 67, ['pavilion', 'bench'], { seat: true, face: Math.PI / 2 }], [-106.2, 67, ['pavilion', 'bench'], { seat: true, face: -Math.PI / 2 }], [-103.5, 64.5, ['pavilion']]], desc: '큰 느티나무 아래 평상. 화투판과 소문이 함께 펼쳐지는 곳' });
   place('treehouse', { name: '나무 위 비밀기지', district: 'WEST', x: -101, z: 9, tags: ['kids', 'secret', 'alone'],
@@ -129,12 +129,11 @@
     tags: ['home'], spots: [[-41.5, -24, ['yard', 'mailbox']], [-51.5, -24, ['yard', 'bench'], { seat: true, face: 0 }]] });
   place('park', { name: '센트럴 파크 & 비밀의 숲', district: 'WEST', x: -86, z: 22, r: 22, tags: ['park', 'flowers', 'trees', 'bench', 'bugs'],
     spots: [[-80, 20, ['lawn', 'flowers']], [-86, 14, ['lawn']], [-101, 13, ['hammock'], { seat: true, lie: true, face: 0 }], [-106, 17, ['hammock'], { seat: true, lie: true, face: 0 }],
-      [-70, 13, ['swing', 'couple'], { seat: true, face: Math.PI }], [-72, 13, ['swing', 'couple'], { seat: true, face: Math.PI }],
       [-88, 33, ['stream', 'fish', 'quiet']], [-78, 34, ['stream', 'quiet'], { seat: true, face: Math.PI }],
       [-62, 28, ['pets']], [-118, 22, ['forest', 'bugs', 'quiet']], [-112, 28, ['forest', 'trees']],
       [-95, 26, ['boat', 'couple']], [-84, 25, ['lawn', 'stage']], [-92, 10, ['trees', 'bugs']]],
     desc: '단지 한가운데 펼쳐진 거대한 자연 친화적 공원' });
-  place('playground', { name: '마을 놀이터', district: 'WEST', x: -74, z: 47.5, tags: ['playground', 'kids'],
+  place('playground', { name: '학교 옆 잔디마당', district: 'WEST', x: -74, z: 47.5, tags: ['playground', 'kids'],
     spots: [[-76, 47.5, ['playground']], [-72, 49.5, ['playground']], [-70, 45.5, ['playground']], [-78, 51.5, ['playground', 'bench'], { seat: true, face: 0 }]] });
   place('school', { name: '섬 어린이 학교', district: 'WEST', x: -54, z: 46, bld: { type: 'school', w: 12, d: 8, h: 6 }, door: [-54, 50.6], interior: 'school_in', tags: ['school', 'kids'] });
   place('library', { name: '시립 도서관 & 힐링 북카페', district: 'WEST', x: -100, z: 52, bld: { type: 'library', w: 16, d: 12, h: 12 }, door: [-100, 58.6], interior: 'library_in', tags: ['books', 'quiet', 'museum'],
@@ -283,8 +282,8 @@
   ];
 
   // 새 장소로 가는 샛길
-  Object.assign(N, { o_orch: [-101, -50.5], m_mem: [30.5, -93], b_bw: [86, 89.5], p_pav: [-104, 63.5], t_th: [-99, 13.5] });
-  E.push(['g_w', 'o_orch'], ['n_tower', 'm_mem'], ['v13f', 'b_bw'], ['w_lib', 'p_pav'], ['w_ham', 't_th']);
+  Object.assign(N, { o_br: [-101, -49], o_orch: [-101, -57.5], m_mem: [30.5, -93], b_bw: [86, 89.5], p_pav: [-104, 63.5], t_th: [-99, 13.5] });
+  E.push(['g_w', 'o_br'], ['o_br', 'o_orch'], ['n_tower', 'm_mem'], ['v13f', 'b_bw'], ['w_lib', 'p_pav'], ['w_ham', 't_th']);
 
   // 각 장소가 속한 기차 구역(가장 가까운 역)
   const HUB = { CORE: 'C', NORTH: 'N', WEST: 'W', EAST: 'E', SOUTH: 'S' };

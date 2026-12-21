@@ -399,7 +399,7 @@
     },
     orchard(g) {
       // 울타리 (북쪽 길 쪽에 문)
-      const W2 = 9, D2 = 6.5;
+      const W2 = 7.5, D2 = 5;   // 개울(z≈-52) 북쪽 땅 안에만
       fence(g, -W2, -D2, W2, -D2); fence(g, -W2, -D2, -W2, D2); fence(g, W2, -D2, W2, D2); fence(g, -W2, D2, W2, D2, undefined, (x) => Math.abs(x + 1) < 1.5);
       // 문 아치 + 간판
       for (const s of [-1, 1]) g.add(mesh(box(0.22, 2.6, 0.22, 0.04), tm('plank', 0x9a6a44), -1 + s * 1.5, 1.3, D2));
@@ -408,17 +408,17 @@
       // 사과 (나무는 섬 나무와 같은 모양으로 따로 심음 → 아래 DECOR)
       for (const [tx, tz] of ORCH) { const s = 0.95; for (let i = 0; i < 9; i++) { const a = i * 2.4 + tx, el = -0.5 + (i % 4) * 0.25; add(g, sphere(0.14, 10, 8), mat(0xe8433b), tx + Math.cos(a) * Math.cos(el) * 1.5 * s, 3.3 * s + Math.sin(el) * 1.45 * s, tz + Math.sin(a) * Math.cos(el) * 1.5 * s); } }
       // 사다리 · 수확 상자 · 외바퀴 수레 · 작은 창고
-      const lad = new THREE.Group(); lad.position.set(-4.6, 0, -1.6); lad.rotation.set(-0.28, 0.4, 0); g.add(lad);
+      const lad = new THREE.Group(); lad.position.set(-3.6, 0, -0.4); lad.rotation.set(-0.28, 0.4, 0); g.add(lad);
       for (const s of [-0.26, 0.26]) lad.add(mesh(box(0.08, 2.8, 0.08, 0.02), tm('plank', 0xc8a070), s, 1.4, 0)); for (let i = 0; i < 6; i++) lad.add(mesh(box(0.52, 0.06, 0.07, 0.02), tm('plank', 0xc8a070), 0, 0.35 + i * 0.44, 0));
       for (const [x, z, r] of [[0.2, 0.6, 0.1], [1.0, 0.8, -0.2], [0.6, 0.2, 0.4]]) { const c = crate(g, 0.62, x, 0, z, r, 0xd0a870); c.scale.y = 0.7; for (let i = 0; i < 6; i++) add(g, sphere(0.1, 8, 6), mat(i % 4 ? 0xe8433b : 0xe8b830), x - 0.2 + (i % 3) * 0.2, 0.46, z - 0.1 + Math.floor(i / 3) * 0.2); }
-      const wb = new THREE.Group(); wb.position.set(3.0, 0, 1.6); wb.rotation.y = -0.5; g.add(wb);
+      const wb = new THREE.Group(); wb.position.set(3.6, 0, 3.4); wb.rotation.y = -0.5; g.add(wb);
       wb.add(tbox(0.9, 0.35, 0.6, 'plank', 0x6fae8a, 0, 0.35, 0, 0.04, 1)); wb.add(mesh(cyl(0.2, 0.2, 0.08, 12), mat(0x3a3a44), 0, 0.2, 0.42).rotateZ(PI / 2)); for (const s of [-0.22, 0.22]) wb.add(mesh(box(0.05, 0.05, 1.0, 0.01), tm('plank', 0x9a6a44), s, 0.45, -0.6));
-      for (let i = 0; i < 5; i++) add(g, sphere(0.1, 8, 6), mat(0xe8433b), 2.9 + (i % 3) * 0.18 - 0.2, 0.75, 1.6 + Math.floor(i / 3) * 0.15);
-      const sh = new THREE.Group(); sh.position.set(6.6, 0, -4.4); sh.rotation.y = -PI / 2; g.add(sh);
+      for (let i = 0; i < 5; i++) add(g, sphere(0.1, 8, 6), mat(0xe8433b), 3.5 + (i % 3) * 0.18 - 0.2, 0.75, 3.4 + Math.floor(i / 3) * 0.15);
+      const sh = new THREE.Group(); sh.position.set(9.4, 0, -2.0); sh.rotation.y = -PI / 2; g.add(sh);
       sh.add(tbox(2.6, 2.0, 2.0, 'plank', 0xb8865a, 0, 0, 0, 0.05, 1)); const sr = K.gable(2.6, 2.0, 0.9, 0xc4553e, { kind: 'rooftile', wallKind: 'plank', wallColor: 0xb8865a, gableWindow: false, over: 0.3 }); sr.position.y = 2.0; sh.add(sr);
       const sd = K.door(0.8, 1.6, 0x6fae8a, { lamp: false, step: false, mat: false }); sd.position.set(0, 0, 1.02); sh.add(sd);
-      bench(g, -6.4, 4.6, PI);
-      T.addSolid(P.orchard.x + 6.6, P.orchard.z - 4.4, 1.3, 'orchard_shed');
+      bench(g, -5.5, 3.8, PI);
+      T.addSolid(P.orchard.x + 9.4, P.orchard.z - 2.0, 1.3, 'orchard_shed');
     },
     pavilion(g) {
       // 길(동남쪽)을 보도록 회전
@@ -502,7 +502,9 @@
 
   // 과수원 나무 자리 (섬 나무와 같은 모양으로 DECOR 에 심음)
   const ORCH = [];
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) ORCH.push([-6 + c * 4, -3.6 + r * 4.4]);
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) ORCH.push([-5.4 + c * 3.6, -2.8 + r * 4.0]);
+  // 과수원 문 앞 개울 위 나무다리
+  if (P.orchard) T.FOOTBRIDGES.push({ x0: P.orchard.x - 2.5, x1: P.orchard.x + 0.5, z0: -55.3, z1: -49.6 });
 
   // 새 장소 주변 나무 치우기 + 과수원 · 정자 근처 나무 심기 (월드가 만들어지기 전에)
   if (FM.DECOR && FM.DECOR.trees) {

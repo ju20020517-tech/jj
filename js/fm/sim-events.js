@@ -721,7 +721,7 @@
       }
       steps.push({ par: ks.map(k => ({ emote: k, e: '😆' })) });
       Sim.scene({ title: `어린이 모임: ${game}`, actors: acts, steps, onEnd: () => kids.forEach(k => { k.child.env.kids++; }) });
-      Sim.log('kids', `🧒 어린이들이 놀이터에 모여 '${game}'을(를) 했어요!`, kids.map(k => k.id), 1);
+      Sim.log('kids', `🧒 어린이들이 학교 옆 잔디마당에 모여 '${game}'을(를) 했어요!`, kids.map(k => k.id), 1);
     } },
     { id: 'mimic', name: '부모 배우기', w: 0.6, cond: () => inH(hour(), 8, 19), run() {
       const k = pick(S().villagers.filter(freeKid)); if (!k) return;

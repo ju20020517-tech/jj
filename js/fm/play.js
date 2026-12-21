@@ -2,7 +2,7 @@
  *  플레이어의 가구 · 놀이 시설 상호작용
  *   - 집/주민 방/가게 안의 모든 가구: 앉기, 눕기, 요리, TV, 노래방, 운동 ...
  *   - 놀이 센터(네온 스파크): 오락기, 인형뽑기, 볼링, 펌프 — 타이밍 미니게임
- *   - 마을 놀이터: 미끄럼틀, 그네
+ *   - (마을 놀이터 기구는 철거됨)
  *   - 같은 방의 주민들이 구경하며 반응함
  * ========================================================= */
 (() => {
@@ -27,13 +27,7 @@
   Play.options = function (add) {
     const p = st().player;
     if (p.loc === 'island') {
-      const pg = FM.MAP.P.playground;
-      if (pg && Math.hypot(pg.x - p.x, pg.z - p.z) < 7) {
-        add(2.1, '🛝 미끄럼틀 타기', () => Play.outdoor('slide'));
-        add(2.2, '🎠 그네 타기', () => Play.outdoor('swing'));
-        add(2.3, '⚖️ 시소 타기', () => Play.outdoor('seesaw'));
-        add(2.4, '🏖️ 모래성 쌓기', () => Play.outdoor('sand'));
-      }
+      // (놀이터 기구는 철거됨)
       return;
     }
     const uses = Sim.furnUses(p.loc);

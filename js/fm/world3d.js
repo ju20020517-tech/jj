@@ -615,7 +615,6 @@
       if (!s.place) continue;
       const face = s.face !== undefined ? s.face : 0;
       if (s.tags.includes('hammock')) { if (!dyn._ham) { dyn._ham = 1; place(PM.decor('hammock'), -103.5, 15); } continue; }
-      if (s.tags.includes('swing')) { if (!dyn._sw) { dyn._sw = 1; place(PM.decor('swing'), -71, 12.6); } continue; }
       if (s.tags.includes('sunbed')) { place(PM.decor('sunbed'), s.x, s.z, face); continue; }
       if (s.tags.includes('cafe') && s.seat) { place(PM.decor('chair'), s.x, s.z, face); continue; }
       if (s.tags.includes('pocha') || s.tags.includes('beachbar')) continue;
@@ -624,7 +623,6 @@
     }
     for (const [x, z] of [[21.2, 13.5], [28.2, 13.5], [21.2, 17.5], [28.2, 17.5]]) place(PM.decor('cafeTable'), x, z);
     place(PM.decor('boat'), -96, 27.5, 0.4, 5.7);
-    place(PM.decor('playground'), -74, 47.5);
     for (const [x, z, c] of [[48, -78, 0xff8f6a], [58, -76, 0x4fc1e9], [44, -82, 0x8ee07a]]) place(PM.decor('tent', c), x, z);
     place(PM.decor('campfire'), 53, -79).traverse(o => { if (o.userData.fire) dyn.fires.push(o); });
     place(PM.decor('telescope'), 60, -86, 0.5);

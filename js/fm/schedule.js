@@ -24,7 +24,7 @@
     ['waterfall', 8, 19, '폭포 명상', v => w(v, { NATURE: 2, MYSTIC: 2, INTROVERT: 1.5, CLASSIC: 1, TRADITION: 1, ANXIOUS: 1 }), [[9, 16, 1.2]], ['meditate', 'look_around']],
     ['ferry', 7, 20, '선착장 바다 구경', v => w(v, { ADVENTURER: 2.5, WANDERER: 2.5, ROMANTIC: 1, FISHING: 2 }), [[7, 10, 1.3], [16, 19, 1.3]], ['watch_sea', 'look_around']],
     ['alley', 16, 25, '미식 골목 먹방', v => w(v, { FOOD: 3, EXTROVERT: 1, FUN: 1.5, BEAGLE: 1.5, TOMBOY: 1, GOSSIP: 1 }), [[18, 22, 1.6]], ['eat_snack', 'look_around']],
-    ['playground', 9, 18, '놀이터 산책', v => w(v, { FAMILY: 2, BEAGLE: 1.5, CUTIE: 1.5, FUN: 1 }) * 0.7, [], ['look_around', 'sit_bench']],
+    ['playground', 9, 18, '잔디마당 산책', v => w(v, { FAMILY: 2, BEAGLE: 1.5, CUTIE: 1.5, FUN: 1 }) * 0.7, [], ['look_around', 'sit_bench']],
     ['cliff_lawn', 8, 19, '절벽 아래 잔디밭 피크닉', v => w(v, { NATURE: 1.5, FRIENDSHIP: 1.5, PURE: 1, FRESH: 1 }), [[11, 15, 1.3]], ['sit_bench', 'look_around']],
     ['apt_yard', 7, 22, '아파트 화단', v => w(v, { HOMEBODY: 2, NATURE: 1 }) * 0.5, [], ['water_flowers', 'sit_bench']],
     ['plaza', 7, 23, '중앙 광장', v => w(v, { EXTROVERT: 1, GOSSIP: 1, FRIENDSHIP: 1 }) * 0.35, [], ['look_around', 'chat']],

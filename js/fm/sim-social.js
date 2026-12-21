@@ -485,7 +485,7 @@
     return true;
   }
   function coupleObject(a, b, r) {
-    const obj = pick([['park', 'swing', '커플 그네'], ['park', 'boat', '2인용 보트'], ['cafe', 'cafe', '마을 카페']]);
+    const obj = pick([['park', 'boat', '2인용 보트'], ['cafe', 'cafe', '마을 카페']]);
     Sim.scene({ title: `커플 가구: ${obj[2]}`, actors: { A: a, B: b }, steps: [
       { par: [{ go: 'A', to: { place: obj[0], spot: obj[1] } }, { go: 'B', to: { place: obj[0], spot: obj[1], dx: 1 } }] },
       { par: [{ pose: 'A', p: obj[1] === 'boat' ? 'row' : 'sit', t: 0.1 }, { pose: 'B', p: 'sit', t: 0.1 }] },
@@ -1602,7 +1602,7 @@
     // 아기 돌보기 (플레이어가 부모일 때)
     if (v.child && v.child.parents.includes(P)) {
       if (v.child.stage === 'BABY') O.push({ id: 'baby:milk', label: '🍼 우유 주기' }, { id: 'baby:rock', label: '🧺 요람 흔들기' }, { id: 'baby:lullaby', label: '🎶 자장가 불러주기' }, { id: 'baby:diaper', label: '🧷 기저귀 교환' });
-      if (v.child.stage === 'TODDLER') O.push({ id: 'baby:hide', label: '🙈 함께 숨바꼭질' }, { id: 'baby:playground', label: '🛝 놀이터 가기' });
+      if (v.child.stage === 'TODDLER') O.push({ id: 'baby:hide', label: '🙈 함께 숨바꼭질' }, { id: 'baby:playground', label: '🌱 잔디마당 놀러 가기' });
       if (v.child.stage === 'CHILD') O.push({ id: 'baby:teach', label: '🎣 곤충 채집/낚시 가르치기' });
     }
     O.push({ id: 'bye', label: '👋 잘 가' });
