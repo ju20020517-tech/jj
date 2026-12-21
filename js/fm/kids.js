@@ -47,9 +47,11 @@
   const ageOf = K => day() - (K.child.birthDay != null ? K.child.birthDay : day());
   const stg = K => (K.child.stage === 'CHILD' && ageOf(K) >= KS.AGE.TEEN ? 'TEEN' : K.child.stage);
   const parentsOf = K => ((K.child || K.grownUp || {}).parents || []).filter(id => id === P || byId(id));
-  const mine = K => parentsOf(K).includes(P);
+  const mine = K => parentsOf(K).includes(P) || !!((K.child || K.grownUp || {}).k2 && (K.child || K.grownUp).k2.guard === P);
   function X(K) {
     const c = K.child || K.grownUp; if (!c) return null;
+    // 예전 독립 처리가 먼저 돌아도 아이 기록을 잃지 않게 (저장에는 안 들어가는 사본)
+    if (!c.k2 && K._k2) c.k2 = K._k2;
     if (!c.k2) {
       c.k2 = { tmp: null, ps: { warm: 0, free: 0, strict: 0, busy: 0 }, tal: { art: 0, music: 0, sport: 0, write: 0, craft: 0, nature: 0 }, care: {}, cnt: {}, last: null, hug: {}, praise: 0,
         need: null, needAt: 0, mem: {}, album: [], seen: {}, shade: 0, lullaby: 0, talker: {}, walker: {}, conf: 0, act: day(), h: 50 };
@@ -58,6 +60,7 @@
       c.vig = c.vig || {};
       for (const k of ['nightCry', 'firstMilk', 'firstSmile', 'firstBath', 'firstRoll', 'firstSteps', 'firstWord', 'dolJabi', 'firstTooth', 'wallArt', 'tantrum', 'firstSchool', 'bike', 'recital', 'fever', 'letter', 'album', 'sendOff']) c.vig[k] = c.vig[k] || -1;
     }
+    if (K.child && K._k2 !== c.k2) Object.defineProperty(K, '_k2', { value: c.k2, enumerable: false, writable: true, configurable: true });
     return c.k2;
   }
   KS.X = X;
@@ -226,11 +229,6 @@
         const t2 = (inf && pick(tagsOf(inf).filter(t => t !== x.tag1))) || pick(['다정', '조용', '활발', '감성'].filter(t => t !== x.tag1));
         x.tag2 = t2; x.tag2from = inf ? inf.id : null;
         K.kidTags = [x.tag1, t2].filter(Boolean);
-      }
-      // 태양 선생님 쪽지 (어린이 시기 한 번)
-      if (mine(K) && age >= 8 && !x.note) {
-        const T = byCast('c39'); x.note = day();
-        if (T) { const tt = talentTop(K)[0]; S().mail.push({ from: T.id, day: day(), kind: 'note', text: J(`📝 ${K.name} 어머님 아버님께. 요즘 ${K.name}은(는) ${KD.TAL[tt[0]][0]} 시간에 눈이 제일 반짝여요. ${KD.TMP[x.tmp].hint.split('.')[0]}… 그게 ${K.name}의 좋은 점이에요. — 태양`) }); FM.bus.emit('mail', {}); }
       }
     }
   }
@@ -457,7 +455,7 @@
     const L = [];
     if (m.fever === 'stay') L.push(`그날 밤 ${r} 손이 차가웠던 거 기억나. 물수건 갈아 주던 손.`);
     else if (m.fever === 'aunt') L.push('열 나던 밤, 옆에 있던 건 이웃이었지만… 그다음 날 아침 엄마 아빠 얼굴은 기억나.');
-    if (m.stage === 'late') L.push(`${m.role || '나무 3'}이었는데, ${r}가 제일 늦게 와서 제일 크게 박수 쳤잖아.`);
+    if (m.stage === 'late') L.push(`${(r0 => r0 + (/[가-힣]$/.test(r0) && (r0.charCodeAt(r0.length - 1) - 0xac00) % 28 === 0 ? '였는데' : '이었는데'))(m.role || '나무 3')}, ${r}가 제일 늦게 와서 제일 크게 박수 쳤잖아.`);
     else if (m.stage === 'front') L.push(`무대에서 제일 먼저 찾은 게 ${r} 얼굴이었어.`);
     else if (m.stage === 'miss') L.push('학예회 날 빈자리, 사실 좀 오래 봤어. 그래도 이제 괜찮아.');
     if (m.runaway === 'scold') L.push('그날 혼나서 서운했는데, 그 뒤로 등대에 갈 때마다 집 쪽을 봤어.');
@@ -475,7 +473,7 @@
   G.letter = function (K) {
     const x = X(K), j = x.job || jobOf(K);
     const cast = castOf(K);
-    const lines = letterLines(K);
+    const lines = KS.letterLines(K);
     const beats = [
       narr('페리 선착장. 배가 곧 떠나요.', '⛴️', 'wide'),
       say('K', kidSay(K, '…이거. 배 타면 읽어. 아니, 지금 읽어도 돼.')),
@@ -807,7 +805,7 @@
   if (FM.Note && FM.Note.page) {
     const oPage = FM.Note.page;
     FM.Note.page = function (v) {
-      try { if (v && (v.child || (v.grownUp && v.grownUp.k2)) && !v.castId) return KS.page(v); } catch (e) { console.error('kids page', e); }
+      try { if (v && (v.child || (v.grownUp && v.grownUp.k2)) && (!v.castId || String(v.castId).startsWith('g_'))) return KS.page(v); } catch (e) { console.error('kids page', e); }
       return oPage.apply(this, arguments);
     };
   }
