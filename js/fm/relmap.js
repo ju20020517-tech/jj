@@ -82,13 +82,15 @@
     if (o === 'friend' && n === 'best') return `${A}와(과) ${B}, 더 가까워졌네`;
     if (good(o) && n === 'plain') return `${A}와(과) ${B}, 요즘 좀 멀어졌나 봐`;
     if (n === 'love') return `어머, ${A}와(과) ${B}… 사귀나 봐`;
+    if (n === 'crush') return `${A}와(과) ${B}… 한쪽이 좋아하고 있었어`;
+    if (n === 'affair') return `${A}와(과) ${B}… 몰래 만나는 사이였어`;
     return `${A}와(과) ${B} 사이가 달라졌어요`;
   };
   // src: seen · talk · drama · chain · photo · detail
   function confirm(a, b, src, quiet) {
     if (!a || !b || a === b || a === P || b === P) return false;
     const A = byId(a), B = byId(b); if (!A || !B || A.child || B.child) return false;
-    const m = st(), k = K(a, b), now = actual(a, b);
+    const m = st(), k = K(a, b), now = RM.actual(a, b);
     if (k.lv >= 2) {
       const old = k.kind; k.kind = now; k.at = day();
       if (src === 'detail') k.lv = 3;
@@ -305,7 +307,7 @@
     return `<div class="rm-top"><div class="rm-pct"><b>${m.all ? '전부 보기' : p.pct + '%'}</b><small>${m.all ? '신의 툴 — 완성률 보상 없음' : `알아낸 관계 ${p.got} / ${p.tot}`}</small></div>
         <div class="rm-bar"><span style="width:${m.all ? 100 : p.pct}%"></span>${marks}</div></div>
       <div class="rm-wrap">${svg}</div>
-      <div class="rm-leg">${['friend', 'best', 'awk', 'foe', 'rival', 'love', 'key'].map(k => `<span><svg width="22" height="8"><line x1="1" y1="4" x2="21" y2="4" stroke="${KIND[k].c}" stroke-width="${Math.min(4, KIND[k].w)}" ${KIND[k].dash ? `stroke-dasharray="${KIND[k].dash}"` : ''}/></svg>${KIND[k].mid || ''}${KIND[k].name}</span>`).join('')}<span><svg width="22" height="8"><line x1="1" y1="4" x2="21" y2="4" stroke="#b9b2a6" stroke-width="1.4" stroke-dasharray="2 4"/></svg>?·추측</span></div>
+      <div class="rm-leg">${['friend', 'best', 'awk', 'foe', 'rival', 'love', 'crush', 'affair', 'key'].filter(k => KIND[k]).map(k => `<span><svg width="22" height="8"><line x1="1" y1="4" x2="21" y2="4" stroke="${KIND[k].c}" stroke-width="${Math.min(4, KIND[k].w)}" ${KIND[k].dash ? `stroke-dasharray="${KIND[k].dash}"` : ''}/></svg>${KIND[k].mid || ''}${KIND[k].name}</span>`).join('')}<span><svg width="22" height="8"><line x1="1" y1="4" x2="21" y2="4" stroke="#b9b2a6" stroke-width="1.4" stroke-dasharray="2 4"/></svg>?·추측</span></div>
       ${sel ? detail(sel) : `<p class="rm-tip">얼굴을 누르면 그 주민에 대해 아는 것만 보여요. 같이 있는 모습을 서로 다른 날 다섯 번 보거나, 친구에게 물어보거나, 드라마를 보면 선이 이어져요.</p>`}`;
   }
   const LV = ['?', '추측', '확인', '자세히'];
@@ -320,7 +322,7 @@
       const r = relRO(x.a, x.b) || {};
       const more = e.lv >= 3 ? `<div class="rm-hist">${esc([r.history, r.fought ? `${r.fought}일차에 처음 다퉜어요` : '', r.argues ? `말다툼 ${r.argues}번` : '', r.resolved ? '화해한 적 있어요' : ''].filter(Boolean).join(' · ') || '특별한 일 없이 천천히 가까워졌어요')}</div>` : '';
       const memo = (m.memo || {})[k] || '';
-      return `<li class="${(m.pin || {})[k] ? 'pin' : ''}"><img src="${face(o)}" alt=""><div><b>${esc(o.name)}</b> <span class="rm-k" style="--c:${kn ? kn.c : '#b9b2a6'}">${kn ? kn.name : '뭔가 있는 것 같아요'}</span> <small>${LV[e.lv]}${e.lv === 1 ? ' · 소문' : ''}${ago}${e.torn ? ' · ✂️ 바로잡음' : ''}</small>${more}
+      return `<li class="${(m.pin || {})[k] ? 'pin' : ''}"><img src="${face(o)}" alt=""><div><b>${esc(o.name)}</b> <span class="rm-k" style="--c:${kn ? kn.c : '#b9b2a6'}">${kn ? esc((RM.kindName && RM.kindName(x.a, x.b, e.lv >= 2 ? e.kind : e.guess)) || kn.name) : '뭔가 있는 것 같아요'}</span> <small>${LV[e.lv]}${e.lv === 1 ? ' · 소문' : ''}${ago}${e.torn ? ' · ✂️ 바로잡음' : ''}</small>${more}
         ${edit === k ? `<input class="rm-memo-in" data-memo="${k}" maxlength="40" value="${esc(memo)}" placeholder="메모 (예: 둘이 수상함)">` : memo ? `<div class="rm-memo">✏️ ${esc(memo)}</div>` : ''}</div>
         <span class="rm-act"><button data-pin="${k}" title="핀">${(m.pin || {})[k] ? '📌' : '📍'}</button><button data-edit="${k}" title="메모">✏️</button></span></li>`;
     }).join('');

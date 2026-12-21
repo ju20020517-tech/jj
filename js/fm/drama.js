@@ -113,7 +113,7 @@
       }
     }
     // 바람: 연인이 있는데 다른 사람에게 강하게 끌림 + 권태/성격
-    for (const x of vs) {
+    if (!FM.Heart) for (const x of vs) {
       const pt = Soc.partnerOf(x.id); if (!pt || affairOf(x.id)) continue;
       const bored = (rel(x.id, pt).boredom || 0) / 100;
       for (const z of vs) {
@@ -234,7 +234,7 @@
       },
     },
     affair: {
-      w: v => { const af = affairOf(v.id); return af && !af.exposed && af.a === v.id && (hour() >= 19 || hour() < 1) ? [4, af] : null; },
+      w: v => { if (FM.Heart) return null; const af = affairOf(v.id); return af && !af.exposed && af.a === v.id && (hour() >= 19 || hour() < 1) ? [4, af] : null; },
       run: (v, af) => {
         const z = byId(af.b); if (!z || busy(z)) return null;
         const place = pick(['alley', 'cliff', 'beach', 'observatory']);
@@ -313,7 +313,7 @@
     },
   };
   I.affairConfess = {
-    w: (v, c) => { const af = affairOf(v.id); return af && !af.exposed && af.a === v.id && c.trust >= 50 ? 6 : 0; },
+    w: (v, c) => { if (FM.Heart) return 0; const af = affairOf(v.id); return af && !af.exposed && af.a === v.id && c.trust >= 50 ? 6 : 0; },
     say: v => { const af = affairOf(v.id); af.known = true; return { data: {}, text: sty(v, `너한테만 말하는 건데... 나 ${nm(af.partner)} 몰래 ${nm(af.b)}를 만나고 있어. 나 나쁜 사람이지?`),
       choices: [{ k: 'keep', label: '🤐 "비밀은 지켜줄게"' }, { k: 'end', label: '✋ "당장 정리해!"' }, { k: 'choose', label: `💘 "${nm(af.b)}가 진짜 사랑이면 솔직하게 헤어지고 가"` }, { k: 'tell', label: `📢 "${nm(af.partner)}한테 말할 거야"` }] }; },
     on: (v, k) => {
@@ -326,7 +326,7 @@
     },
   };
   I.suspicion = {
-    w: (v, c) => { const af = st().affairs.find(a => !a.over && !a.exposed && a.partner === v.id && a.meets >= 2); return af && c.trust >= 30 ? 5 : 0; },
+    w: (v, c) => { if (FM.Heart) return 0; const af = st().affairs.find(a => !a.over && !a.exposed && a.partner === v.id && a.meets >= 2); return af && c.trust >= 30 ? 5 : 0; },
     say: v => { const af = st().affairs.find(a => !a.over && !a.exposed && a.partner === v.id); return { data: {}, text: sty(v, `요즘 ${nm(af.a)}가 좀 이상해... 연락도 뜸하고. 혹시 뭐 아는 거 있어?`),
       choices: [{ k: 'truth', label: `😣 "사실... ${nm(af.b)}(이)랑 몰래 만나는 것 같아"` }, { k: 'calm', label: '🙂 "바빠서 그렇겠지, 걱정 마"' }, { k: 'watch', label: '🕵️ "내가 알아봐 줄게"' }] }; },
     on: (v, k) => {

@@ -116,6 +116,15 @@
     return made;
   }
   FA.spark = spark;
+  // 짝사랑 고백 성공 · 바람 끝의 새 연애 → 바로 연애 (첫 데이트부터)
+  FA.startDating = (v, o) => {
+    const x = st();
+    for (const p of Object.values(x.pairs)) if (!p.over && p.st < 2 && [p.a, p.b].some(id => id === v.id || id === o.id)) p.over = 'other';
+    begin(v, o); const p = x.pairs[key(v.id, o.id)];
+    p.st = 2; p.lead = v.id; p.next = day() + 1;
+    setDating(v, o); heartbreak(p);
+    return p;
+  };
 
   // 스토리 후보끼리는 만날 때마다 조금 더 끌려요
   FM.bus.on('rxMeet', e => {
@@ -346,7 +355,7 @@
   function heartbreak(p) {
     const x = st(); if (x.hb[key(p.a, p.b)]) return; x.hb[key(p.a, p.b)] = day();
     const A = byId(p.a), B = byId(p.b);
-    const W = S().villagers.filter(w => !w.child && w !== A && w !== B && RD[w.castId] && !busy(w.id) && RD[w.castId].c.some(c => (c[0] === A.castId || c[0] === B.castId) && c[1] >= 20))[0];
+    const W = S().villagers.filter(w => !w.child && w !== A && w !== B && RD[w.castId] && !busy(w.id) && !(FM.Heart && FM.Heart.crushOn(w.id)) && RD[w.castId].c.some(c => (c[0] === A.castId || c[0] === B.castId) && c[1] >= 20))[0];
     if (!W) return;
     const T = RD[W.castId].c.some(c => c[0] === A.castId) ? A : B;
     W.depression = clamp((W.depression || 0) + 12, 0, 100);
