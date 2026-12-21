@@ -103,3 +103,35 @@ select, input[type=text], input[type=search], input[type=number], textarea { bac
 .tt-btn { color: var(--c-leaf2) !important; box-shadow: 0 5px 0 var(--c-edge2), 0 12px 24px rgba(90, 60, 20, .2) !important; }
 .tt-btn.main { background: var(--g-grad2) !important; color: #fff !important; box-shadow: 0 5px 0 #3f8a37, 0 12px 24px rgba(60, 110, 40, .28) !important; text-shadow: 0 1px 0 rgba(40, 90, 30, .35); }
 .tt-btn.ghost { color: var(--c-ink) !important; }
+
+/* =========================================================
+ *  나무 판자 포인트 — 밝은 꿀색 원목, 결은 아주 은은하게 (전부가 아니라 포인트에만)
+ * ========================================================= */
+:root {
+  --w-face: #d8a86a; --w-face2: #c99456; --w-edge: #a8733e; --w-deep: #8c5d2f; --w-ink: #fffaf0;
+  --w-grain: repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 2px, transparent 2px 11px, rgba(120, 70, 25, .06) 11px 13px, transparent 13px 23px);
+  --wood: var(--w-grain), linear-gradient(180deg, #e2b679, var(--w-face2));
+  --w-pop: 0 3px 0 var(--w-deep), 0 8px 16px rgba(90, 55, 20, .22);
+}
+/* 섬 이름 간판 */
+.chip.title { background: var(--wood) !important; color: var(--w-ink) !important; border: 2.5px solid var(--w-edge) !important; box-shadow: var(--w-pop) !important; text-shadow: 0 1px 0 rgba(110, 65, 25, .55); border-radius: 14px !important; }
+/* 대화창 이름표: 작은 원목 명패 */
+.vn-name { background: var(--wood) !important; color: var(--w-ink) !important; border: 2.5px solid var(--w-edge) !important; border-radius: 12px !important; box-shadow: var(--w-pop) !important; text-shadow: 0 1px 0 rgba(110, 65, 25, .55) !important; transform: rotate(-3deg); }
+/* 창 제목: 위쪽 원목 띠 */
+.md { overflow: hidden; }
+.md-head { background: var(--wood) !important; color: var(--w-ink) !important; border-bottom: 3px solid var(--w-edge); text-shadow: 0 1px 0 rgba(110, 65, 25, .55); margin: -1px -1px 10px; }
+.md-head::after { display: none; }
+/* 휴대폰: 원목 테두리 케이스 */
+#side { background: var(--wood) !important; border: 3px solid var(--w-edge) !important; box-shadow: 0 6px 0 var(--w-deep), 0 24px 50px rgba(90, 55, 20, .32) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+/* 보조 버튼 · 선택지 테두리에 나무 느낌 살짝 */
+.mbtns button:not(.big), .vn-opts button.bye { border-color: #e2c59a !important; }
+.vn-box { border-color: #e2c59a !important; box-shadow: 0 5px 0 #c9a36e, 0 16px 34px rgba(90, 60, 20, .22) !important; }
+
+/* =========================================================
+ *  위쪽 상태 바 접기 (🍃 버튼) — 접으면 휴대폰 · 소리 버튼만 남음
+ * ========================================================= */
+#hudFold { pointer-events: auto; width: 40px; height: 40px; border-radius: 14px; border: 2.5px solid var(--w-edge); background: var(--wood); color: var(--w-ink); font-size: 18px; box-shadow: var(--w-pop); display: grid; place-items: center; padding: 0; transition: transform .15s; }
+#hudFold:active { transform: translateY(2px); }
+.hud-top > .chip { transition: opacity .2s, transform .2s; }
+body.hud-min .hud-top > .chip { opacity: 0; transform: translateY(-14px); pointer-events: none; visibility: hidden; }
+body.hud-min #hudFold { opacity: .85; }
