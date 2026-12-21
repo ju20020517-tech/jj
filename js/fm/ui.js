@@ -822,27 +822,43 @@
     if (v !== 'observe' && UI.editing) UI.closeEditor();
     paintObs();
   };
+  let obsFold = false;
   function paintObs() {
     const o = $('#obs');
     const g = G();
     if (g.view !== 'observe') return;
+    o.hidden = !!UI.editing;              // 꾸미기 중엔 꾸미기 창 하나만
+    if (UI.editing) return;
     const s = st();
-    if (!g.obs) { o.innerHTML = `<div class="obs-top"><b>🏢 5층 메가 아파트 '시티 타워' — 2.5D 전경 그리드 뷰</b><small>창문을 누르면 방 안으로 줌인해요. 💭고민 🟢손님 💤수면 🔥싸움 💖고백 결심</small><button id="obX">✕ 관찰 종료</button></div>`; $('#obX').onclick = () => g.endObserve(); return; }
+    if (!g.obs) { o.className = 'ob-apt'; o.innerHTML = `<div class="ob-head"><span class="ob-ttl">🏢 시티 타워 전경</span><button id="obX" class="ob-x" title="관찰 종료">✕</button></div><p class="ob-tip">창문을 누르면 그 방으로 들어가 볼 수 있어요</p><div class="ob-legend"><span>💭 고민</span><span>🟢 손님</span><span>💤 수면</span><span>🔥 싸움</span><span>💖 고백 결심</span></div>`; $('#obX').onclick = () => g.endObserve(); return; }
     const iid = g.obs;
     const room = s.rooms[iid];
     const who = s.villagers.filter(v => v.loc === iid);
     const owner = s.villagers.find(v => v.home === iid);
-    o.innerHTML = `<div class="obs-top"><b>🔭 ${esc(FM.INTERIORS[iid].name)}${owner ? ' · ' + icon(owner) + ' ' + esc(owner.name) : ''}</b>
-      <div class="chips"><button data-cm="window" class="${g.camMode === 'window' ? 'on' : ''}">🪟 2D 창문 정면 뷰</button><button data-cm="orbit" class="${g.camMode === 'orbit' ? 'on' : ''}">🎥 3D 풀 오비트</button></div>
-      ${FM.INTERIORS[iid].place === 'apartment' ? '<button id="obBack">← 전경으로</button>' : ''}<button id="obX">✕</button></div>
-      <div class="obs-body">
-        <div class="obs-sec"><b>🧠 주민 심리 센서</b>${who.length ? who.map(v => `<div class="sensor">${icon(v)} <b>${esc(v.name)}</b> 배고픔 ${pct(v.hunger)}% · ${esc(v.act ? v.act.name : v.moving ? '돌아다니는 중' : '딴짓 중')}<br><small>💭 ${esc(Sim.thought(v))} · 스트레스 ${pct(v.stress)} · 기분 ${pct(v.mood)}</small> <button data-talk="${v.id}">💬</button>${v.act && v.act.id === 'sleep' && v.dream ? ` <button data-dream="${v.id}">🌙 꿈 훔쳐보기</button>` : ''}</div>`).join('') : '<small class="muted">지금은 아무도 없어요.</small>'}</div>
-        ${room ? `<div class="obs-sec"><b>🧹 방 청결도</b><div class="bar"><i style="width:${pct(room.clean)}%"></i></div><small>쓰레기 ${room.trash.length}개${room.theme ? ' · 테마: ' + esc(D.THEMES[room.theme].name) : ''}${room.unity ? ` · 테마 통일도 ${room.unity}%` : ''}${room.set ? ' · ✨세트 효과' : ''}${room.react !== undefined ? ' · 반응 ' + D.THEME_REACT.find(r => r.lv === room.react).name : ''}</small>
-          <div class="chips"><button id="obVac">🌀 신의 청소기</button>${owner && !owner.child ? '<button id="obOrder">🧹 "방 좀 치워!"</button>' : ''}</div></div>
-        <div class="obs-sec"><div class="chips"><button id="obEdit">🛠️ 방 꾸미기 (스타일 · 분위기 · 조명 · 음악)</button></div></div>` : ''}
+    const face = (v, px) => (FM.Face && v ? FM.Face.img(v, px) : icon(v));
+    const meter = (ic, val, cls, tip) => `<span class="ob-m ${cls}" title="${tip} ${val}%"><em>${ic}</em><i><u style="width:${val}%"></u></i></span>`;
+    const isMine = iid === 'home_p_in';
+    o.className = obsFold ? 'fold' : '';
+    o.innerHTML = `<div class="ob-head">
+        <span class="ob-ttl">${isMine ? '🏠 우리 집' : owner ? `<span class="ob-own">${face(owner, 26)}</span>${esc(owner.name)}의 집` : '🏠 ' + esc(FM.INTERIORS[iid].name)}</span>
+        ${FM.INTERIORS[iid].place === 'apartment' ? '<button id="obBack" class="ob-ic" title="아파트 전경으로">🏢</button>' : ''}
+        <button id="obFold" class="ob-ic" title="${obsFold ? '펼치기' : '접기'}"><svg viewBox="0 0 16 16" width="14" height="14"><path d="${obsFold ? 'M3 6l5 5 5-5' : 'M3 10l5-5 5 5'}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="obX" class="ob-x" title="나가기">✕</button></div>
+      <div class="ob-body">
+        <div class="ob-seg"><button data-cm="window" class="${g.camMode === 'window' ? 'on' : ''}">🪟 정면</button><button data-cm="orbit" class="${g.camMode === 'orbit' ? 'on' : ''}">🎥 둘러보기</button></div>
+        <div class="ob-card"><div class="ob-h">지금 방에 있는 주민 <small>${who.length}명</small></div>
+          ${who.length ? who.map(v => `<div class="ob-v"><span class="ob-face">${face(v, 40)}</span><div class="ob-vb"><b>${esc(v.name)}</b> <small>${esc(v.act ? v.act.name : v.moving ? '돌아다니는 중' : '쉬는 중')}</small>
+              <div class="ob-ms">${meter('🍙', pct(v.hunger), 'hu', '배고픔')}${meter('😊', pct(v.mood), 'mo', '기분')}${meter('💢', pct(v.stress), 'stv', '스트레스')}</div>
+              <div class="ob-th">💭 ${esc(Sim.thought(v))}</div></div>
+              <div class="ob-va"><button data-talk="${v.id}" title="말 걸기">💬</button>${v.act && v.act.id === 'sleep' && v.dream ? `<button data-dream="${v.id}" title="꿈 훔쳐보기">🌙</button>` : ''}</div></div>`).join('') : '<p class="ob-empty">지금은 아무도 없어요</p>'}</div>
+        ${room ? `<div class="ob-card"><div class="ob-h">방 청결 <small>쓰레기 ${room.trash.length}개</small></div>
+          <div class="ob-clean"><i><u style="width:${pct(room.clean)}%"></u></i><b>${pct(room.clean)}%</b></div>
+          ${room.theme || room.unity || room.set ? `<div class="ob-tags">${room.theme ? `<span>🎨 ${esc(D.THEMES[room.theme].name)}</span>` : ''}${room.unity ? `<span>통일도 ${room.unity}%</span>` : ''}${room.set ? '<span>✨ 세트 효과</span>' : ''}${room.react !== undefined ? `<span>${D.THEME_REACT.find(r => r.lv === room.react).name}</span>` : ''}</div>` : ''}
+          <div class="ob-row"><button id="obVac">🌀 청소기</button>${owner && !owner.child ? '<button id="obOrder">🧹 "방 좀 치워!"</button>' : ''}</div></div>
+        <button id="obEdit" class="ob-main">🛠️ 방 꾸미기</button>` : ''}
       </div>`;
     o.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { g.camMode = b.dataset.cm; paintObs(); });
     if ($('#obBack')) $('#obBack').onclick = () => g.observe();
+    $('#obFold').onclick = () => { obsFold = !obsFold; paintObs(); };
     $('#obX').onclick = () => g.endObserve();
     o.querySelectorAll('[data-talk]').forEach(b => b.onclick = () => UI.talk(Sim.byId(b.dataset.talk)));
     o.querySelectorAll('[data-dream]').forEach(b => b.onclick = () => UI.dream(Sim.byId(b.dataset.dream)));
@@ -865,11 +881,11 @@
     if (g.view !== 'observe' || g.obs !== iid) g.observeInterior(iid);
     edIid = iid; UI.editing = true; edSel = null; UI.placing = null;
     g.camMode = 'orbit';
-    paintEditor();
+    paintEditor(); paintObs();
   };
   UI.closeEditor = function () {
     UI.editing = false; UI.placing = null;
-    $('#editor').hidden = true;
+    $('#editor').hidden = true; paintObs();
     const s = st();
     const room = s.rooms[edIid];
     if (room) {
@@ -963,18 +979,22 @@
     const room = s.rooms[edIid];
     if (!room) { e.hidden = true; return; }
     e.hidden = false;
+    const keepScroll = e.querySelector('.ed-body') ? e.querySelector('.ed-body').scrollTop : 0;
     const f = edSel !== null ? room.furn[edSel] : null;
     const F = f ? FM.FURN[f.type] : null;
     const isOwn = edIid === 'home_p_in';
     const cats = ['rest', 'work', 'smart', 'wall', 'light', 'misc'];
     const floorKinds = ['wood', 'log', 'tile', 'marble', 'carpet', 'metal', 'candy', 'water', 'mat', 'sand', 'slate', 'checker', ...Object.keys(FM.FLOOR_DRAW || {})];
-    e.innerHTML = `<div class="ed-head"><b>🛠️ 방 꾸미기 — ${esc(FM.INTERIORS[edIid].name)}</b><button id="edX">완료</button></div>
+    const tab = edList.tab || (edList.tab = 'style'), T = k => k === tab ? ' act' : '';
+    e.innerHTML = `<div class="ed-head"><span class="ed-ttl"><b>🛠️ 방 꾸미기</b><small>${esc(FM.INTERIORS[edIid].name)}</small></span><button id="edX">✔ 완료</button></div>
       <div class="ed-body">
         ${f ? `<div class="ed-sec sel"><b>선택: ${esc(F.name)}</b> <small>(${FM.FURN_LAYERS[F.layer]})</small>
           <div class="chips"><button id="edMove" class="${UI.placing !== null ? 'on' : ''}">✥ 옮기기 (바닥 클릭)</button><button id="edRot">↻ 회전</button><button id="edDel">🗑️ 회수</button></div>
           <div class="chips">${Object.entries(D.MATERIALS).map(([k, m]) => `<button data-mat="${k}" class="${f.mat === k ? 'on' : ''}" style="--c:${FM.PM.css(m.color)}">${m.name}</button>`).join('')}<button data-mat="">기본</button></div>
           <label>색 <input type="color" id="edCol" value="${f.color ? FM.PM.css(f.color) : '#ffffff'}"></label> <button id="edColClear" class="small">색 초기화</button>
-          ${F.photo ? `<div class="chips photo-chips"><button id="edImg" class="main">🖼️ 내 이미지 붙이기</button>${f.img ? '<button id="edImgX">✖ 이미지 떼기</button>' : ''}</div>${f.img ? `<img class="ed-thumb" src="${f.img}" alt="">` : '<small class="muted">내 사진이나 그림 파일을 골라서 붙일 수 있어요</small>'}` : ''}</div>` : '<p class="muted">🖐️ 방 안의 가구를 <b>잡고 끌면</b> 옮겨져요 (벽걸이는 벽에 착 붙어요).<br>선택 후 <b>Q/R</b> 회전 · <b>방향키</b> 미세 이동 · <b>Delete</b> 회수</p>'}
+          ${F.photo ? `<div class="chips photo-chips"><button id="edImg" class="main">🖼️ 내 이미지 붙이기</button>${f.img ? '<button id="edImgX">✖ 이미지 떼기</button>' : ''}</div>${f.img ? `<img class="ed-thumb" src="${f.img}" alt="">` : '<small class="muted">내 사진이나 그림 파일을 골라서 붙일 수 있어요</small>'}` : ''}</div>` : '<p class="ed-tip">🖐️ 가구를 <b>잡고 끌면</b> 옮겨져요 · 누르면 회전·색 바꾸기</p>'}
+        <div class="ed-tabs">${[['style', '🏠', '스타일'], ['furn', '🪑', '가구'], ['wall', '🧱', '벽·바닥'], ['env', '💡', '조명·음악']].map(([k, i, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}"><i>${i}</i>${n}</button>`).join('')}</div>
+        <div class="ed-pane${T('style')}">
         ${FM.RoomKit ? (() => { const owner = s.villagers.find(v => v.home === edIid && !v.child); const keys = owner ? owner.keys : (s.player.keys || {}); const best = FM.RoomKit.pickStyle(keys);
           return `<details class="ed-styles" open><summary>🏠 방 스타일 (누르면 바로 바뀌어요)</summary><div class="st-grid">${(() => { const fitOf = k => FM.RoomKit.styleFit ? FM.RoomKit.styleFit(keys, k) : 0; let L = Object.entries(FM.RoomKit.STYLES).sort((a, b) => (b[0] === room.roomStyle) - (a[0] === room.roomStyle) || fitOf(b[0]) - fitOf(a[0])); edList.styleMore = L.length - 6; if (!edList.allStyles) L = L.slice(0, 6); return L; })().map(([k, x]) => { const fit = Math.round((FM.RoomKit.styleFit ? FM.RoomKit.styleFit(keys, k) : 0) * 100); return `<button data-style="${k}" class="st-card ${room.roomStyle === k ? 'on' : ''}"><i style="background:${FM.PM.css(x.floorColor || 0xd9b88a)}"></i><b>${esc(x.name)}</b><small>${esc((x.desc || '').split('·').slice(0, 2).join('·'))}</small>${k === best ? '<em>추천</em>' : ''}${owner ? `<u>💗 ${fit}%</u>` : ''}</button>`; }).join('')}</div><button id="edStyMore" class="small">${edList.allStyles ? '▲ 추천 6개만 보기' : `▼ 스타일 ${edList.styleMore}개 더 보기`}</button> ${room.roomStyle ? '<button id="edReroll" class="small">🎲 같은 스타일로 색·조명 다시 뽑기</button>' : ''}</details>`; })() : ''}
         ${(() => { const owner = s.villagers.find(v => v.home === edIid && !v.child); if (!owner || !D.ATMO_L1[owner.keys.L1]) return ''; const A1 = D.ATMO_L1[owner.keys.L1], A4 = D.ATMO_L4[owner.keys.L4]; const sc = Ev.atmoScore(owner, room);
@@ -983,23 +1003,25 @@
             <label>벽 무늬 <select id="edPat"><option value="">무늬 없음</option>${Object.entries(D.ATMO_PATTERNS).map(([k, n]) => `<option value="${k}" ${room.wallStyle === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
             <label>벽 색 1 <input type="color" id="edW1" value="${FM.PM.css(room.wall || 0xf4efe6)}"></label><label>벽 색 2 <input type="color" id="edW2" value="${FM.PM.css(room.wall2 || 0xffffff)}"></label>
             <button id="edAtmoReset" class="small">💗 ${esc(owner.name)} 취향으로 맞추기</button></details>`; })()}
-        <details open><summary>🎛️ 환경 (조명 · 음악)</summary>
+        </div><div class="ed-pane${T('env')}"><details open><summary>🎛️ 환경 (조명 · 음악)</summary>
           <div class="chips"><button id="edLight">💡 조명 ${room.lightOn === false ? 'OFF' : 'ON'}</button><select id="edLc">${Object.entries(D.LIGHT_COLORS).map(([k, x]) => `<option value="${k}" ${room.light === k ? 'selected' : ''}>${x.name}</option>`).join('')}</select></div>
           <label>방 음악 <select id="edBgm">${Object.entries(D.ROOM_BGM).map(([k, x]) => `<option value="${k}" ${room.bgm === k ? 'selected' : ''}>${typeof x === 'string' ? x : x.name}</option>`).join('')}</select></label>
           <button id="edVac" class="small">🌀 방 청소 (쓰레기 ${room.trash ? room.trash.length : 0}개)</button></details>
-        <details open><summary>1. 벽면 & 바닥</summary>
+        </div><div class="ed-pane${T('wall')}"><details open><summary>🧱 벽면 & 바닥</summary>
           <label>벽지 색 <input type="color" id="edWall" value="${FM.PM.css(room.wall || 0xf4efe6)}"></label>
           <label>바닥재 <select id="edFloor">${floorKinds.map(k => `<option ${room.floor === k ? 'selected' : ''} value="${k}">${k} (${D.FLOOR_SOUND[k] || ''})</option>`).join('')}</select></label>
           <label>바닥 색 <input type="color" id="edFloorC" value="${FM.PM.css(room.floorColor || 0xd9b88a)}"></label>
           <button id="edPattern">🎨 DIY 패브릭 & 도트 에디터</button></details>
-        <div class="ed-sec"><b>🖼️ 내 이미지로 꾸미기</b><div class="chips photo-chips"><button data-photo="poster">포스터</button><button data-photo="poster_wide">가로 포스터</button><button data-photo="canvas_big">대형 캔버스</button><button data-photo="frame">액자</button><button data-photo="photo_stand">탁상 액자</button></div><small class="muted">파일을 고르면 벽에 바로 걸려요. 끌어서 위치를 옮길 수 있어요.</small></div>
-        <details id="edAddBox" ${edList.open ? 'open' : ''}><summary>2~6. 가구 추가 (무료) — 🖼️ 그림 보고 고르기</summary>
+        </div><div class="ed-pane${T('furn')}"><div class="ed-sec"><b>🖼️ 내 이미지로 꾸미기</b><div class="chips photo-chips"><button data-photo="poster">포스터</button><button data-photo="poster_wide">가로 포스터</button><button data-photo="canvas_big">대형 캔버스</button><button data-photo="frame">액자</button><button data-photo="photo_stand">탁상 액자</button></div><small class="muted">파일을 고르면 벽에 바로 걸려요. 끌어서 위치를 옮길 수 있어요.</small></div>
+        <details id="edAddBox" open><summary>🪑 가구 추가 (무료)</summary>
           <div class="fl-tools"><input id="edFQ" type="search" placeholder="🔍 가구 이름 검색" value="${esc(edList.q)}">${FM.RoomKit ? `<select id="edFS"><option value="">🏠 모든 스타일</option>${Object.entries(FM.RoomKit.STYLES).map(([k, x]) => `<option value="${k}" ${edList.style === k ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : ''}</div>
           ${cats.map(c => `<h5 data-cat="${c}">${FM.FURN_LAYERS[c]}</h5><div class="furn-list thumbs" data-cat="${c}">${Object.values(FM.FURN).filter(x => x.layer === c && x.price > 0).map(x => `<button data-add="${x.id}" data-name="${esc(x.name)}" title="${esc(x.name)}"><img data-ft="${x.id}" alt=""><span>${esc(x.name)}</span></button>`).join('')}</div>`).join('')}
-          <p class="muted fl-empty" hidden>찾는 가구가 없어요</p></details>
+          <p class="muted fl-empty" hidden>찾는 가구가 없어요</p></details></div>
 
       </div>`;
     $('#edX').onclick = () => UI.closeEditor();
+    e.querySelector('.ed-body').scrollTop = keepScroll;
+    e.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { edList.tab = b.dataset.tab; paintEditor(); e.querySelector('.ed-body').scrollTop = 0; });
     const rebuild = () => { room.edited = true; G().rebuildInterior(); };
     if (f) {
       $('#edMove').onclick = () => { UI.placing = edSel; paintEditor(); };
