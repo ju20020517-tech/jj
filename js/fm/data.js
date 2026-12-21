@@ -231,6 +231,8 @@
   // 친구 관계 시스템 (Friendship Specification)
   // =========================================================
   D.FRIEND_STAGES = [
+    { id: 'FOE', name: '앙숙', min: -100, max: -60, unlock: '마주치면 길을 돌아가요.', face: '노려보기' },
+    { id: 'AWKWARD', name: '껄끄러운 사이', min: -59, max: -20, unlock: '인사만 하고 눈을 피해요.', face: '시선 피하기' },
     { id: 'ACQUAINTANCE', name: '어색한 이웃', min: 0, max: 29, unlock: '기본 인사, 정중한 대화만 가능.', face: '어색한 미소, 정중한 어조 ("안녕하세요, OOO님").' },
     { id: 'FRIEND', name: '일반 친구', min: 30, max: 59, unlock: '선물 주기, 별명 만들기, 벤치 같이 앉기 해금.', face: '반가운 표정, 편안한 반말 섞임 ("어, 왔어?").' },
     { id: 'GOOD_FRIEND', name: '친한 친구', min: 60, max: 84, unlock: '무단 집 방문(깜짝 놀러오기), 비밀 고민 상담, 동행 산책.', face: '신나는 표정, 전용 애칭/별명 사용.' },

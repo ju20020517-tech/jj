@@ -90,7 +90,8 @@
     },
     relpic: () => {
       const top = pairs((a, b) => relRO(a.id, b.id).friendship_point || 0)[(Math.random() * 3) | 0];
-      return top ? `${top[1].name}이랑 ${top[2].name}, 둘이 몰래 만나는 거 찍혔어요. 친구인지 그 이상인지는… 사진만으론 몰라요!` : '이번 주는 건진 게 없어요.';
+      if (top) FM.bus.emit('relPhoto', { a: top[1].id, b: top[2].id });
+      return top ? `${top[1].name}(이)랑 ${top[2].name}, 둘이 몰래 만나는 거 찍혔어요. 친구인지 그 이상인지는… 사진만으론 몰라요!` : '이번 주는 건진 게 없어요.';
     },
     lost: () => pick(['광장 분수 근처에서 반짝이는 거 봤다는 사람이 있어요.', '도서관 3번 서가 밑에 뭐가 떨어져 있대요.', '해변 푸드트럭 뒤에 누가 놓고 간 가방이 있대요.']),
     rumorFix: () => {

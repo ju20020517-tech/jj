@@ -553,7 +553,8 @@
       const s = st();
       void s;
     });
-    FM.bus.on('log', e => { if (e && e.imp >= 2 && !e.secret && BREAK_TYPES[e.type]) breaking(e); });
+    // 섬 소식 속보 줄은 없앰 (뉴스 기능 삭제)
+    void breaking; void BREAK_TYPES;
     document.addEventListener('keydown', e => {
       if (/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return;
       if ((e.key === 'h' || e.key === 'H') && !UI.modalOpen() && !UI.editing) UI.myHome();

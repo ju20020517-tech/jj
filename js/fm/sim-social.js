@@ -28,7 +28,7 @@
       st.rel[k] = {
         friendship_id: 'friend_' + String(Object.keys(st.rel).length + 1).padStart(3, '0'),
         subject_id: a < b ? a : b, target_id: a < b ? b : a,
-        friendship_point: isP ? 5 : rint(5, 32), trust_level: isP ? 10 : rint(10, 35),
+        friendship_point: isP ? 5 : rint(-4, 8), trust_level: isP ? 10 : rint(10, 35),
         friendship_stage: 'ACQUAINTANCE', friend_archetype: null, secret_shared: false, nickname: {},
         greetDay: 0, lastDay: day(), permanent: false,
         status: 'NONE', since: 0, dates: 0, lastDate: day(), boredom: 0, stagnation_days: 0, breakup_cause: null, cooldown_until: 0, sameLine: 0, lastLine: '',
@@ -60,6 +60,14 @@
   function updateStage(r) {
     const fp = r.friendship_point, tr = r.trust_level;
     let st = 'ACQUAINTANCE';
+    const isP = r.subject_id === P || r.target_id === P;
+    if (!isP) {
+      // 주민끼리: -100~100, 앙숙 / 껄끄러움 / 아는 사이 / 친구 / 절친 (스토리 바이블 「관계 수치」)
+      st = fp <= -60 ? 'FOE' : fp <= -20 ? 'AWKWARD' : fp >= 70 ? 'BEST_FRIEND' : fp >= 30 ? 'FRIEND' : 'ACQUAINTANCE';
+      if (r.permanent && fp >= 0) st = 'BEST_FRIEND';
+      const prev0 = r.friendship_stage; r.friendship_stage = st;
+      return prev0 !== st ? { prev: prev0, st } : null;
+    }
     if (fp >= 30) st = 'FRIEND';
     if (fp >= 60 && tr >= 35) st = 'GOOD_FRIEND';
     if (fp >= 85 && tr >= 55) st = 'BEST_FRIEND';
@@ -68,14 +76,15 @@
     r.friendship_stage = st;
     return prev !== st ? { prev, st } : null;
   }
-  const STAGE_ORDER = ['ACQUAINTANCE', 'FRIEND', 'GOOD_FRIEND', 'BEST_FRIEND'];
+  Soc.restage = updateStage;
+  const STAGE_ORDER = ['FOE', 'AWKWARD', 'ACQUAINTANCE', 'FRIEND', 'GOOD_FRIEND', 'BEST_FRIEND'];
   Soc.stageAtLeast = (a, b, st) => STAGE_ORDER.indexOf(rel(a, b).friendship_stage) >= STAGE_ORDER.indexOf(st);
   Soc.stageName = id => (D.FRIEND_STAGES.find(s => s.id === id) || {}).name || id;
 
   function addFriend(a, b, dfp, dtr, why) {
     if ((a === P || b === P) && Soc.repMul) dfp = Soc.repMul(dfp);   // 평판에 따라 호감 오르는 속도
     const r = rel(a, b);
-    r.friendship_point = clamp(r.friendship_point + dfp, 0, 100);
+    r.friendship_point = clamp(r.friendship_point + dfp, a === P || b === P ? 0 : -100, 100);
     r.trust_level = clamp(r.trust_level + dtr, 0, 100);
     r.lastDay = day();
     const ch = updateStage(r);
@@ -83,6 +92,7 @@
       const up = STAGE_ORDER.indexOf(ch.st) > STAGE_ORDER.indexOf(ch.prev);
       Sim.log('friend', `${up ? '🤝' : '💔'} ${nm(a)} ↔ ${nm(b)} : ${Soc.stageName(ch.prev)} → ${Soc.stageName(ch.st)}`, [a, b], up && ch.st === 'BEST_FRIEND' ? 2 : 1);
       if (up && (a === P || b === P)) emit('toast', `${nm(a === P ? b : a)}와(과) ${Soc.stageName(ch.st)} 사이가 되었어요! (${D.FRIEND_STAGES.find(s => s.id === ch.st).unlock})`);
+      if (a !== P && b !== P) emit('relStage', { a, b, prev: ch.prev, st: ch.st, why });
     }
     // 호감도 (Affection) = 친밀도 및 신뢰도
     if (a !== P) F(a, b).affection = (r.friendship_point + r.trust_level) / 2;

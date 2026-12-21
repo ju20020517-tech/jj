@@ -141,7 +141,8 @@
       const A = byId(r.subject_id), B = byId(r.target_id); if (!A || !B) continue;
       const h = (TE(A).heal + TE(B).heal) / 2;
       const fresh = (r.lastConflict || 0) >= today - 1 || (r.misunderstanding && r.misunderstanding.until > today);
-      if (!fresh && r.friendship_point < 35) { r.friendship_point = Math.min(35, r.friendship_point + 2.5 * h); r.trust_level = Math.min(40, (r.trust_level || 0) + 1.5 * h); }
+      // 나쁜 사이는 아주 천천히 0 쪽으로만 (앙숙·껄끄러움은 사건이 있어야 풀림)
+      if (!fresh && r.friendship_point < 0) { r.friendship_point = Math.min(0, r.friendship_point + 0.8 * h); if (FM.Soc.restage) FM.Soc.restage(r); }
       if (r.bond === 'NEMESIS' && !fresh && (r.friendship_point >= 18 || chance(0.25 * h))) {
         r.bond = null; r.argues = 0;
         if (chance(0.5)) Sim.log('rel', `🌤️ ${A.name}와(과) ${B.name} 사이가 조금 누그러졌어요`, [A.id, B.id], 0);

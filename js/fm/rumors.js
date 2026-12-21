@@ -47,7 +47,8 @@
   const KIND_ICON = { couple: '💕', wedding: '💒', breakup: '💔', fight: '⚡', friend: '🤝', baby: '👶', sick: '🏥', misc: '🗞️' };
   const keyOf = e => `${e.t}|${e.text}`;
   const known = e => book().some(r => r.key === keyOf(e));
-  const isRumorish = e => e && e.text && (e.who || []).some(id => id !== P) && RELTYPES.includes(e.type) && !e.secret;
+  // 주민 이야기만 (플레이어가 낀 일 · 이름 없는 섬 행사 소식은 소문이 아님)
+  const isRumorish = e => e && e.text && !e.secret && RELTYPES.includes(e.type) && !(e.who || []).includes(P) && (e.who || []).some(id => id !== P && byId(id) && String(e.text).includes(byId(id).name));
   // 소문 기록
   function add(e, src, byIdV, quiet) {
     if (!isRumorish(e) || known(e)) return null;
@@ -58,7 +59,7 @@
     const b = book(); b.push(r); if (b.length > 80) b.splice(0, b.length - 80);
     if (!quiet) {
       const how = { told: `${nm(byIdV)}에게 들은 소문`, heard: '엿들은 소문', seen: '직접 본 일' }[src] || '소문';
-      toast(`🗞️ 소문 수첩에 적었어요 (${how}): ${r.text}`);
+      toast(`🗞️ 관계도 소문 탭에 적었어요 (${how}): ${r.text}`);
     }
     FM.bus.emit('rumor', r);
     return r;
@@ -289,7 +290,7 @@
       if (by && by.id !== v.id) Soc.addFriend(v.id, by.id, -3, -2, '헛소문을 퍼뜨림');
       Soc.addFriend(v.id, P, 1, 2, '직접 물어봐 줌');
       text = pick([`뭐어?! 그런 적 없거든! ${by ? `${by.name}이(가) 그래? …두고 봐.` : '누가 그런 말을 해?'}`, '헛소문이야. 그래도 나한테 직접 물어봐 줘서 고마워.', '…그런 소문이 돌아? 진짜 어이없다.']);
-      toast(`❌ 헛소문이었어요 — 소문 수첩에 표시했어요`);
+      toast(`❌ 헛소문이었어요 — 관계도 소문 탭에 표시했어요`);
     } else {
       r.sure = true; Soc.addFriend(v.id, P, 1, 1, '솔직한 대화');
       text = { couple: pick(['…응, 맞아. 어떻게 알았어?! 아직 비밀이야!', '헤헤… 소문 빠르네. 맞아.']), wedding: '응! 결혼해! 꼭 와 줘!', breakup: pick(['…응. 그렇게 됐어. 괜찮아, 이제.', '맞아… 아직 좀 힘들어.']), fight: pick(['…응. 좀 다퉜어. 곧 풀겠지.', '그 얘긴 하고 싶지 않아… 근데 맞아.']), friend: '응! 요즘 진짜 친해!', baby: '맞아! 우리 아기 보러 와!', sick: '응… 이제 좀 괜찮아. 걱정해 줘서 고마워.' }[r.kind] || '응, 맞아.';

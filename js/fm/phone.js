@@ -2,7 +2,7 @@
  *  📱 글래스 폰 — 오른쪽 위 폰 버튼 하나로 모든 메뉴
  *   (지금은 📒 섬 생활 수첩 모양: 왼쪽 면 = 메뉴, 오른쪽 면 = 오늘의 섬 / 앱 내용, 옆 색 책갈피)
  *   기존 사이드 패널(#side)을 폰 모양으로 바꾸고, 탭 대신 앱 아이콘 홈 화면.
- *   앱: 주민 · 퀘스트 · 소식 · 가방 · 지도 · 관계도 · 관찰 · 드라마 · 뉴스 · 앨범 · 우리 집 · 신의 툴 · 설정 · 도움말
+ *   앱: 주민 · 퀘스트 · 가방 · 지도 · 관계도(+소문) · 관찰 · 드라마 · 앨범 · 우리 집 · 신의 툴 · 설정 · 도움말
  *   단축키: P 또는 Tab = 폰 열기/닫기
  * ========================================================= */
 (() => {
@@ -18,12 +18,10 @@
     ['clue', '🔑', '단서', 'linear-gradient(135deg,#dfe8fb,#7d9fd8)', () => FM.Note && FM.Note.openBook()],
     ['love', '💞', '연애', 'linear-gradient(135deg,#ffdcd2,#f3876a)', 'love'],
     ['quest', '📜', '퀘스트', 'linear-gradient(135deg,#fff0b8,#f0bf4c)', 'quest'],
-    ['news', '📰', '소식', 'linear-gradient(135deg,#d0ecff,#8fc8ff)', 'news', 'rumorBadge'],
     ['bag', '🎒', '가방', 'linear-gradient(135deg,#e4f2c8,#6cc59c)', 'bag'],
     ['map', '🗺️', '지도', 'linear-gradient(135deg,#dcf0e0,#79c49c)', () => UI.toggleMap()],
-    ['rel', '🕸️', '관계도', 'linear-gradient(135deg,#f6e8c8,#d4a463)', () => FM.Drama && FM.Drama.openMap()],
+    ['rel', '🕸️', '관계도', 'linear-gradient(135deg,#f6e8c8,#d4a463)', () => FM.Drama && FM.Drama.openMap(), 'rumorBadge'],
     ['album', '📸', '앨범', 'linear-gradient(135deg,#fde8cc,#eeae6c)', () => FM.Photo && FM.Photo.album ? FM.Photo.album() : UI.toast('앨범이 아직 없어요')],
-    ['tv', '📺', '뉴스', 'linear-gradient(135deg,#ffe0c8,#ffb07a)', () => click('#btnNews'), 'btnNews'],
     ['drama', '🎬', '장면', 'linear-gradient(135deg,#ffe2d2,#e27f62)', () => click('#btnCut'), 'btnCut'],
     ['home', '🏠', '우리 집', 'linear-gradient(135deg,#fff0d8,#f8c27e)', () => click('#btnHome')],
     ['observe', '🏢', '관찰', 'linear-gradient(135deg,#d8e8ff,#9ab8f0)', () => click('#btnObserve')],
@@ -56,7 +54,7 @@
       <path d="M38.5 9.5c-2.3-1.6-3.6-2.8-3.6-4.3 0-1.1.9-2 2-2 .7 0 1.3.3 1.6.9.3-.6.9-.9 1.6-.9 1.1 0 2 .9 2 2 0 1.5-1.3 2.7-3.6 4.3z" fill="#ff6f8f" stroke="#fff" stroke-width="1"/></svg>`,
   };
   const ico = a => SVG[a[0]] ? `<i class="svg" style="background:${a[3]}">${SVG[a[0]]}</i>` : `<i style="background:${a[3]}">${a[1]}</i>`;
-  // 수첩에서 뺀 메뉴: 뉴스(기능 없음) · 소식(오늘의 섬 '최근 소식'과 겹침) · 관찰 · 신의 툴(개발용)
+  // 수첩에서 뺀 메뉴: 관찰 · 신의 툴(개발용)  (뉴스·소식 앱은 없앰 — 소문은 관계도의 🗞️ 소문 탭)
   const HIDE = new Set(['tv', 'news', 'observe', 'god']);
   // 오른쪽 가장자리 색 책갈피
   const MARKS = [['today', '오늘', '#f7896b'], ['villagers', '주민', '#ff9ab5'], ['quest', '퀘스트', '#f2b43a'], ['bag', '가방', '#55b98d'], ['settings', '설정', '#9fb5d8']];
@@ -118,16 +116,15 @@
       const pb = $('#btnPhone'); if (pb) pb.dataset.badge = total ? String(total) : '';
     } catch (e) { /* */ }
   }
-  // 오른쪽 면: 오늘의 섬 (날씨 · 할 일 · 최근 소식)
+  // 오른쪽 면: 오늘의 섬 (날씨 · 할 일)
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function paintToday(st, greet) {
     const el = $('#nbToday'); if (!el) return;
     const w = ($('#hudWeather') || {}).textContent || '', t = ($('#hudTime') || {}).textContent || '';
     const q = FM.Guide && FM.Guide.pinned ? FM.Guide.pinned() : null;
-    const logs = (st.log || []).filter(e => e.imp >= 1 && e.text).slice(-5).reverse();
     const html = `<h4>📅 오늘의 섬</h4><p>${esc(t)} · ${esc(w)}</p><p>${esc(greet)} 🪙 ${Math.floor(st.player.coins).toLocaleString()}</p>
       <h4>📌 지금 할 일</h4><p>${q ? esc(q.title || q.name || '퀘스트') : '할 일이 없어요. 섬을 산책해 볼까요? 🌿'}</p>
-      <h4>📰 최근 소식</h4>${logs.length ? logs.map(e => `<p><small>${esc(e.hm || '')}</small> ${esc(e.text)}</p>`).join('') : '<p>아직 조용한 하루예요.</p>'}`;
+`;
     if (el._h !== html) { el._h = html; el.innerHTML = html; }
   }
   UI.phone = { show, close, toggle, home, open, APPS };
