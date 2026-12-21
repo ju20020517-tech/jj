@@ -542,7 +542,8 @@
         else if (!v.status.mind && !v.status.injuryUntil && v.status.admitT && t - v.status.admitT > 1440 * 1.5 && Ev() && Ev().discharge) Ev().discharge(v);
         continue;
       }
-      // 단계 전환
+      // 단계 전환 (우울 v2가 있으면 그쪽이 맡음: 50 중간 · 100 맥스)
+      if (FM.Gloom) continue;
       if (v.depression >= ADMIT) admitMind(v);
       else if (v.depression >= WITHDRAW && !v.status.withdrawn) { v.status.withdrawn = true; Sim.log('mood', `🏠 깊은 우울감에 빠진 ${v.name}이(가) 집 밖으로 나오지 않고 있어요...`, [v.id], 2); }
       else if (v.status.withdrawn && v.depression < RECOVER) { v.status.withdrawn = false; Sim.log('mood', `🌤️ ${v.name}이(가) 기운을 조금 되찾고 다시 밖으로 나왔어요.`, [v.id], 1); }
@@ -569,7 +570,7 @@
     if (r < 0.5) Sim.startAct(v, 'slump', { state: 'HOME_LIFE', pose: 'lie', dur: rnd(15, 30), name: '침대에 누워 있음 (우울)' });
     else if (r < 0.8) Sim.startAct(v, 'corner', { state: 'HOME_LIFE', pose: 'sadSit', dur: rnd(12, 25), name: '구석에 웅크려 있음 (우울)' });
     else Sim.startAct(v, 'stare_window', { state: 'HOME_LIFE', pose: 'stare', dur: rnd(10, 20), name: '멍하니 창밖 보기' });
-    if (chance(0.25)) Sim.say(v, sty(v, pick(['...아무것도 하기 싫어', '다들 나 없어도 괜찮겠지...', '(한숨)', '오늘은 그냥 누워 있을래'])), 3);
+    if (chance(0.25)) Sim.say(v, sty(v, pick(['...아무것도 하기 싫어', '…창밖이 회색이네', '(한숨)', '오늘은 그냥 누워 있을래'])), 3);
     Sim.emote(v, pick(['😞', '🌧️', '💧']), 3);
     return true;
   };

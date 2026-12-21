@@ -459,6 +459,7 @@
     for (const w of adults().filter(w => ![f.a, f.b, f.pt].includes(w.id)).sort(() => Math.random() - 0.5).slice(0, 8)) Soc.addFriend(w.id, f.a, -6, -4, '바람');
     for (const c of (Soc.childrenOf ? Soc.childrenOf(f.a) : [])) { dep(c, 10); c.shadow = day(); }
     Soc.addFriend(f.a, f.pt, -25, -20, '바람');
+    if (FM.Gloom) FM.Gloom.cause(byId(f.a), 12, '바람이 들켜 미움받음');   // 혐성이 들켜 미움받음 (공통 원인)
     if (kind === 'forgive') { r.boredom = 60; x.scar[key(f.a, f.pt)] = 'forgive'; if (m) m.marital_satisfaction = 30; }
     else if (kind === 'endure') { r.boredom = 85; x.scar[key(f.a, f.pt)] = 'endure'; if (m) m.marital_satisfaction = 8; }
     else {

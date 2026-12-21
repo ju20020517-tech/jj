@@ -224,7 +224,10 @@
     // 성향: ② 칸이 열리면 성격 · 윤리관 · 기질, ③ 칸이 열리면 연애 성향
     const D0 = FM.D || {}, rs = FM.ROMSTYLE && FM.ROMSTYLE[v.castId], mo = D0.MORAL && D0.MORAL[v.moral], te = D0.TEMPER && D0.TEMPER[v.temper], ls = D0.LOVESTYLE && D0.LOVESTYLE[v.loveStyle];
     const tags = FM.Rel ? FM.Rel.tagsOf(v) : [];
-    const pro = k >= 2 ? `<div class="nt-pro">${tags.map(t => `<span>${esc(t)}</span>`).join('')}${mo ? `<span>${mo.icon} ${esc(mo.name)}</span>` : ''}${te ? `<span>${te.icon} ${esc(te.name)}</span>` : ''}${k >= 3 && ls ? `<span>${ls.icon} ${esc(ls.name)}</span>` : ''}${k >= 3 && rs ? `<em>💗 ${esc(rs.t)}</em>` : ''}</div>` : '';
+    // 우울 v2: 지금 보이는 모습 (중간 · 맥스 · 확정) 과 숨 쉴 구멍
+    const GLd = FM.GLOOM && FM.GLOOM[v.castId], gph = FM.Gloom ? FM.Gloom.phase(v) : 0;
+    const gl = !GLd ? '' : gph === 3 ? `🌧️ ${esc(GLd.max)}` : gph === 2 ? `🌧️ ${esc(GLd.max)} · 사흘 안에` : gph === 1 ? `🌫️ 요즘은 「${esc(GLd.hole)}」도 안 해요` : k >= 3 ? `🌿 숨 쉴 구멍: ${esc(GLd.hole)}` : '';
+    const pro = k >= 2 ? `<div class="nt-pro">${tags.map(t => `<span>${esc(t)}</span>`).join('')}${mo ? `<span>${mo.icon} ${esc(mo.name)}</span>` : ''}${te ? `<span>${te.icon} ${esc(te.name)}</span>` : ''}${k >= 3 && ls ? `<span>${ls.icon} ${esc(ls.name)}</span>` : ''}${k >= 3 && rs ? `<em>💗 ${esc(rs.t)}</em>` : ''}${gl ? `<em>${gl}</em>` : ''}</div>` : '';
     return `<div class="nt-page"><div class="nt-meta">${esc(d.info)} · 과거 ${esc(d.w)} <span>${k}/5</span></div>${pro}${rows}
       ${cs.length ? `<div class="nt-cards"><h6>이 사람에 대한 카드</h6>${cs.map(cardHtml).join('')}</div>` : ''}</div>`;
   };
