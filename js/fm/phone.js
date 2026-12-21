@@ -18,7 +18,7 @@
     ['love', '💞', '연애', 'linear-gradient(135deg,#ffdcd2,#f3876a)', 'love'],
     ['quest', '📜', '퀘스트', 'linear-gradient(135deg,#fff0b8,#f0bf4c)', 'quest'],
     ['news', '📰', '소식', 'linear-gradient(135deg,#d0ecff,#8fc8ff)', 'news', 'rumorBadge'],
-    ['bag', '🎒', '가방', 'linear-gradient(135deg,#e4f2c8,#8ccb66)', 'bag'],
+    ['bag', '🎒', '가방', 'linear-gradient(135deg,#e4f2c8,#6cc59c)', 'bag'],
     ['map', '🗺️', '지도', 'linear-gradient(135deg,#dcf0e0,#79c49c)', () => UI.toggleMap()],
     ['rel', '🕸️', '관계도', 'linear-gradient(135deg,#f6e8c8,#d4a463)', () => FM.Drama && FM.Drama.openMap()],
     ['album', '📸', '앨범', 'linear-gradient(135deg,#fde8cc,#eeae6c)', () => FM.Photo && FM.Photo.album ? FM.Photo.album() : UI.toast('앨범이 아직 없어요')],
@@ -58,7 +58,7 @@
   // 수첩에서 뺀 메뉴: 뉴스(기능 없음) · 소식(오늘의 섬 '최근 소식'과 겹침) · 관찰 · 신의 툴(개발용)
   const HIDE = new Set(['tv', 'news', 'observe', 'god']);
   // 오른쪽 가장자리 색 책갈피
-  const MARKS = [['today', '오늘', '#f7896b'], ['villagers', '주민', '#ff9ab5'], ['quest', '퀘스트', '#f2b43a'], ['bag', '가방', '#6cc05a'], ['settings', '설정', '#9fb5d8']];
+  const MARKS = [['today', '오늘', '#f7896b'], ['villagers', '주민', '#ff9ab5'], ['quest', '퀘스트', '#f2b43a'], ['bag', '가방', '#55b98d'], ['settings', '설정', '#9fb5d8']];
 
   let scr = null;
   function build() {
@@ -87,8 +87,8 @@
     if (typeof a[4] === 'function') { close(); a[4](); return; }
     UI.tab(a[4]);
   }
-  function show() { const s = $('#side'); if (!s) return; build(); s.classList.add('open'); home(); FM.Audio && FM.Audio.sfx && FM.Audio.sfx('page'); }
-  function close() { const s = $('#side'); if (s) s.classList.remove('open'); }
+  function show() { const s = $('#side'); if (!s) return; build(); s.classList.add('open'); const pb = $('#btnPhone'); if (pb) pb.classList.add('on'); home(); FM.Audio && FM.Audio.sfx && FM.Audio.sfx('page'); }
+  function close() { const s = $('#side'); if (s) s.classList.remove('open'); const pb = $('#btnPhone'); if (pb) pb.classList.remove('on'); }
   function toggle() { const s = $('#side'); if (s && s.classList.contains('open')) close(); else show(); }
   // 폰 안에서 탭을 열면 앱 화면으로
   const oTab = UI.tab;
@@ -131,12 +131,13 @@
   }
   UI.phone = { show, close, toggle, home, open, APPS };
 
+  const NB_SVG = `<svg class="nb-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="nbCov" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86d6b0"/><stop offset="1" stop-color="#3a9670"/></linearGradient></defs><ellipse cx="33" cy="59" rx="20" ry="3" fill="rgba(70,45,20,.18)"/><path d="M37 50v11l3.2-2.6 3.2 2.6V50z" fill="#f2b43a" stroke="#6b4a2f" stroke-width="2" stroke-linejoin="round"/><rect x="15" y="9" width="38" height="45" rx="5" fill="#fffaf0" stroke="#6b4a2f" stroke-width="2.5"/><path d="M23 20h24M23 27h24M23 34h24M23 41h18" stroke="#ead8b0" stroke-width="2" stroke-linecap="round"/><g class="nb-cov"><rect x="10" y="7" width="38" height="47" rx="6" fill="url(#nbCov)" stroke="#6b4a2f" stroke-width="2.5"/><rect x="12.5" y="9.5" width="6" height="42" rx="2.5" fill="rgba(20,70,50,.22)"/><path d="M21.5 11v39" stroke="rgba(255,255,255,.6)" stroke-width="1.6" stroke-dasharray="3 3"/><rect x="24" y="17" width="16" height="12" rx="3" fill="#fff8e2" stroke="#6b4a2f" stroke-width="2"/><path d="M28 26c1-5 5-7 9-6-1 5-4 7-9 6z" fill="#55b98d"/><path d="M28 26l5-3.5" stroke="#2f7d5c" stroke-width="1.2" stroke-linecap="round"/><rect x="41" y="7" width="4.5" height="47" fill="#f58664" stroke="#6b4a2f" stroke-width="2"/><rect x="25" y="34" width="13" height="2.5" rx="1.2" fill="rgba(255,255,255,.45)"/></g></svg><span class="nb-tag">수첩</span>`;
   const oInit = UI.init;
   UI.init = function () {
     oInit.apply(this, arguments);
     const hb = $('.hud-btns');
     if (hb && !$('#btnPhone')) {
-      const b = document.createElement('button'); b.id = 'btnPhone'; b.title = '섬 생활 수첩 (P / Tab)'; b.textContent = '📒'; hb.appendChild(b);
+      const b = document.createElement('button'); b.id = 'btnPhone'; b.title = '섬 생활 수첩 (P / Tab)'; b.innerHTML = NB_SVG; hb.appendChild(b);
       b.onclick = toggle;
       for (const id of ['btnCut', 'btnNews', 'btnHome']) { const x = $('#' + id); if (x) x.style.display = 'none'; }
     }

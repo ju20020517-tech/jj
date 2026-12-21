@@ -9,7 +9,7 @@
 .obs-sec.atmo input[type=color] { width: 28px; height: 22px; padding: 0; border: 0; vertical-align: middle; }
 :root {
   --ink: #3b2b20; --paper: #fffaf0; --paper2: #fff3dc; --line: #eadcc2; --accent: #ff8f6a; --accent2: #4fc1e9;
-  --pink: #f8ad96; --red: #ff4d4d; --purple: #8dca72; --muted: #8a7a68; --shadow: 0 6px 18px rgba(60, 40, 20, 0.18);
+  --pink: #f8ad96; --red: #ff4d4d; --purple: #6cc59c; --muted: #8a7a68; --shadow: 0 6px 18px rgba(60, 40, 20, 0.18);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #bfe8ff; font-family: 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: var(--ink); -webkit-tap-highlight-color: transparent; }
@@ -55,7 +55,7 @@ a { color: #c0602a; }
 .chip.speed button.on { background: var(--accent); color: #fff; }
 .chip.stam { display: flex; align-items: center; gap: 6px; }
 .bar { width: 80px; height: 9px; background: #eadcc2; border-radius: 9px; overflow: hidden; }
-.bar i { display: block; height: 100%; background: linear-gradient(90deg, #8ee07a, #4fc1e9); }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #84d6b0, #4fc1e9); }
 .chip.mail:empty { display: none; }
 .hud-btns { margin-left: auto; display: flex; gap: 6px; }
 .hud-btns button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 250, 240, 0.95); box-shadow: var(--shadow); font-size: 19px; }
@@ -110,7 +110,7 @@ a { color: #c0602a; }
 .it span { font-size: 24px; }
 .it button { border: 0; background: var(--accent2); color: #fff; border-radius: 8px; padding: 3px 8px; font-size: 12px; }
 .god { margin: 8px 0; display: flex; flex-direction: column; gap: 2px; }
-.god button { border: 0; background: linear-gradient(90deg, #8dca72, #f8ad96); color: #fff; border-radius: 12px; padding: 8px; font-size: 15px; text-align: left; }
+.god button { border: 0; background: linear-gradient(90deg, #6cc59c, #f8ad96); color: #fff; border-radius: 12px; padding: 8px; font-size: 15px; text-align: left; }
 .god button.on { outline: 3px solid #ffd84a; }
 .pick { background: #fff3a0; padding: 6px; border-radius: 10px; }
 .help li { margin: 6px 0; }
@@ -176,7 +176,7 @@ body.vn-on #bubbles { opacity: 0.35; }
 .prof .kw { display: flex; flex-wrap: wrap; gap: 6px; }
 .prof .k { display: flex; flex-direction: column; border-radius: 12px; padding: 5px 10px; background: #fff; border: 2px solid var(--line); font-size: 15px; }
 .prof .k small { font-size: 11px; color: var(--muted); }
-.prof .k.l1 { border-color: #f8ad96; } .prof .k.l2 { border-color: #8ee07a; } .prof .k.l3 { border-color: #8fd3ff; } .prof .k.l4 { border-color: #ffd84a; }
+.prof .k.l1 { border-color: #f8ad96; } .prof .k.l2 { border-color: #84d6b0; } .prof .k.l3 { border-color: #8fd3ff; } .prof .k.l4 { border-color: #ffd84a; }
 .prof .ex, .prof .life { background: var(--paper2); border-radius: 12px; padding: 8px 10px; line-height: 1.5; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .json { background: #382d24; color: #ffe7a0; border-radius: 10px; padding: 8px; font-size: 12px; overflow: auto; max-height: 220px; font-family: ui-monospace, monospace; }
@@ -290,7 +290,7 @@ body[data-view=observe] #warm { opacity: 0.6; }
 .bub .say { background: #fff; border-radius: 14px; padding: 5px 10px; max-width: 240px; font-size: 14px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15); position: relative; text-align: center; }
 .bub .say::after { content: ''; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
 .bub .nm { background: rgba(59, 43, 32, 0.75); color: #fff; font-size: 12px; border-radius: 8px; padding: 1px 7px; }
-.bub .mind { font-size: 22px; color: #fff; text-shadow: 0 0 6px #8dca72, 0 0 2px #000; background: rgba(141, 202, 114, 0.35); border-radius: 12px; padding: 2px 10px; }
+.bub .mind { font-size: 22px; color: #fff; text-shadow: 0 0 6px #6cc59c, 0 0 2px #000; background: rgba(114, 202, 161, 0.35); border-radius: 12px; padding: 2px 10px; }
 
 /* 꿈 */
 #dreamBox { position: fixed; inset: 0; background: rgba(33, 24, 17, 0.7); display: grid; place-items: center; z-index: 50; }

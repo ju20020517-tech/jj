@@ -83,8 +83,6 @@
     $('#hintBtn').onclick = () => G().interact();
     $('#hint').onclick = () => UI.actionMenu();
     // 이모티콘
-    $('#emotes').innerHTML = D.EMOTES.map(e => `<button data-e="${e}">${e}</button>`).join('');
-    $('#emotes').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = st().player; p.emote = { e: b.dataset.e, until: st().realT + 2.5 }; Ev.onPlayerAction('emote:' + b.dataset.e); };
     FM.bus.on('toast', t => UI.toast(t));
     FM.bus.on('notify', n => UI.notify(n));
     FM.bus.on('majorScene', sc => UI.banner(sc));
