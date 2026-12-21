@@ -33,11 +33,11 @@
     const mood = (v.mood || 50) >= 70 ? '😊 기분 좋음' : (v.mood || 50) >= 40 ? '🙂 보통' : '😔 시무룩';
     const lover = Soc.partnerOf(v.id) === P;
     const dots = Array.from({ length: Math.min(n, 7) }, (_, i) => { const k = Math.max(0, Math.min(n - 7, idx.v - 3)) + i; return `<i class="${k === idx.v ? 'on' : ''}"></i>`; }).join('');
-    const strip = [1, 2, 3, 4, 5].map(k => vs[(idx.v + k) % n]).filter((x, i, a) => x && x !== v && a.indexOf(x) === i).map(x => `<button class="pa-mini" data-vi="${vs.indexOf(x)}">${face(x, 46)}<span>${esc(x.name)}</span>${x.balloon ? '<em>!</em>' : ''}</button>`).join('');
+    const strip = [1, 2, 3, 4, 5].map(k => vs[(idx.v + k) % n]).filter((x, i, a) => x && x !== v && a.indexOf(x) === i).map(x => `<button class="pa-mini" data-vi="${vs.indexOf(x)}">${face(x, 38)}<span>${esc(x.name)}</span>${x.balloon ? '<em>!</em>' : ''}</button>`).join('');
     return `${seg}
       <div class="pa-card pa-vcard" id="paSwipe" data-vid="${v.id}">
         <button class="pa-nav l" data-step="-1">‹</button><button class="pa-nav r" data-step="1">›</button>
-        <div class="pa-ring">${face(v, 116)}${v.balloon ? '<em class="pa-bal">!</em>' : ''}</div>
+        <div class="pa-ring">${face(v, 90)}${v.balloon ? '<em class="pa-bal">!</em>' : ''}</div>
         <div class="pa-name">${esc(v.name)}${lover ? ' 💕' : ''}</div>
         <div class="pa-sub">${esc(v.title || '')}</div>
         <div class="pa-sub">📍 ${esc(w ? w.label : '')} · ${esc(act)} · ${mood}</div>

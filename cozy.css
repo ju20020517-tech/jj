@@ -323,3 +323,26 @@ body.hud-min #hudFold { opacity: .85; }
 #btnPhone.on .nb-cov { transform: scaleX(.22) skewY(-10deg); }
 #btnPhone .nb-tag { position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%); font-size: 11px; font-weight: 800; letter-spacing: .5px; color: #fff; background: var(--wood); padding: 1px 9px 2px; border-radius: 999px; box-shadow: 0 2px 0 var(--w-deep); white-space: nowrap; text-shadow: 0 1px 0 var(--w-deep); }
 #btnPhone[data-badge]:not([data-badge=""])::after { top: 0 !important; right: 2px !important; }
+
+/* 수첩 · 주민 페이지: 한 페이지에 딱 맞게 */
+#sideBody .pa-vcard { padding: 12px 14px 14px; border-radius: 22px; }
+#sideBody .pa-vcard .pa-name { font-size: 21px; margin-top: 4px; }
+#sideBody .pa-vcard .pa-sub { font-size: 12px; margin-top: 2px; }
+#sideBody .pa-vcard .pa-rel { margin-top: 4px; font-size: 12px; }
+#sideBody .pa-vcard .pa-acts { margin-top: 10px; }
+#sideBody .pa-vcard .pa-acts button { padding: 8px 0; font-size: 13px; }
+#sideBody .pa-vcard .pa-nav { top: 48px; }
+#sideBody .pa-seg { margin-bottom: 8px; }
+#sideBody .pa-dots { margin: 8px 0 6px; }
+#sideBody .pa-strip { gap: 10px; }
+#sideBody .pa-mini { font-size: 11px; }
+#sideBody .pa-mini img { width: 38px; height: 38px; }
+#sideBody .pa-seg { padding: 3px; margin-bottom: 6px; }
+#sideBody .pa-seg button { padding: 5px 0; }
+#sideBody .pa-ring { padding: 3px; }
+#sideBody .pa-vcard .pa-acts { margin-top: 8px; }
+#sideBody .pa-dots { margin: 6px 0 4px; }
+#sideBody .pa-foot { margin-top: 6px; }
+#sideBody .pa-foot button { padding: 5px 0; font-size: 12px; }
+#sideBody .pa-mini { gap: 1px; }
+#sideBody .pa-vcard { padding-top: 10px; padding-bottom: 12px; }
