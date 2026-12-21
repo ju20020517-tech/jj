@@ -850,11 +850,7 @@
               <div class="ob-ms">${meter('🍙', pct(v.hunger), 'hu', '배고픔')}${meter('😊', pct(v.mood), 'mo', '기분')}${meter('💢', pct(v.stress), 'stv', '스트레스')}</div>
               <div class="ob-th">💭 ${esc(Sim.thought(v))}</div></div>
               <div class="ob-va"><button data-talk="${v.id}" title="말 걸기">💬</button>${v.act && v.act.id === 'sleep' && v.dream ? `<button data-dream="${v.id}" title="꿈 훔쳐보기">🌙</button>` : ''}</div></div>`).join('') : '<p class="ob-empty">지금은 아무도 없어요</p>'}</div>
-        ${room ? `<div class="ob-card"><div class="ob-h">방 청결 <small>쓰레기 ${room.trash.length}개</small></div>
-          <div class="ob-clean"><i><u style="width:${pct(room.clean)}%"></u></i><b>${pct(room.clean)}%</b></div>
-          ${room.theme || room.unity || room.set ? `<div class="ob-tags">${room.theme ? `<span>🎨 ${esc(D.THEMES[room.theme].name)}</span>` : ''}${room.unity ? `<span>통일도 ${room.unity}%</span>` : ''}${room.set ? '<span>✨ 세트 효과</span>' : ''}${room.react !== undefined ? `<span>${D.THEME_REACT.find(r => r.lv === room.react).name}</span>` : ''}</div>` : ''}
-          <div class="ob-row"><button id="obVac">🌀 청소기</button>${owner && !owner.child ? '<button id="obOrder">🧹 "방 좀 치워!"</button>' : ''}</div></div>
-        <button id="obEdit" class="ob-main">🛠️ 방 꾸미기</button>` : ''}
+        ${room ? `<button id="obEdit" class="ob-main">🛠️ 방 꾸미기</button>` : ''}
       </div>`;
     o.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { g.camMode = b.dataset.cm; paintObs(); });
     if ($('#obBack')) $('#obBack').onclick = () => g.observe();
@@ -863,8 +859,6 @@
     o.querySelectorAll('[data-talk]').forEach(b => b.onclick = () => UI.talk(Sim.byId(b.dataset.talk)));
     o.querySelectorAll('[data-dream]').forEach(b => b.onclick = () => UI.dream(Sim.byId(b.dataset.dream)));
     if (!room) return;
-    $('#obVac').onclick = () => { const n = Ev.vacuum(iid); UI.toast(`🌀 쓰레기 ${n}개를 빨아들였어요!`); g.rebuildInterior(); paintObs(); };
-    if ($('#obOrder')) $('#obOrder').onclick = () => { Soc.playerChoose(owner, 'cleanOrder'); setTimeout(() => g.rebuildInterior(), 6000); };
     $('#obEdit').onclick = () => UI.openRoomEditor(iid);
   }
   let obsT = 0;
@@ -973,6 +967,8 @@
     if (e.code === 'Delete' || e.code === 'Backspace') { $('#edDel').click(); return true; }
     return false;
   };
+  const FLOOR_KO = { wood: '원목 마루', log: '통나무', tile: '타일', marble: '대리석', carpet: '카펫', metal: '철판', candy: '캔디', water: '물결', mat: '매트', sand: '모래', slate: '슬레이트', checker: '체크무늬',
+    heartcheck: '하트 체크', herringbone: '헤링본 마루', darkplank: '짙은 판재', blueplank: '파란 판재', gingerplank: '진저 판재', tatami: '다다미', swirlwood: '물결 나뭇결', stoneplank: '돌 판석', diamondwood: '다이아 나뭇결', lavplank: '라벤더 판재', storetile: '가게 타일', mauvecheck: '모브 체크', celestial: '별자리', libstone: '도서관 석재', libplank: '도서관 판재', hosptile: '병원 타일', cathlattice: '성당 격자', nightstone: '밤빛 석재', officeparquet: '사무실 쪽마루', jazzcheck: '재즈 체크', newsfloor: '신문지', cnwood: '중식 원목', jpwood: '일식 원목', herring: '헤링본 마루 2', aerowater: '물빛' };
   function paintEditor() {
     const e = $('#editor');
     const s = st();
@@ -988,11 +984,11 @@
     const tab = edList.tab || (edList.tab = 'style'), T = k => k === tab ? ' act' : '';
     e.innerHTML = `<div class="ed-head"><span class="ed-ttl"><b>🛠️ 방 꾸미기</b><small>${esc(FM.INTERIORS[edIid].name)}</small></span><button id="edX">✔ 완료</button></div>
       <div class="ed-body">
-        ${f ? `<div class="ed-sec sel"><b>선택: ${esc(F.name)}</b> <small>(${FM.FURN_LAYERS[F.layer]})</small>
-          <div class="chips"><button id="edMove" class="${UI.placing !== null ? 'on' : ''}">✥ 옮기기 (바닥 클릭)</button><button id="edRot">↻ 회전</button><button id="edDel">🗑️ 회수</button></div>
-          <div class="chips">${Object.entries(D.MATERIALS).map(([k, m]) => `<button data-mat="${k}" class="${f.mat === k ? 'on' : ''}" style="--c:${FM.PM.css(m.color)}">${m.name}</button>`).join('')}<button data-mat="">기본</button></div>
-          <label>색 <input type="color" id="edCol" value="${f.color ? FM.PM.css(f.color) : '#ffffff'}"></label> <button id="edColClear" class="small">색 초기화</button>
-          ${F.photo ? `<div class="chips photo-chips"><button id="edImg" class="main">🖼️ 내 이미지 붙이기</button>${f.img ? '<button id="edImgX">✖ 이미지 떼기</button>' : ''}</div>${f.img ? `<img class="ed-thumb" src="${f.img}" alt="">` : '<small class="muted">내 사진이나 그림 파일을 골라서 붙일 수 있어요</small>'}` : ''}</div>` : '<p class="ed-tip">🖐️ 가구를 <b>잡고 끌면</b> 옮겨져요 · 누르면 회전·색 바꾸기</p>'}
+        ${f ? `<div class="ed-sec sel"><div class="sel-h"><b>${esc(F.name)}</b><small>${FM.FURN_LAYERS[F.layer]}</small><button id="edDesel" title="선택 해제">✕</button></div>
+          <div class="sel-acts"><button id="edMove" class="${UI.placing !== null ? 'on' : ''}"><i>✥</i>옮기기</button><button id="edRot"><i>🔄</i>회전</button><button id="edDel" class="del"><i>🗑️</i>회수</button></div>
+          <div class="sel-lb">재질</div><div class="mat-row"><button data-mat="" class="${!f.mat ? 'on' : ''}" title="기본" style="--c:#fff"><span></span>기본</button>${Object.entries(D.MATERIALS).map(([k, m]) => `<button data-mat="${k}" class="${f.mat === k ? 'on' : ''}" title="${esc(m.name)}" style="--c:${FM.PM.css(m.color)}"><span></span>${esc(m.name.replace(/\(.*\)/, ''))}</button>`).join('')}</div>
+          <div class="sel-col"><span class="sel-lb">색</span><input type="color" id="edCol" value="${f.color ? FM.PM.css(f.color) : '#ffffff'}"><button id="edColClear">원래 색</button></div>
+          ${F.photo ? `<div class="chips photo-chips"><button id="edImg" class="main">🖼️ 내 이미지 붙이기</button>${f.img ? '<button id="edImgX">✖ 이미지 떼기</button>' : ''}</div>${f.img ? `<img class="ed-thumb" src="${f.img}" alt="">` : '<small class="muted">내 사진이나 그림 파일을 골라서 붙일 수 있어요</small>'}` : ''}</div>` : '<p class="ed-tip">🖐️ 가구를 <b>끌어서</b> 옮기고, <b>눌러서</b> 회전·재질을 바꿔요</p>'}
         <div class="ed-tabs">${[['style', '🏠', '스타일'], ['furn', '🪑', '가구'], ['wall', '🧱', '벽·바닥'], ['env', '💡', '조명·음악']].map(([k, i, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}"><i>${i}</i>${n}</button>`).join('')}</div>
         <div class="ed-pane${T('style')}">
         ${FM.RoomKit ? (() => { const owner = s.villagers.find(v => v.home === edIid && !v.child); const keys = owner ? owner.keys : (s.player.keys || {}); const best = FM.RoomKit.pickStyle(keys);
@@ -1005,11 +1001,10 @@
             <button id="edAtmoReset" class="small">💗 ${esc(owner.name)} 취향으로 맞추기</button></details>`; })()}
         </div><div class="ed-pane${T('env')}"><details open><summary>🎛️ 환경 (조명 · 음악)</summary>
           <div class="chips"><button id="edLight">💡 조명 ${room.lightOn === false ? 'OFF' : 'ON'}</button><select id="edLc">${Object.entries(D.LIGHT_COLORS).map(([k, x]) => `<option value="${k}" ${room.light === k ? 'selected' : ''}>${x.name}</option>`).join('')}</select></div>
-          <label>방 음악 <select id="edBgm">${Object.entries(D.ROOM_BGM).map(([k, x]) => `<option value="${k}" ${room.bgm === k ? 'selected' : ''}>${typeof x === 'string' ? x : x.name}</option>`).join('')}</select></label>
-          <button id="edVac" class="small">🌀 방 청소 (쓰레기 ${room.trash ? room.trash.length : 0}개)</button></details>
+          <label>방 음악 <select id="edBgm">${Object.entries(D.ROOM_BGM).map(([k, x]) => `<option value="${k}" ${room.bgm === k ? 'selected' : ''}>${typeof x === 'string' ? x : x.name}</option>`).join('')}</select></label></details>
         </div><div class="ed-pane${T('wall')}"><details open><summary>🧱 벽면 & 바닥</summary>
           <label>벽지 색 <input type="color" id="edWall" value="${FM.PM.css(room.wall || 0xf4efe6)}"></label>
-          <label>바닥재 <select id="edFloor">${floorKinds.map(k => `<option ${room.floor === k ? 'selected' : ''} value="${k}">${k} (${D.FLOOR_SOUND[k] || ''})</option>`).join('')}</select></label>
+          <label>바닥재 <select id="edFloor">${floorKinds.map(k => `<option ${room.floor === k ? 'selected' : ''} value="${k}">${FLOOR_KO[k] || k}</option>`).join('')}</select></label>
           <label>바닥 색 <input type="color" id="edFloorC" value="${FM.PM.css(room.floorColor || 0xd9b88a)}"></label>
           <button id="edPattern">🎨 DIY 패브릭 & 도트 에디터</button></details>
         </div><div class="ed-pane${T('furn')}"><div class="ed-sec"><b>🖼️ 내 이미지로 꾸미기</b><div class="chips photo-chips"><button data-photo="poster">포스터</button><button data-photo="poster_wide">가로 포스터</button><button data-photo="canvas_big">대형 캔버스</button><button data-photo="frame">액자</button><button data-photo="photo_stand">탁상 액자</button></div><small class="muted">파일을 고르면 벽에 바로 걸려요. 끌어서 위치를 옮길 수 있어요.</small></div>
@@ -1025,6 +1020,7 @@
     const rebuild = () => { room.edited = true; G().rebuildInterior(); };
     if (f) {
       $('#edMove').onclick = () => { UI.placing = edSel; paintEditor(); };
+      $('#edDesel').onclick = () => { edSel = null; UI.placing = null; paintEditor(); };
       $('#edRot').onclick = () => { f.rot = ((f.rot || 0) + 90) % 360; rebuild(); };
       $('#edDel').onclick = () => { room.furn.splice(edSel, 1); edSel = null; rebuild(); paintEditor(); };
       e.querySelectorAll('[data-mat]').forEach(b => b.onclick = () => { f.mat = b.dataset.mat || undefined; rebuild(); paintEditor(); });
@@ -1066,7 +1062,6 @@
     $('#edLight').onclick = () => { room.lightOn = room.lightOn === false; G().rebuildInterior(); paintEditor(); };
     $('#edLc').onchange = ev => { room.light = ev.target.value; atmoChanged(true); };
     $('#edBgm').onchange = ev => { room.bgm = ev.target.value; };
-    $('#edVac').onclick = () => { const n = Ev.vacuum(edIid); UI.toast(`🌀 쓰레기 ${n}개를 치웠어요!`); G().rebuildInterior(); paintEditor(); };
     if ($('#edReroll')) $('#edReroll').onclick = () => { const owner = st().villagers.find(v => v.home === edIid && !v.child); Object.assign(room, FM.RoomKit.variant(room.roomStyle, owner ? owner.keys : (st().player.keys || {}), (Math.random() * 1e9) | 0)); room.edited = true; G().rebuildInterior(); paintEditor(); };
     $('#edWall').oninput = ev => { room.wall = parseInt(ev.target.value.slice(1), 16); rebuild(); };
     $('#edFloor').onchange = ev => { room.floor = ev.target.value; rebuild(); };

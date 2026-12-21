@@ -532,7 +532,6 @@
     study: { label: '📚 도서관 가서 공부해', kind: 'act', act: { place: 'library', pose: 'read', prop: 'book' }, line: '책 읽고 올게', like: ['SCHOLARLY', 'STUDY', 'CURIOUS'], hate: ['ATHLETIC', 'PRANKSTER'] },
     cafe: { label: '☕ 카페에서 쉬다 와', kind: 'act', act: { place: 'cafe', pose: 'drink', prop: 'teacup' }, line: '수플레 먹고 올래!', like: ['FOOD', 'ROMANTIC', 'SNOB'], hate: [] },
     beach: { label: '🏖️ 해변 산책하고 와', kind: 'act', act: { place: 'beach', spot: 'sea', pose: 'look' }, line: '바다 보고 올게~', like: ['ROMANTIC', 'DREAMY', 'WANDERER'], hate: [] },
-    clean: { label: '🧹 방 청소 좀 해', kind: 'redirect', to: 'cleanOrder', like: ['CLEAN', 'DILIGENT'], hate: ['LAZY', 'SLOTH'] },
     // 사회적 명령
     talkTo: { label: '🗣️ ○○한테 말 걸어 봐', kind: 'social', line: '알았어, 가볼게!', like: ['EXTROVERT', 'GOSSIP'], hate: ['SHY', 'INTROVERT'] },
     giftTo: { label: '🎁 ○○한테 선물해 줘', kind: 'social', line: '선물... 뭐가 좋을까?', like: ['WARM', 'ROMANTIC'], hate: ['CRANKY'] },
