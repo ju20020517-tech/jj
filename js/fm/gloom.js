@@ -504,13 +504,15 @@
       const call = mom ? '엄마' : '아빠';
       if (K.child.env) K.child.env.neglect = (K.child.env.neglect || 0) + 2;
       K.shadow = day();
+      const kx = FM.Kids && FM.Kids.X ? FM.Kids.X(K) : null; if (kx) kx.shade += 3;
+      const pup = kx && kx.tmp === 'puppy';
       const cast = GM.gone(A) ? { K } : { K, A };
-      return { cast, place: 'playground', sub: `${call}가 이상해`, epLabel: '우울 · 아이', dkind: 'depMid', theme: 'baby', bgm: 'piano', beats: [
+      return { cast, place: 'playground', sub: `${call}가 이상해`, epLabel: '우울 · 아이', dkind: 'depMid', theme: 'chain', bgm: 'piano', beats: [
         narr(J(`${K.name}은(는) 요즘 ${call} 눈치를 봐요.`), '🧸', 'wide'),
         say('K', `…${call}, 오늘은 안 웃어?`, 'small'),
         cast.A ? { silence: 2000 } : narr(J(`${call}의 자리가 비어 있어요.`), '🪑'),
         cast.A ? say('A', '…응? 아, 아니야. 놀다 와.', 'small') : { silence: 1200 },
-        narr(J(`${K.name}은(는) 그날 그림을 회색으로만 칠했어요.`), '🖍️'),
+        pup ? narr(J(`${K.name}은(는) 그날 ${call} 몫까지 이불을 펴고, 물컵을 머리맡에 놓아 뒀어요.`), '🥛') : narr(J(`${K.name}은(는) 그날 그림을 회색으로만 칠했어요.`), '🖍️'),
         end(`🧸 ${call}가 이상해`, J(`${K.name}의 마음에도 작은 그림자가 졌어요.`)),
       ] };
     },

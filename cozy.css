@@ -495,3 +495,7 @@ body:has(.md.pfbook) #side .nb-marks, body:has(.md.pfbook) #side .nb-close { vis
 .nt-pro { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 8px; align-items: center; }
 .nt-pro span { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: #f3ead8; color: #6b5a3e; border: 1px solid #e4d6b8; }
 .nt-pro em { flex-basis: 100%; font-style: normal; font-size: 12px; color: #a0566e; margin-top: 2px; }
+/* 육아 v2: 수첩 속 아이 페이지 (육아 앨범) */
+.kd-pg .kd-who { margin: 0 0 6px; font-size: 13px; color: var(--nt-ink2, #6b5a48); }
+.kd-pg .kd-ab { margin: 12px 0 4px; font-size: 14px; color: var(--nt-ink, #4a3a2a); }
+.kd-pg .kd-h { display: inline-block; margin-left: 8px; font-size: 11px; opacity: .65; }

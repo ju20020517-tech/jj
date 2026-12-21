@@ -34,7 +34,7 @@
   };
   const GOOD = { 활발: ['다정', '허세'], 조용: ['다정', '성실'], 다정: ['활발', '조용', '다정', '허세', '성실', '엉뚱', '감성'], 까칠: ['성실', '엉뚱'], 허세: ['활발', '엉뚱'], 성실: ['조용', '까칠'], 엉뚱: ['활발', '허세'], 감성: ['다정', '조용'] };
   const CLASH = { 활발: ['조용', '까칠'], 조용: ['활발', '허세'], 다정: [], 까칠: ['활발', '허세', '다정'], 허세: ['까칠', '성실'], 성실: ['허세', '엉뚱'], 엉뚱: ['성실'], 감성: ['까칠'] };
-  const tagsOf = v => (v && FM.CASTPRO && FM.CASTPRO[v.castId] && FM.CASTPRO[v.castId].tags) || (v && TAGS[v.castId]) || ['다정', '조용'];
+  const tagsOf = v => (v && v.kidTags && v.kidTags.length ? v.kidTags : null) || (v && FM.CASTPRO && FM.CASTPRO[v.castId] && FM.CASTPRO[v.castId].tags) || (v && TAGS[v.castId]) || ['다정', '조용'];
   RX.TAGS = TAGS; RX.tagsOf = tagsOf;
   // 궁합 -4 ~ +4
   function compat(a, b) {
