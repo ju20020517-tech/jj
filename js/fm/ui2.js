@@ -139,34 +139,46 @@
     if (!v || v.staff) return;
     if (tab) pfTab = tab;
     const ks = [v.keys.L1, v.keys.L2, v.keys.L3, v.keys.L4];
-    const tabs = { info: '📋 개요', rel: '👥 관계', love: '💞 사랑·가족', home: '🏡 집' };
-    UI.modal(`<span class="pf-t">${esc(v.name)}${v.nick ? ` <small>'${esc(v.nick)}'</small>` : ''}</span>`, `
-      <div class="pf2">
-        <div class="pf-hero">
-          <div class="pf-face">${face(v, 104)}</div>
-          <div class="pf-id">
-            <div class="pf-title">${esc(v.title)}${v.child ? ` · 👶 ${growth(v)}` : ''}</div>
-            <div class="pf-kw">${ks.map((k, i) => `<span class="k l${i + 1}" title="${esc(D.kw(k).desc || '')}">${D.kw(k).icon || ''} ${D.kw(k).name}</span>`).join('')}${(v.extraMain || []).map(k => `<span class="k l1">${D.kw(k).icon} ${D.kw(k).name}</span>`).join('')}${FM.Moral ? FM.Moral.chips(v) : ''}</div>
-            <div class="pf-thought">💭 ${esc(Sim.thought(v))}</div>
+    const TABS = [['info', '개요', '#f58664', `📋 오늘의 ${v.name}`], ['rel', '관계', '#f59ab0', `👥 ${v.name}의 사람들`], ['love', '가족', '#f2b43a', '💞 사랑과 가족'], ['home', '집', '#55b98d', '🏡 사는 곳']];
+    const rp = Soc.rel(v.id, P), m = mood(v), hn = Math.max(0, Math.min(5, Math.round((rp.friendship_point || 0) / 20)));
+    const tags = ks.map((k, i) => `<span class="k l${i + 1}" title="${esc(D.kw(k).desc || '')}">${D.kw(k).icon || ''} ${D.kw(k).name}</span>`).join('') + (v.extraMain || []).map(k => `<span class="k l1">${D.kw(k).icon} ${D.kw(k).name}</span>`).join('') + (FM.Moral ? FM.Moral.chips(v) : '');
+    UI.modal('', `
+      <div class="pb">
+        <div class="pb-pg pb-l">
+          <div class="pb-pol"><i class="tp a"></i><i class="tp b"></i>${FM.Face.img(v, 176, 'pb-photo', null, 'photo')}<b>${esc(v.name)}${v.nick ? ` <small>'${esc(v.nick)}'</small>` : ''}</b></div>
+          <div class="pb-notes">
+            <div class="sn y">📍 ${esc(locName(v))}<small>${esc(actName(v))}</small></div>
+            <div class="sn g">${m[0]} ${esc(m[1])}</div>
+            <div class="sn p"><span class="hs">${'♥'.repeat(hn)}<em>${'♡'.repeat(5 - hn)}</em></span><small>${esc(Soc.stageName(rp.friendship_stage) || '')}${rp.permanent ? ' 💎' : ''}</small></div>
           </div>
+          <div class="pb-quote">“${esc(v.title)}”${v.child ? ` <small>👶 ${growth(v)}</small>` : ''}</div>
+          <div class="pb-tags pf-kw">${tags}</div>
+          <div class="pb-th">💭 ${esc(Sim.thought(v))}</div>
+          <div class="pb-acts"><button class="pb-main" data-a="talk">💬 말 걸기</button><button data-a="go">📍 찾아가기</button><button data-a="room">🏠 방 보기</button><button class="pb-ic" data-a="map" title="관계도">🕸️</button><button class="pb-ic" data-a="voice" title="목소리 듣기">🔊</button></div>
         </div>
-        <div class="pf-acts"><button data-a="talk">💬 말 걸기</button><button data-a="go">📍 찾아가기</button><button data-a="map">🕸️ 관계도</button><button data-a="room">🔭 방 보기</button><button data-a="voice">🔊 목소리</button></div>
-        <div class="pf-tabs">${Object.entries(tabs).map(([k, l]) => `<button data-t="${k}" class="${pfTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <div class="pf-body"></div>
+        <div class="pb-ring"></div>
+        <div class="pb-pg pb-r"><h3 class="pb-h"></h3><div class="pf-body pb-body"></div></div>
+        <div class="pb-marks">${TABS.map(([k, l, c]) => `<button data-t="${k}" style="--c:${c}">${l}</button>`).join('')}</div>
+        <button class="pb-x" title="닫기">✕</button>
       </div>`, b => {
+      const md = b.closest('.md'); md.classList.add('pfbook');
       const paint = () => {
-        b.querySelectorAll('.pf-tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === pfTab));
-        const pb = b.querySelector('.pf-body');
+        b.querySelectorAll('.pb-marks button').forEach(x => x.classList.toggle('on', x.dataset.t === pfTab));
+        const T = TABS.find(t => t[0] === pfTab);
+        b.querySelector('.pb-h').textContent = T[3];
+        const pb = b.querySelector('.pb-body');
         pb.innerHTML = ({ info: pfInfo, rel: pfRel, love: pfLove, home: pfHome })[pfTab](v);
+        pb.scrollTop = 0;
         pb.querySelectorAll('[data-open]').forEach(x => x.onclick = () => { const o = Sim.byId(x.dataset.open); if (o) UI.showProfile(o); });
         if (pfTab === 'home') bindHome(pb, v, paint);
       };
-      b.querySelectorAll('.pf-tabs button').forEach(x => x.onclick = () => { pfTab = x.dataset.t; paint(); });
-      b.querySelector('[data-a=talk]').onclick = () => { UI.closeModal(); UI.goTo(v); setTimeout(() => UI.talk(v), 500); };
-      b.querySelector('[data-a=go]').onclick = () => { UI.closeModal(); UI.goTo(v); };
+      b.querySelectorAll('.pb-marks button').forEach(x => x.onclick = () => { pfTab = x.dataset.t; paint(); });
+      b.querySelector('.pb-x').onclick = () => UI.closeModal();
+      b.querySelector('[data-a=talk]').onclick = () => { UI.closeModal(); UI.phone && UI.phone.close(); UI.goTo(v); setTimeout(() => UI.talk(v), 500); };
+      b.querySelector('[data-a=go]').onclick = () => { UI.closeModal(); UI.phone && UI.phone.close(); UI.goTo(v); };
       b.querySelector('[data-a=map]').onclick = () => FM.Drama.openMap(v.id);
       b.querySelector('[data-a=voice]').onclick = () => { if (!FM.Audio.on) FM.Audio.enable(true); const t = Sim.thought(v); v.bubble = { text: t, until: Sim.get().realT + 3 }; if (FM.Voice) FM.Audio.speak(FM.Voice.of(v), t); };
-      b.querySelector('[data-a=room]').onclick = () => { UI.closeModal(); if (v.home.startsWith('apt')) G().observe(v.home); else G().observeInterior(v.home); };
+      b.querySelector('[data-a=room]').onclick = () => { UI.closeModal(); UI.phone && UI.phone.close(); if (v.home.startsWith('apt')) G().observe(v.home); else G().observeInterior(v.home); };
       paint();
     }, true);
   };

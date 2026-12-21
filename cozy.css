@@ -346,3 +346,55 @@ body.hud-min #hudFold { opacity: .85; }
 #sideBody .pa-foot button { padding: 5px 0; font-size: 12px; }
 #sideBody .pa-mini { gap: 1px; }
 #sideBody .pa-vcard { padding-top: 10px; padding-bottom: 12px; }
+
+/* ===== 주민 프로필 — 수첩 속 페이지 ===== */
+.md.pfbook { width: min(960px, calc(100vw - 60px)) !important; max-height: none !important; height: min(590px, calc(100vh - 60px)); background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; }
+.md.pfbook > .md-head { display: none !important; }
+.md.pfbook > .md-body { padding: 0 !important; overflow: visible !important; height: 100%; }
+.pb { position: relative; height: 100%; display: grid; grid-template-columns: 1fr 22px 1fr; padding: 14px; margin-right: 40px; background: var(--wood); border-radius: 28px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .18), 0 8px 0 var(--w-deep), 0 26px 50px rgba(60, 40, 20, .35); color: var(--c-ink); }
+.pb-pg { position: relative; background: #fffaf0; border-radius: 16px; min-height: 0; box-shadow: inset 0 0 0 2px rgba(214, 186, 132, .35); }
+.pb-l { padding: 18px 20px 16px; background-image: radial-gradient(#efe2c4 1px, transparent 1.3px); background-size: 16px 16px; display: flex; flex-direction: column; overflow: hidden; }
+.pb-r { display: flex; flex-direction: column; overflow: hidden; background-image: repeating-linear-gradient(0deg, transparent 0 29px, #f1e3c3 29px 30px); }
+.pb-ring { background: repeating-linear-gradient(180deg, transparent 0 10px, #b9afa0 10px 18px, transparent 18px 30px); background-size: 8px 100%; background-repeat: repeat-y; background-position: center; margin: 26px 0; }
+/* 왼쪽: 폴라로이드 + 포스트잇 */
+.pb-pol { position: relative; align-self: flex-start; margin: 6px 0 0 8px; background: #fff; padding: 10px 10px 36px; transform: rotate(-3deg); box-shadow: 0 6px 16px rgba(80, 50, 20, .2), 0 1px 0 rgba(80, 50, 20, .1); }
+.pb-pol .pb-photo { display: block; width: 176px; height: 176px; border-radius: 3px; background: linear-gradient(180deg, #e3f4ec, #f7f0dc); image-rendering: auto; }
+.pb-pol > b { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 20px; font-weight: 800; }
+.pb-pol > b small { font-size: 12px; color: var(--c-mut); font-weight: 600; }
+.pb-pol .tp { position: absolute; top: -9px; width: 64px; height: 20px; background: rgba(124, 207, 168, .6); }
+.pb-pol .tp.a { left: -16px; transform: rotate(-32deg); } .pb-pol .tp.b { right: -16px; transform: rotate(30deg); background: rgba(245, 180, 120, .6); }
+.pb-notes { position: absolute; left: 236px; right: 18px; top: 24px; display: flex; flex-direction: column; gap: 9px; }
+.pb-notes .sn { font-weight: 800; font-size: 13.5px; padding: 9px 11px; line-height: 1.4; box-shadow: 0 3px 6px rgba(80, 50, 20, .14); display: block; }
+.pb-notes .sn small { display: block; font-weight: 600; font-size: 12px; color: #8a6a4a; }
+.pb-notes .sn.y { background: #fff1b8; transform: rotate(2deg); } .pb-notes .sn.g { background: #dff3e8; transform: rotate(-2.5deg); } .pb-notes .sn.p { background: #ffe1d8; transform: rotate(1.5deg); }
+.pb-notes .hs { color: #f2706b; letter-spacing: 1px; } .pb-notes .hs em { font-style: normal; color: #e7b9a8; }
+.pb-quote { margin: 16px 2px 8px; font-weight: 800; font-size: 15px; }
+.pb-quote small { font-weight: 600; color: var(--c-mut); }
+.pb-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.pb-tags .k, .pb-tags span { font-size: 12px !important; padding: 3px 9px !important; border-radius: 999px !important; border: 1.5px dashed var(--c-edge2) !important; background: #fff !important; color: var(--c-ink) !important; }
+.pb-th { margin-top: 10px; font-size: 12.5px; color: #8a6a4a; background: #fff; border-radius: 12px; padding: 6px 10px; border: 1.5px solid #f1e4c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-acts { margin-top: auto; padding-top: 10px; display: flex; gap: 6px; }
+.pb-acts button { border: 2px solid var(--c-edge); background: #fff; border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 800; color: var(--c-ink); box-shadow: 0 3px 0 var(--c-edge); cursor: pointer; white-space: nowrap; }
+.pb-acts .pb-main { background: linear-gradient(180deg, #7ccfa8, #3fa57a); border-color: #fff; color: #fff; box-shadow: 0 3px 0 #2f7d5c; }
+.pb-acts .pb-ic { padding: 8px 0; width: 38px; flex: none; }
+.pb-acts button:active { transform: translateY(2px); box-shadow: none; }
+/* 오른쪽: 탭 내용 */
+.pb-h { margin: 0; padding: 16px 20px 8px; font-size: 18px; font-weight: 800; color: var(--c-ink); }
+.pb-body { flex: 1; overflow: auto; padding: 0 18px 16px; font-size: 13px; }
+.pb-body .pf-grid { display: flex !important; flex-direction: column; gap: 14px; }
+.pb-body .pf-card { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 0 14px; border-radius: 0 !important; }
+.pb-body .pf-card h5 { margin: 0 0 6px; font-size: 15px; font-weight: 800; color: var(--c-ink); }
+.pb-body .kv { display: flex; justify-content: space-between; gap: 10px; line-height: 1.5; padding: 3px 0; border-bottom: 0 !important; }
+.pb-body .kv span { color: var(--c-mut); flex: none; }
+.pb-body .kv b { text-align: right; font-weight: 700; }
+.pb-body .stat { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 8px; margin: 5px 0; }
+.pb-body .rel-row { background: #fff; border: 2px solid var(--c-edge); border-radius: 14px; padding: 8px; margin-bottom: 8px; cursor: pointer; }
+.pb-body p { line-height: 1.55; }
+/* 책갈피 탭 */
+.pb-marks { position: absolute; right: -40px; top: 36px; display: flex; flex-direction: column; gap: 6px; }
+.pb-marks button { width: 42px; padding: 12px 0; border: 0; border-radius: 0 14px 14px 0; background: var(--c); color: #fff; font: inherit; font-size: 14px; font-weight: 800; writing-mode: vertical-rl; letter-spacing: 2px; cursor: pointer; box-shadow: inset 4px 0 0 rgba(0, 0, 0, .08), 0 3px 0 rgba(0, 0, 0, .12); transform: translateX(-6px); transition: transform .15s; text-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
+.pb-marks button.on { transform: translateX(0); width: 46px; }
+.pb-marks button:hover { transform: translateX(-2px); }
+.pb-x { position: absolute; right: -14px; top: -14px; width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff; background: var(--c-coral); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #c9604a; z-index: 3; }
+body:has(.md.pfbook) #side .nb-marks, body:has(.md.pfbook) #side .nb-close { visibility: hidden; }
+.pb-body .pf-card h5 { color: var(--c-leaf2) !important; }
