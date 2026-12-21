@@ -349,7 +349,9 @@
     if (div && /rain|storm/.test((st.weather && st.weather.type) || '')) { const a = Sim.byId(div.spouse_a_id), b = Sim.byId(div.spouse_b_id); if (a && b && a.id !== P && b.id !== P && free(a) && free(b)) { done()['ex|' + div.marriage_id] = day(); return build('exReunion', a, b); } }
     return null;
   }
-  FM.bus.on('hour', h => { try { const c = tryHour(h); if (c) { last = S().time; Cut.enqueue(c); } } catch (e) { console.error('romvig', e); } });
+  // 새 스토리: 아무 커플에게나 붙던 무작위 회차는 꺼 둠 (주민별 연애 줄기 · 우울 v2로 대체 예정). 신의 툴 재생은 그대로
+  FM.RomVigOff = true;
+  FM.bus.on('hour', h => { if (FM.RomVigOff) return; try { const c = tryHour(h); if (c) { last = S().time; Cut.enqueue(c); } } catch (e) { console.error('romvig', e); } });
 
   // 신의 툴
   if (FM.Vig) {

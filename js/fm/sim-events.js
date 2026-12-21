@@ -734,11 +734,14 @@
   Ev.EVENTS = EVENTS;
 
   const lastRun = {};
+  Ev.AI_OFF = true;
+  const AI_KEEP = new Set(['kidsclub', 'mimic', 'newlywed', 'teaheal']);
   function rollEvents() {
     const st = S();
     const n = st.villagers.length;
     const scale = Math.min(1.5, n / 10);
     for (const e of EVENTS) {
+      if (Ev.AI_OFF && !AI_KEEP.has(e.id)) continue;   // 새 스토리: 장소별 엉뚱 AI 무작위 사건은 꺼 둠 (섬 사건·주민끼리 만남으로 대체)
       if (lastRun[e.id] && st.time - lastRun[e.id] < (e.cool || 360)) continue;   // 같은 이벤트는 최소 6시간 간격
       if (!e.cond()) continue;
       if (chance(e.w * 0.03 * scale)) { lastRun[e.id] = st.time; try { e.run(); } catch (err) { console.error(e.id, err); } }

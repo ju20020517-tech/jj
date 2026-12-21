@@ -31,6 +31,8 @@
   const free = v => v && !v.sceneId && !v.talkingToPlayer && !(v.status && v.status.hospital);
   const bump = (v, k, d) => FM.Needs && v && v.id !== P && FM.Needs.bump(v, k, d);
   const Vig = (FM.Vig = {});
+  // 새 스토리 기준으로 꺼 둔 장면 (코드는 남겨 둠): 가출 → 우울 '떠남', 사기·교단 → 섬 사건, 소파 소송 → 이혼 회차
+  const OFF = Vig.OFF = { runaway: true, scam: true, cult: true, divorce: true };
   const keyOf = cast => Object.values(cast).map(v => v.id).sort().join('|');
   const mk = (theme, cast, beats, o = {}) => Object.assign({ theme, cast, beats, key: keyOf(cast), force: true, vig: true }, o);
 
@@ -312,7 +314,7 @@
       if (base.theme === 'confess') { const cr = confessCrash(sc, base); if (cr) return cr; }
       if (base.theme === 'affair') return affairThriller(sc, base);
       if (base.theme === 'wedding') return weddingChaos(base);
-      if (base.theme === 'divorce') return divorceSofa(base);
+      if (base.theme === 'divorce' && !OFF.divorce) return divorceSofa(base);
     } catch (e) { console.error('vig', e); }
     return base;
   };
@@ -343,17 +345,17 @@
     const st = S(); if (!st || st.villagers.length < 4) return;
     const vs = adults().filter(v => free(v) && onIsland(v) && !(v.act && v.act.id === 'sleep'));
     // 7. 가출: 억울함 95↑ 밤
-    if (h >= 20 && h <= 23) {
+    if (!OFF.runaway && h >= 20 && h <= 23) {
       const r = vs.find(v => FM.Needs && FM.Needs.of(v).frustr >= 95 && (v.runawayRisk || 0) >= 0);
       if (r && chance(0.5) && cool('run' + r.id, 48)) return Cut.enqueue(runaway(r), true);
     }
     // 4. 사기 (밤 22시)
-    if (h === 22 && chance(0.12) && cool('scam', 30)) {
+    if (!OFF.scam && h === 22 && chance(0.12) && cool('scam', 30)) {
       const A = vs.find(v => (FM.Moral ? FM.Moral.con(v) <= 40 : ['SNOB', 'ARTISTIC', 'EXTROVERT', 'CRANKY'].includes(v.keys.L1))); const B = vs.find(v => v !== A && ['ANXIOUS', 'ROMANTIC', 'LAZY'].includes(v.keys.L1) && (v.coins || 0) > 400);
       if (A && B) return Cut.enqueue(Object.assign(scam(A, B), { venue: { loc: 'island', x: 69, z: 44, place: 'alley' } }), true);
     }
     // 5. 교단 (자정 무렵)
-    if (h === 23 && chance(0.08) && cool('cult', 48)) {
+    if (!OFF.cult && h === 23 && chance(0.08) && cool('cult', 48)) {
       const lead = vs.find(v => ['ARTISTIC', 'ANXIOUS', 'SCHOLARLY'].includes(v.keys.L1));
       if (lead) { const mem = [lead].concat(vs.filter(v => v !== lead).sort(() => Math.random() - 0.5).slice(0, 3)); if (mem.length >= 3) return Cut.enqueue(cult(mem)); }
     }

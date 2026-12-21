@@ -392,7 +392,7 @@
     say: (v, c) => {
       const m = Soc.marriageOf(v.id), married = m && m.marriage_stage === 'MARRIED' || c.r.status === 'MARRIED';
       const kids = Soc.childrenOf ? Soc.childrenOf(v.id).length : 0;
-      if (married && !kids && day() - (c.r.since || 0) >= 3 && chance(0.4)) return { data: { kind: 'baby' }, text: T(v, { soft: ['있잖아... 우리 닮은 아기가 있으면 어떨까?'], loud: ['우리 아기 생기면 매일 놀아줄 거야! ...아기 갖고 싶지 않아?'], any: ['요즘 아기들 보면 너무 귀여워... 우리도?'] }), choices: [{ k: 'baby', label: '👶 "좋아, 우리 아기 갖자"' }, { k: 'wait', label: '⏳ "조금만 더 둘이 지내자"' }] };
+      if (false && married && !kids && day() - (c.r.since || 0) >= 3 && chance(0.4)) return { data: { kind: 'baby' }, text: T(v, { soft: ['있잖아... 우리 닮은 아기가 있으면 어떨까?'], loud: ['우리 아기 생기면 매일 놀아줄 거야! ...아기 갖고 싶지 않아?'], any: ['요즘 아기들 보면 너무 귀여워... 우리도?'] }), choices: [{ k: 'baby', label: '👶 "좋아, 우리 아기 갖자"' }, { k: 'wait', label: '⏳ "조금만 더 둘이 지내자"' }] };
       const pool = married ? ['오늘 저녁은 뭐 먹을까, {n}?', '{n}, 오늘도 무사히 돌아와 줘서 고마워', '결혼하길 정말 잘했어'] : ['{n}! 보고 싶었어', '오늘 데이트할까? 가고 싶은 데 있어', '우리 사귄 지 벌써 {d}일이야!'];
       return { data: { kind: 'love' }, text: sty(v, fill(pick(pool), { n: c.r.nickname[P] || pl().name, d: day() - (c.r.since || day()) + 1 })), choices: [{ k: 'date', label: '💑 "데이트하자!" (장소 고르기)' }, { k: 'love', label: '💗 "사랑해"' }, { k: 'gift', label: '🎁 선물 주기' }] };
     },
