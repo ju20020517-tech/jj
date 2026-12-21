@@ -221,7 +221,11 @@
       ? `<div class="nt-slot on"><b><i>${'①②③④⑤'[i]}</i>${name}</b><p>${esc(txt[i]).replace(/\n/g, '<br>')}</p></div>`
       : `<div class="nt-slot"><b><i>${'①②③④⑤'[i]}</i>${name}</b><p class="lock">🔒 ${esc(how)}</p></div>`).join('');
     const cs = cardsAbout(v.castId);
-    return `<div class="nt-page"><div class="nt-meta">${esc(d.info)} · 과거 ${esc(d.w)} <span>${k}/5</span></div>${rows}
+    // 성향: ② 칸이 열리면 성격 · 윤리관 · 기질, ③ 칸이 열리면 연애 성향
+    const D0 = FM.D || {}, rs = FM.ROMSTYLE && FM.ROMSTYLE[v.castId], mo = D0.MORAL && D0.MORAL[v.moral], te = D0.TEMPER && D0.TEMPER[v.temper], ls = D0.LOVESTYLE && D0.LOVESTYLE[v.loveStyle];
+    const tags = FM.Rel ? FM.Rel.tagsOf(v) : [];
+    const pro = k >= 2 ? `<div class="nt-pro">${tags.map(t => `<span>${esc(t)}</span>`).join('')}${mo ? `<span>${mo.icon} ${esc(mo.name)}</span>` : ''}${te ? `<span>${te.icon} ${esc(te.name)}</span>` : ''}${k >= 3 && ls ? `<span>${ls.icon} ${esc(ls.name)}</span>` : ''}${k >= 3 && rs ? `<em>💗 ${esc(rs.t)}</em>` : ''}</div>` : '';
+    return `<div class="nt-page"><div class="nt-meta">${esc(d.info)} · 과거 ${esc(d.w)} <span>${k}/5</span></div>${pro}${rows}
       ${cs.length ? `<div class="nt-cards"><h6>이 사람에 대한 카드</h6>${cs.map(cardHtml).join('')}</div>` : ''}</div>`;
   };
   const cardHtml = c => { const ok = st().cards[c.id] && st().cards[c.id].ok; return `<div class="nt-card ${c.rumor && !ok ? 'rumor' : ''} ${c.key ? 'key' : ''}"><b>${c.rumor && !ok ? '❓' : c.key ? '🗝️' : '🔑'} ${esc(c.title)}</b><p>${esc(c.text)}</p></div>`; };

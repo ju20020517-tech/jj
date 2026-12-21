@@ -39,7 +39,12 @@
   const isV = id => id && id !== P && !!Sim.byId(id);
   const nm = id => (id === P ? '나' : (byId(id) || {}).name || '누군가');
   const dep = (v, n) => { if (v && v.id !== P) v.depression = clamp((v.depression || 0) + n, 0, 100); };
-  const tempt = v => (FM.Moral && FM.Moral.temptMul ? FM.Moral.temptMul(v) : 1);
+  const tempt = v => (FM.Moral && FM.Moral.temptMul ? FM.Moral.temptMul(v) : 1);   // 윤리관 × 연애 성향 × 가치관
+  // 주민마다 연애 결 (romstyle.js) · 연애 성향 (castprofile.js)
+  const RS = v => (v && FM.ROMSTYLE && FM.ROMSTYLE[v.castId]) || { fall: 1, grow: 1, bold: 75 };
+  const LT = v => (v && v.loveStyle) || 'COOL';
+  const FALL = { FAST: 1.8, PLAYBOY: 1.6, SPINELESS: 1.2, OBSESSIVE: 1.1, DEVOTED: 0.8, PUSHPULL: 0.8, COOL: 0.7, NOLOVE: 0.25 };
+  const RDd = v => (v && RD[v.castId]) || {};
   const HR = (FM.Heart = {});
   HR.PER_DAY = 3;          // 하루 짝사랑 · 바람 드라마 수
   HR.CRUSH_MAX = 6;        // 동시에 있는 주민 짝사랑 수
@@ -123,7 +128,7 @@
       const warm = !['argue', 'avoid'].includes(e.kind) && !(e.kind === 'tease' && !e.good);
       for (const [a, b] of [[e.a, e.b], [e.b, e.a]]) {
         const c = x.cr[a];
-        if (c && c.t === b) c.sz = clamp(c.sz + (warm ? (['chat', 'meal', 'secret'].includes(e.kind) ? 5 : 3) : -3), 0, 100);
+        if (c && c.t === b) c.sz = clamp(c.sz + (warm ? (['chat', 'meal', 'secret'].includes(e.kind) ? 5 : 3) * RS(byId(a)).grow : -3), 0, 100);
       }
       // 짝사랑 상대가 다른 사람과 웃음 → 질투
       if (warm && ['chat', 'meal', 'secret', 'help'].includes(e.kind)) {
@@ -161,7 +166,7 @@
         if ((x.cool[key(v.id, o.id)] || 0) > day()) continue;
         const fl = x.fl[key(v.id, o.id)] && day() - x.fl[key(v.id, o.id)] <= 5, c = FM.Rel ? FM.Rel.compat(v, o) : 0;
         if (!fl && c < 1) continue;
-        let p = 0.05 + (fl ? 0.1 : 0) + (sw > 0 ? 0.05 : 0) + (fp - 40) / 600;
+        let p = (0.05 + (fl ? 0.1 : 0) + (sw > 0 ? 0.05 : 0) + (fp - 40) / 600) * RS(v).fall * (FALL[LT(v)] || 1);
         if (pt) p *= 0.4 * tempt(v);
         if (p > bp) { bp = p; best = o; }
       }
@@ -199,7 +204,9 @@
       if (!pv && c.seed) c.seed = false;
       const fate = FM.Fate && FM.Fate.state && Object.values(FM.Fate.state().pairs).some(p => !p.over && key(p.a, p.b) === key(id, c.t));
       if (fate) { endCrush(id, 'love'); continue; }   // 이미 서로 기류가 생김 → 연애 줄기로
-      c.sz = clamp(c.sz + 2 + (x.cr[c.t] && x.cr[c.t].t === id ? 3 : 0), 0, 100);
+      c.sz = clamp(c.sz + 2 * RS(v).grow * (LT(v) === 'OBSESSIVE' || LT(v) === 'DEVOTED' ? 1.3 : 1) + (x.cr[c.t] && x.cr[c.t].t === id ? 3 : 0), 0, 100);
+      // 금사빠 · 바람둥이는 금방 식기도 해요
+      if ((LT(v) === 'FAST' || LT(v) === 'PLAYBOY') && day() - c.since >= 12 && c.sz < 60 && chance(0.15)) { endCrush(id, 'fade'); continue; }
       if (queued('cConf', id) || queued('cGive', id) || queued('cExpose', id)) continue;
       // 포기: 상대가 다른 사람과 연애를 시작함
       if (pt && pt !== id && !c.seed) { queue('cGive', { v: id, t: c.t }); continue; }
@@ -209,8 +216,8 @@
         const f = byId(c.ep.tell), loud = f && (f.castId === 'c31' || tagsOf(f).some(t => t === '활발' || t === '허세'));
         if (loud && chance(0.12)) { c.ep.exposed = true; queue('cExpose', { v: id, t: c.t, by: f.id }); continue; }
       }
-      const shy = tagsOf(v).includes('조용');
-      if (c.sz >= (shy ? 85 : 75) || (c.sz >= 60 && day() - c.since >= 10)) { queue('cConf', { v: id, t: c.t }); continue; }
+      const bold = RS(v).bold + ({ BOLD: -5, SHY: 5, TSUNDERE: 3, FREE: -3 }[v.loveArch] || 0);
+      if (c.sz >= bold || (c.sz >= bold - 15 && day() - c.since >= (v.loveArch === 'SHY' ? 16 : 10))) { queue('cConf', { v: id, t: c.t }); continue; }
       if (!c.ep.gift && c.sz >= 45 && day() - c.since >= 2) { c.ep.gift = 1; queue('cGift', { v: id, t: c.t }); continue; }
       if (!c.ep.tell && c.sz >= 55) {
         const f = adults().filter(o => o !== v && o !== t && fpOf(id, o.id) >= 55).sort((m, n) => fpOf(id, n.id) - fpOf(id, m.id))[0];
@@ -223,7 +230,8 @@
     const x = st();
     if (Soc.partnerOf(t.id) || story(v, t) < 0) return 0.03;
     const mutual = x.cr[t.id] && x.cr[t.id].t === v.id;
-    return clamp(0.2 + fpOf(v.id, t.id) / 160 + (FM.Rel ? FM.Rel.compat(v, t) : 0) * 0.05 + (mutual ? 0.45 : 0) + (story(v, t) > 0 ? 0.1 : 0), 0.08, 0.93);
+    const ls = { NOLOVE: -0.25, PUSHPULL: -0.1, COOL: -0.05, FAST: 0.1, SPINELESS: 0.12, PLAYBOY: 0.05 }[LT(t)] || 0;
+    return clamp(0.2 + fpOf(v.id, t.id) / 160 + (FM.Rel ? FM.Rel.compat(v, t) : 0) * 0.05 + (mutual ? 0.45 : 0) + (story(v, t) > 0 ? 0.1 : 0) + ls, 0.05, 0.93);
   }
   const ACCEPT = { 까칠: '…늦었어. 그래도, 응.', 조용: '(고개를 끄덕인다) …응.', 활발: '헐, 진짜?! 응! 응응응!', 허세: '뭐, 내가 거절할 이유는 없지.', 다정: '나도. 나도 좋아해.', 감성: '…이 순간, 평생 기억할게.', 엉뚱: '좋아! 근데 왜 이제 말해?', 성실: '네. 진지하게 받을게요.', _: '…응. 나도.' };
   const REJECT = { 까칠: '미안. 그런 마음은 아니야.', 다정: '…고마워. 근데 미안해. 친구로 있어 줄래?', 활발: '어… 어?! 미안! 난 그런 줄 몰랐어!', _: '…미안해. 그런 마음은 아니야.' };
@@ -236,7 +244,8 @@
   }
   function crushLose(v, t) {
     endCrush(v.id, 'reject');
-    dep(v, 15); Soc.addFriend(v.id, t.id, -5, 0, '고백 실패');
+    dep(v, { DEVOTED: 22, OBSESSIVE: 25, FAST: 8, PLAYBOY: 5, COOL: 6 }[LT(v)] || 15); Soc.addFriend(v.id, t.id, LT(v) === 'OBSESSIVE' ? -10 : -5, 0, '고백 실패');
+    if (v.loveArch === 'SHY') v.status.slumpUntil = S().time + 1440 * 3;
     Sim.log('crush', J(`💔 ${v.name}의 고백을 ${t.name}이(가) 거절했어요`), [v.id, t.id], 2);
   }
   RES.cConf = (d, ch) => { const v = byId(d.v), t = byId(d.t); if (!v || !t) return; if (d.ok[ch] !== undefined ? d.ok[ch] : d.ok.watch) crushWin(v, t); else crushLose(v, t); };
@@ -430,13 +439,13 @@
     const kids = Soc.childrenOf ? Soc.childrenOf(f.a).filter(c => c.child) : [];
     const r = relRO(f.a, f.pt) || {}, married = r.status === 'MARRIED';
     if (S().heart.scar[key(f.a, f.pt)] === 'endure') return 'breakup';
-    const T = tagsOf(pt);
+    const T = tagsOf(pt), hurt = RS(pt).hurt, tem = pt.temper, val = pt.value;
     const w = {
-      forgive: (T.includes('다정') || T.includes('성실') ? 2 : 0.6) + (kids.length ? 1.2 : 0) + (married ? 0.5 : 0) + (fpOf(f.a, f.pt) >= 60 ? 0.8 : 0),
-      breakup: (T.includes('까칠') || T.includes('허세') ? 2.2 : 1.2),
+      forgive: (T.includes('다정') || T.includes('성실') ? 1.4 : 0.5) + (hurt === 'soft' ? 1.5 : 0) + (LT(pt) === 'DEVOTED' ? 0.8 : 0) + (tem === 'PEACEFUL' || tem === 'FORGIVING' ? 0.6 : 0) + (kids.length ? 1.2 : 0) + (married ? 0.5 : 0) + (fpOf(f.a, f.pt) >= 60 ? 0.8 : 0) - (val === 'FAMILY' ? 1 : 0),
+      breakup: (T.includes('까칠') || T.includes('허세') ? 1.6 : 1) + (hurt === 'hard' ? 1.5 : 0) + (tem === 'GRUDGE' || tem === 'HOTHEAD' ? 0.8 : 0) + (val === 'FAMILY' ? 1.5 : 0) + (pt.moral === 'JUSTICE' ? 0.8 : 0),
       newlove: !Soc.partnerOf(f.b) && fpOf(f.a, f.b) >= 65 ? 1.4 : 0,
       alone: 0.6 + (tempt(o) < 0.8 ? 0.5 : 0),
-      endure: (kids.length ? 1.2 : 0.2) + (T.includes('조용') ? 0.7 : 0),
+      endure: (kids.length ? 1.2 : 0.2) + (T.includes('조용') ? 0.5 : 0) + (hurt === 'cold' ? 1.2 : 0),
     };
     const sum = Object.values(w).reduce((s, n) => s + n, 0); let roll = Math.random() * sum;
     for (const [k, n] of Object.entries(w)) { roll -= n; if (roll <= 0) return k; }
@@ -521,6 +530,7 @@
         { say: 'B', text: fl ? by(B, { 까칠: '…다음엔 조심해.', 다정: '괜찮아? 다친 데 없지?', _: '이 정도야 뭐. 괜찮아?' }) : by(B, { 활발: '아하하! 진짜 웃기다!', 조용: '…응, 고마워.', _: '그치? 나도 그렇게 생각해.' }) },
         { silence: 1800 }, { filter: null },
         { say: 'A', text: by(A, { 까칠: '(…뭐야. 왜 자꾸 생각나.)', 다정: '(…아, 큰일 났다.)', 허세: '(내가? 설마. …설마.)', 활발: '(어? 어어? 이게 뭐지?)', 조용: '(…눈이 가.)', _: '(…자꾸 눈이 가.)' }), bubble: 'thought' },
+        RS(A).act ? { narr: J(`그날부터 ${A.name}은(는) ${RS(A).act.replace(/요$/, '요.')}`), who: '내레이션', icon: '👀' } : { silence: 400 },
         end('💘 눈이 가', J(`${A.name}의 시선이 자꾸 ${B.name} 쪽으로 가요.`)),
       ] };
     },
@@ -530,7 +540,7 @@
       const decoy = adults().filter(o => o !== A && o !== V && Soc.genderOf(o.id) === Soc.genderOf(V.id)).sort(() => Math.random() - 0.5).slice(0, 2).map(o => o.id);
       x.gq[A.id] = { from: V.id, opts: [V.id].concat(decoy).sort(() => Math.random() - 0.5), day: day() };
       return { cast: { A }, place: favPlace(A), sub: '몰래 둔 선물', epLabel: '짝사랑 · 커짐', bgm: 'calm', beats: [
-        { narr: J(`이른 아침, ${A.name}의 자리에 이름 없는 선물이 놓여 있어요.`), who: '내레이션', icon: '🎁', shot: ['wide'] },
+        { narr: J(`이른 아침, ${A.name}의 자리에 이름 없는 선물이 놓여 있어요. ${RS(V).gift || '작은 상자'}.`), who: '내레이션', icon: '🎁', shot: ['wide'] },
         { say: 'A', text: by(A, { 까칠: '…누구야. 이런 거 하는 사람.', 활발: '헐, 이거 뭐야?! 누가 놨어?!', 다정: '어머… 누가 두고 갔지? 고맙다고 하고 싶은데.', 엉뚱: '혹시 요정인가?', _: '…누가 두고 갔지?' }) },
         { silence: 1500 },
         { narr: '멀리서, 누군가 그 모습을 몰래 보고 있었어요.', who: '내레이션', icon: '🌿' },
@@ -553,22 +563,23 @@
         { narr: J(`${B.name}이(가) ${C.name}와(과) 웃고 있어요.`), who: '내레이션', icon: '👀', shot: ['wide'] },
         { say: 'B', text: by(B, { 활발: '아하하! 너 진짜 웃겨!', _: '그치? 나도 그 생각 했어.' }) },
         { say: 'A', text: '(…누구야, 저 사람.)', bubble: 'thought' },
-        { zoomOut: 'A', t: 2200 },
+      ].concat(RDd(A).jeal ? [{ narr: J(`${A.name}은(는) ${RDd(A).jeal[0].replace(/요$/, '요.')}`), who: '내레이션', icon: '😤' }, { say: 'A', text: RDd(A).jeal[1], bubble: A.jealType === 'CONFRONTATIONAL' ? undefined : 'small' }] : [], [
+        A.jealType === 'DEPRESSIVE' ? { zoomOut: 'A', t: 2200 } : { emo: 'A', e: A.jealType === 'CONFRONTATIONAL' ? '💢' : '😒' },
         end('👀 누구야, 저 사람', J(`${A.name}의 마음이 조금 더 아파졌어요.`)),
-      ] };
+      ]) };
     },
     cConf(d) {
       const A = byId(d.v), B = byId(d.t); if (!A || !B || !st().cr[d.v]) return null;
       const base = confOdds(A, B), roll = Math.random(); d.ok = { watch: roll < base, cheer: roll < base + 0.1 };
-      const res = k => d.ok[k] ? [{ say: 'B', text: by(B, ACCEPT) }, { emo: 'A', e: '🥹' }] : [{ silence: 2000 }, { say: 'B', text: by(B, REJECT) }, { say: 'A', text: '…응. 없던 일로 해 줘.', bubble: 'small' }];
-      return { cast: { A, B }, place: favPlace(B), sub: '할 말 있어', epLabel: '짝사랑 · 고백', bgm: 'piano', beats: [
+      const res = k => d.ok[k] ? [{ say: 'B', text: by(B, ACCEPT) }, { emo: 'A', e: '🥹' }] : [{ silence: 2000 }, { say: 'B', text: by(B, REJECT) }, { say: 'A', text: RS(A).rej || '…응. 없던 일로 해 줘.', bubble: 'small' }];
+      return { cast: { A, B }, place: favPlace(B), sub: (RDd(A).conf && RDd(A).conf[0]) || '할 말 있어', epLabel: '짝사랑 · 고백', bgm: 'piano', beats: [
         { narr: J(`${A.name}이(가) 오늘은 도망가지 않기로 했어요.`), who: '내레이션', icon: '💌', shot: ['wide'] },
         { say: 'A', text: '…할 말 있어.', bubble: 'small' },
         { say: 'B', text: '응? 뭔데?' },
-        { say: 'A', text: by(A, { 까칠: '…좋아해. 됐지? 대답해.', 활발: '나 너 좋아해! 엄청! 많이!', 조용: '…좋아해. 오래전부터.', 허세: '내가 이런 말 하는 거 처음이야. …좋아해.', 다정: '너랑 있으면 하루가 좋아져. 좋아해.', 감성: '너를 보면 노래가 생각나. 좋아해.', 엉뚱: '퀴즈! 내가 좋아하는 사람은? 정답: 너!', 성실: '진지하게 말할게. 좋아해.', _: '…좋아해.' }) },
+        { say: 'A', text: (RDd(A).conf && RDd(A).conf[1]) || by(A, { 까칠: '…좋아해. 됐지? 대답해.', 활발: '나 너 좋아해! 엄청! 많이!', 조용: '…좋아해. 오래전부터.', _: '…좋아해.' }) },
         { silence: 2400 },
         { choice: { id: 'c', title: '멀리서 보고 있어요', opts: [{ v: 'cheer', label: '💪 (속으로) 힘내!' }, { v: 'watch', label: '🤐 조용히 지켜본다' }] }, then: { cheer: res('cheer'), watch: res('watch') } },
-        end('💌 할 말 있어', '대답은…'),
+        end(`💌 ${(RDd(A).conf && RDd(A).conf[0]) || '할 말 있어'}`, '대답은…'),
       ] };
     },
     cGive(d) {
@@ -579,6 +590,7 @@
         { say: 'A', text: '…그래. 잘됐네.', bubble: 'small' },
         { silence: 2600 },
         { say: 'A', text: '축하해, 진심으로. …진짜야.' },
+        RS(A).give ? { narr: RS(A).give, who: '내레이션', icon: '🍂' } : { silence: 400 },
         end('🍂 접은 마음', J(`${A.name}은(는) 말하지 못한 마음을 접었어요.`)),
       ] };
     },
@@ -619,7 +631,7 @@
     pLetter(d) {
       const V = byId(d.v); if (!V) return null; const me = S().player;
       st().pl.lt = { from: V.id, day: day(), asked: {} };
-      const body = by(V, { 활발: '오늘도 네 웃음소리 들었어!! 나 그거 제일 좋아해!!', 조용: '…말로는 못 해서, 글로 써. 오늘도 고마웠어.', 까칠: '착각하지 마. 그냥 쓴 거야. …밥은 챙겨 먹어.', 허세: '이 편지 받은 거, 행운인 줄 알아.', 다정: '오늘 밥은 먹었어? 그게 늘 궁금해.', 감성: '너를 보면 노래 가사가 생각나. 아직 첫 줄뿐이지만.', 엉뚱: '수수께끼! 나는 누구일까? 힌트: 너를 좋아함.', 성실: '매일 같은 시간에 너를 봐요. 우연은 아니에요.', _: '그냥… 네가 좋아.' });
+      const body = RS(V).letter || by(V, { 활발: '오늘도 네 웃음소리 들었어!! 나 그거 제일 좋아해!!', 조용: '…말로는 못 해서, 글로 써. 오늘도 고마웠어.', 까칠: '착각하지 마. 그냥 쓴 거야. …밥은 챙겨 먹어.', 허세: '이 편지 받은 거, 행운인 줄 알아.', 다정: '오늘 밥은 먹었어? 그게 늘 궁금해.', 감성: '너를 보면 노래 가사가 생각나. 아직 첫 줄뿐이지만.', 엉뚱: '수수께끼! 나는 누구일까? 힌트: 너를 좋아함.', 성실: '매일 같은 시간에 너를 봐요. 우연은 아니에요.', _: '그냥… 네가 좋아.' });
       return { cast: { A: me }, place: 'plaza', sub: '익명 편지', epLabel: '짝사랑 · 편지', bgm: 'calm', beats: [
         { narr: '우체통에 이름 없는 편지가 들어 있어요.', who: '내레이션', icon: '💌', shot: ['wide'] },
         { narr: body, who: '보낸 사람 없음', icon: '✉️' },
@@ -650,7 +662,7 @@
     aShaky(d) {
       const A = byId(d.pt), B = byId(d.a); if (!A || !B || !affairOf(d.a)) return null;
       return { cast: { A, B }, sub: '요즘 좀 이상해', epLabel: '바람 · 흔들림', bgm: 'calm', beats: [
-        { narr: J(`${B.name}이(가) 요즘 자꾸 휴대폰을 엎어 놓아요.`), who: '내레이션', icon: '📱', shot: ['wide'] },
+        { narr: J(`${B.name}이(가) 요즘 이상해요. ${RS(B).shaky || '휴대폰을 자꾸 엎어 놓아요'}.`).replace(/요\.\.$/, '요.'), who: '내레이션', icon: '📱', shot: ['wide'] },
         { say: 'A', text: '오늘 뭐 했어?' },
         { say: 'B', text: '…응? 아, 그냥. 별거 없었어.', bubble: 'small' },
         { silence: 2000 },
@@ -702,7 +714,7 @@
         { weather: 'rain' },
         { narr: how, who: '내레이션', icon: '💥', shot: ['wide'] },
         { say: 'A', text: J(`${C.name}(이)랑… 몰래 만났다며.`) },
-        { say: 'B', text: by(B, { 까칠: '…그래. 맞아.', 허세: '…그게, 그런 게 아니라…', 다정: '…미안해. 정말 미안해.', _: '…미안해.' }) },
+        { say: 'B', text: RS(B).caught || by(B, { 까칠: '…그래. 맞아.', 허세: '…그게, 그런 게 아니라…', 다정: '…미안해. 정말 미안해.', _: '…미안해.' }) },
       ].concat(EN[1], knew, [{ weather: null }, end(`💥 ${EN[0]}`, EN[2])]) };
     },
     plSus(d) {
