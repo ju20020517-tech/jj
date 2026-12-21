@@ -125,6 +125,8 @@
   const nextEp = v => { const st = S(); st.story = st.story || {}; const s = st.story[v.id] || {}; return s.ep || 0; };
   const ready = v => {
     if (!v || v.child || !STORY[v.castId]) return false;
+    // 새 스토리의 비밀 연쇄에 들어간 주민은 옛 5화 스토리 대신 연쇄를 따름
+    if (FM.Note && Object.values(FM.Note.CHAINS).some(d => (d.cast || []).includes(v.castId))) return false;
     const n = nextEp(v); if (n >= 5) return false;
     const s = (S().story || {})[v.id] || {};
     if (s.day === day()) return false;

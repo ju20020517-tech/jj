@@ -15,6 +15,7 @@
   // [id, 아이콘, 이름, 배경, 동작(tab 이름이면 폰 안에서 열림 / 함수면 실행 후 폰 닫음), 배지 버튼 id]
   const APPS = [
     ['villagers', '👥', '주민', 'linear-gradient(135deg,#ffe6cf,#f5a77c)', 'villagers'],
+    ['clue', '🔑', '단서', 'linear-gradient(135deg,#dfe8fb,#7d9fd8)', () => FM.Note && FM.Note.openBook()],
     ['love', '💞', '연애', 'linear-gradient(135deg,#ffdcd2,#f3876a)', 'love'],
     ['quest', '📜', '퀘스트', 'linear-gradient(135deg,#fff0b8,#f0bf4c)', 'quest'],
     ['news', '📰', '소식', 'linear-gradient(135deg,#d0ecff,#8fc8ff)', 'news', 'rumorBadge'],

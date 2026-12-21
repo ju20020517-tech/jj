@@ -437,7 +437,7 @@
   ];
   const WHATIF_FAV = { ATHLETIC: 0, EXTROVERT: 3, LAZY: 2, SCHOLARLY: 1, ROMANTIC: 3, INTROVERT: 1, SNOB: 3, CRANKY: 1, ARTISTIC: 0, ANXIOUS: 2 };
   I.whatif = {
-    w: () => 1.6,
+    w: () => 0,   // 새 스토리: "만약에" 무작위 질문은 뺌
     say: v => { const i = (Math.random() * WHATIF.length) | 0, [q, a] = WHATIF[i]; return { data: { i }, text: sty(v, `갑자기 궁금한데, ${q}`), choices: a.map((x, j) => ({ k: 'a' + j, label: x })) }; },
     on: (v, k, d) => {
       const j = +k.slice(1), fav = WHATIF_FAV[v.keys.L1] ?? 0, a = WHATIF[d.i][1];

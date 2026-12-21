@@ -139,7 +139,7 @@
     if (!v || v.staff) return;
     if (tab) pfTab = tab;
     const ks = [v.keys.L1, v.keys.L2, v.keys.L3, v.keys.L4];
-    const TABS = [['info', '개요', '#f58664', `📋 오늘의 ${v.name}`], ['rel', '관계', '#f59ab0', `👥 ${v.name}의 사람들`], ['love', '가족', '#f2b43a', '💞 사랑과 가족'], ['home', '집', '#55b98d', '🏡 사는 곳']];
+    const TABS = [['info', '개요', '#f58664', `📋 오늘의 ${v.name}`], ['note', '알아가기', '#7d9fd8', `🔑 내가 아는 ${v.name}`], ['rel', '관계', '#f59ab0', `👥 ${v.name}의 사람들`], ['love', '가족', '#f2b43a', '💞 사랑과 가족'], ['home', '집', '#55b98d', '🏡 사는 곳']];
     const rp = Soc.rel(v.id, P), m = mood(v), hn = Math.max(0, Math.min(5, Math.round((rp.friendship_point || 0) / 20)));
     const tags = ks.map((k, i) => `<span class="k l${i + 1}" title="${esc(D.kw(k).desc || '')}">${D.kw(k).icon || ''} ${D.kw(k).name}</span>`).join('') + (v.extraMain || []).map(k => `<span class="k l1">${D.kw(k).icon} ${D.kw(k).name}</span>`).join('') + (FM.Moral ? FM.Moral.chips(v) : '');
     UI.modal('', `
@@ -167,7 +167,7 @@
         const T = TABS.find(t => t[0] === pfTab);
         b.querySelector('.pb-h').textContent = T[3];
         const pb = b.querySelector('.pb-body');
-        pb.innerHTML = ({ info: pfInfo, rel: pfRel, love: pfLove, home: pfHome })[pfTab](v);
+        pb.innerHTML = ({ info: pfInfo, note: v2 => (FM.Note ? FM.Note.page(v2) : ''), rel: pfRel, love: pfLove, home: pfHome })[pfTab](v);
         pb.scrollTop = 0;
         pb.querySelectorAll('[data-open]').forEach(x => x.onclick = () => { const o = Sim.byId(x.dataset.open); if (o) UI.showProfile(o); });
         if (pfTab === 'home') bindHome(pb, v, paint);

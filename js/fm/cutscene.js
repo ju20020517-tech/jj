@@ -53,6 +53,7 @@
     cult: { bg: '', floor: 0, light: [0xffa040, 0.5], hemi: [0x6040a0, 0x100818, 0.35], props: 'spot', fx: 'stars', titles: ['괴기 신흥 교단', '플라스틱 오리님을 모셔라', '자정의 수상한 모임'] },
     fashion: { bg: '', floor: 0, light: [0xffffff, 0.9], hemi: [0xffffff, 0xd0a0c0, 0.6], props: 'spot', fx: 'sparkle', titles: ['패션 테러 공개 시달회', '런웨이의 반란', '시대를 앞서간 옷'] },
     runaway: { bg: '', floor: 0, light: [0xa0b0d0, 0.5], hemi: [0x8090b0, 0x202838, 0.5], props: 'lamp', fx: 'rain', titles: ['비 내리는 정거장', '떠나지 마', '야반도주'] },
+    chain: { bg: '', floor: 0, light: [0xf2ebe0, 0.72], hemi: [0xe6ecf2, 0x4a5868, 0.55], props: 'tree', fx: '', titles: ['비밀 연쇄'] },   // 비밀 연쇄: 반짝이 없이 차분하게
     friend: { bg: '', floor: 0, light: [0xfff0d0, 0.8], hemi: [0xfff6e0, 0x80a0c0, 0.6], props: 'tree', fx: 'sparkle', titles: ['우리 우정 영원히', '너라서 다행이야', '둘도 없는 친구', '우정의 맹세'] },
     party: { bg: '', floor: 0, light: [0xffe0b0, 0.9], hemi: [0xfff0e0, 0xa08060, 0.65], props: 'spot', fx: 'sparkle', titles: ['깜짝 생일 파티', '서프라이즈!', '너의 날'] },
     umbrella: { bg: '', floor: 0, light: [0xc0d0f0, 0.6], hemi: [0xb0c0e0, 0x303848, 0.55], props: 'lamp', fx: 'rain', titles: ['우산 하나', '비 오는 날의 친구', '같이 쓰자'] },
@@ -403,7 +404,7 @@
       const y = T.groundY(venue.x, venue.z);
       center = new THREE.Vector3(venue.x, y, venue.z);
       group.position.copy(center);
-      group.rotation.y = clearYaw(center);
+      group.rotation.y = venue.yaw !== undefined ? venue.yaw : clearYaw(center);   // 드라마가 정한 시선 방향 (예: 등대 쪽 바다)
       G.islandScene.add(group);
       // 무대 위에 서 있던 다른 주민은 잠시 비켜 줌 (조금 떨어진 주민은 구경꾼으로 남음)
       for (const v of st().villagers) if (v.loc === 'island' && Math.hypot(v.x - venue.x, v.z - venue.z) < 2.6) hidden.add(v.id);
@@ -661,7 +662,7 @@
       <div class="cs-lines"></div><div class="cs-glow"></div><div class="cs-flash"></div>
       <div class="cs-fx"></div><div class="cs-over"></div>
       <div class="cs-bar top"></div><div class="cs-bar bot"></div>
-      <div class="cs-title"><div class="cs-tcard"><small>${c.replay ? '📼 드라마 앨범 · 다시 보기' : '찐구 모아 와르르 섬 드라마'}</small><b>제 ${ep}화</b><span>「${esc(sub)}」</span><div class="cs-cast">${Object.values(c.cast).map(v => `<div>${FM.Face.img(v, 58)}<em>${esc(v.id === P ? v.name + ' (나)' : v.name)}</em></div>`).join('')}</div>${c.venueName ? `<small class="cs-where">📍 ${esc(c.venueName)}</small>` : ''}</div></div>
+      <div class="cs-title"><div class="cs-tcard"><small>${c.replay ? '📼 드라마 앨범 · 다시 보기' : '찐구 모아 와르르 섬 드라마'}</small><b>${esc(c.epLabel || `제 ${ep}화`)}</b><span>「${esc(sub)}」</span><div class="cs-cast">${Object.values(c.cast).map(v => `<div>${FM.Face.img(v, 58)}<em>${esc(v.id === P ? v.name + ' (나)' : v.name)}</em></div>`).join('')}</div>${c.venueName ? `<small class="cs-where">📍 ${esc(c.venueName)}</small>` : ''}</div></div>
       <div class="cs-box" hidden><div class="cs-face"></div><div class="cs-talk"><div class="cs-name"></div><div class="cs-text"></div></div><div class="cs-next">▼</div></div>
       <div class="cs-end" hidden></div>
       <div class="cs-ui"><label class="cs-auto"><input type="checkbox" ${s.flags.autoCut !== false ? 'checked' : ''}> 드라마 자동 재생</label><button class="cs-skip">건너뛰기 ⏭</button></div>`;
