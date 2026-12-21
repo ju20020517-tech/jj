@@ -196,7 +196,8 @@
         if (r && v && !v.child && !v.balloon && Job.working(v) && WORK_LINES[v.castId] && Math.random() < 0.6) {
           const lover = Soc.partnerOf(v.id) === 'P';
           if (lover && v.workVisitDay !== Sim.time.day()) { v.workVisitDay = Sim.time.day(); Soc.addRomance(v.id, 'P', 4, '일터로 찾아옴'); }
-          r.text = (lover ? '(일하다가 너를 보고 눈이 반짝) ' : '') + WORK_LINES[v.castId] + ' ' + r.text;
+          const wl = FM.JOBDATA && FM.JOBDATA[v.castId] ? pick(FM.JOBDATA[v.castId].w) : WORK_LINES[v.castId];
+          r.text = (lover ? '(일하다가 너를 보고 눈이 반짝) ' : '') + wl + ' ' + r.text;
         }
       } catch (e) { /* */ }
       return r;

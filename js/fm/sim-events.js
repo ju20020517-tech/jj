@@ -174,9 +174,11 @@
   // =========================================================
   // 매일
   // =========================================================
+  // 내일 날씨 미리 정해 두기 (키라의 예보)
+  Ev.peekWeather = function () { const st = S(); return st.weatherNext || (st.weatherNext = rollWeather()); };
   Ev.daily = function () {
     const st = S();
-    st.weather = rollWeather();
+    st.weather = st.weatherNext || rollWeather(); st.weatherNext = null;
     for (const v of st.villagers) {
       if (v.child) continue;
       // 아파트 집세
