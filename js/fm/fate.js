@@ -1,13 +1,15 @@
 /* =========================================================
- *  🎲 인연 추첨 + 연애 줄기 (스토리 바이블 「연애·결혼」)
- *   · 계절(7일)마다 인연 추첨: 짝 없는 주민마다 후보표 확률로 상대를 뽑고,
- *     상대 쪽 표에도 그 사람이 있으면 기류 시작. '혼자'가 뽑히면 쉼.
- *   · 확률은 움직여요: 소개 · 소개팅 · 오작교 ↑ / 이간질 ↓ / 관계 수치 50↑ ×1.5
- *   · 🔒 잠긴 짝: 비밀 연쇄가 풀려야 열리고, 열리면 가장 높은 확률로 시작
- *   · 플레이어도 후보. 플레이어와 연애 중인 주민은 빠지고, 진행 중인 기류는 멈춰요
+ *  💞 연애 줄기 — 관계 수치 + 스토리 인연 (스토리 바이블 「연애·결혼」 · 「주민 관계」)
+ *   · 추첨 없음. 주민끼리 실제로 친해진 만큼(관계 수치) + 스토리상 끌리는 사이(후보표)로 이어져요
+ *       스토리 후보끼리: 관계 수치 40↑부터 썸이 생길 수 있고, 높을수록 · 후보 비중이 클수록 잘 생겨요
+ *       후보가 아닌 사이: 관계 수치 70↑이면 드물게 새 인연이 생겨요
+ *       스토리 후보끼리는 만날 때마다 조금 더 가까워져요 (끌림)
+ *   · 소개 · 소개팅 · 오작교 ↑ / 이간질 · 헛소문 ↓
+ *   · 🔒 잠긴 짝: 비밀 연쇄가 풀려야 열리고, 열리면 가장 강한 인연으로
+ *   · 플레이어와 연애 중인 주민은 빠지고, 진행 중인 기류는 멈춰요
  *   · 공통 9단계: 썸 → 고백 → 첫 데이트 → 연애 일상 3편 → 질투 → 위기 → (커플 특수편) → 청혼 → 결혼식 → 신혼·부부 일상(반복)
  *   · 위기를 두 번 못 넘기면 이별 · 이혼, 다른 후보에겐 실연 드라마 「접은 마음」
- *   · 플레이어의 연인에게도 같은 줄기 (첫 데이트 · 연애 일상 · 위기)
+ *   · 플레이어의 연인에게도 같은 줄기 (첫 데이트 · 연애 일상 · 질투 · 위기)
  * ========================================================= */
 (() => {
   'use strict';
@@ -22,7 +24,6 @@
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const key = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
   const byId = id => Sim.byId(id);
-  const byCast = id => S().villagers.find(v => v.castId === id && !v.child);
   const relRO = (a, b) => S().rel[key(a, b)] || null;
   const fpOf = (a, b) => (relRO(a, b) || {}).friendship_point || 0;
   const toast = t => FM.bus.emit('toast', t);
@@ -30,15 +31,15 @@
   const by = (v, m) => { const tags = FM.Rel ? FM.Rel.tagsOf(v) : []; for (const t of tags) if (m[t]) return m[t]; return m._; };
   const awake = v => v && !(v.act && v.act.id === 'sleep') && !(v.status && v.status.hospital) && !v.sceneId && !v.away;
   const FA = (FM.Fate = {});
-  const SEASON = 7;
   FA.PER_DAY = 3;          // 하루 연애 회차 수
-  FA.NEW_MAX = 4;          // 한 번 추첨에 새로 생기는 기류 수
+  FA.NEW_PER_DAY = 1;      // 하루에 새로 생기는 썸
   FA.ACTIVE_MAX = 8;       // 동시에 진행 중인 커플 수 (결혼한 부부 제외)
-  const season = () => Math.floor((day() - 1) / SEASON);
+  FA.SPARK_FP = 40;        // 스토리 후보끼리 썸이 생길 수 있는 관계 수치
+  FA.FREE_FP = 70;         // 후보가 아닌 사이에 새 인연이 생기는 관계 수치
 
   function st() {
     const s = S(); if (!s) return null;
-    return s.fate || (s.fate = { drawn: -1, pairs: {}, mod: {}, hist: [], pl: {}, cool: {}, hb: {} });
+    return s.fate || (s.fate = { pairs: {}, mod: {}, pl: {}, cool: {}, hb: {}, spark: 0 });
   }
   FA.state = st;
 
@@ -49,70 +50,82 @@
   const lockOpen = L => !L || !!(LOCK_OPEN[L] && LOCK_OPEN[L]());
   FA.lockOpen = lockOpen;
 
-  // 후보표 → 지금 가중치
-  function table(v) {
-    const d = RD[v.castId]; if (!d) return [];
-    const x = st(), out = [];
-    const top = Math.max(...d.c.map(c => c[1]), 10);
-    for (const [cid, p0, L] of d.c) {
-      const o = byCast(cid); if (!o) continue;
-      if (L && !lockOpen(L)) continue;
-      let w = L ? top + 5 : p0;                                  // 열린 잠금은 가장 높은 확률로
-      if (fpOf(v.id, o.id) >= 50) w *= 1.5;
-      if (fpOf(v.id, o.id) <= -20) w *= 0.3;
-      w += x.mod[key(v.id, o.id)] || 0;
-      if (x.cool[key(v.id, o.id)] > season()) w = 0;
-      if (w > 0) out.push([o, w]);
+  // 스토리 인연의 세기 (후보표): 0 = 후보 아님, -1 = 잠김
+  function story(v, o) {
+    let w = 0;
+    for (const [x, y] of [[v, o], [o, v]]) {
+      const d = RD[x.castId]; if (!d) continue;
+      const c = d.c.find(e => e[0] === y.castId); if (!c) continue;
+      if (c[2]) { if (!lockOpen(c[2])) return -1; w = Math.max(w, 50); }
+      else w = Math.max(w, c[1]);
     }
-    // 플레이어: 친해야 후보 (연인 있는 플레이어는 빠짐)
-    const pp = Soc.partnerOf(P);
-    if (!['c14', 'c33', 'c35'].includes(v.castId) && !pp && Soc.canRomance(v.id, P)) {
-      const f = fpOf(v.id, P), rom = ((S().dir || {})[v.id + '>' + P] || {}).romance || 0;
-      if (f >= 20) out.push([P, 5 + f / 4 + rom / 2]);
-    }
-    out.push([null, d.solo]);
-    return out;
+    return w;
   }
-  FA.table = table;
-  const listed = (v, o) => { const d = RD[v.castId]; return !!(d && d.c.some(c => c[0] === o.castId && (!c[2] || lockOpen(c[2])))); };
+  FA.story = story;
   const busy = id => {
     const x = st();
     if (Soc.partnerOf(id)) return true;
     return Object.values(x.pairs).some(p => !p.over && (p.a === id || p.b === id));
   };
+  const eligible = (v, o) => v !== o && RD[v.castId] && RD[o.castId] && !busy(v.id) && !busy(o.id)
+    && Soc.genderOf(v.id) !== Soc.genderOf(o.id) && !(Soc.family && Soc.family(v.id, o.id));
 
   // ---------------------------------------------------------
-  // 🎲 추첨
+  // 💭 썸이 생기는 순간 (하루 한 번 확인)
   // ---------------------------------------------------------
-  function draw(force) {
-    const x = st(); if (!x) return [];
-    if (!force && x.drawn === season()) return [];
-    x.drawn = season();
-    const vs = S().villagers.filter(v => !v.child && RD[v.castId]).sort(() => Math.random() - 0.5);
-    const made = [];
-    const active = () => Object.values(x.pairs).filter(p => !p.over && p.st < 11).length;
-    for (const v of vs) {
-      if (busy(v.id)) continue;
-      if (made.length >= FA.NEW_MAX || active() >= FA.ACTIVE_MAX) break;
-      const T = table(v); const sum = T.reduce((s, t) => s + t[1], 0); if (!sum) continue;
-      let r = Math.random() * sum, got = null;
-      for (const t of T) { r -= t[1]; if (r <= 0) { got = t; break; } }
-      if (!got || got[0] === null) continue;
-      if (got[0] === P) {   // 플레이어를 뽑음 → 마음이 기울어요 (짝사랑)
-        const f = Soc.F(v.id, P); f.romance = Math.max(f.romance || 0, 50);
-        x.hist.push({ s: season(), a: v.id, b: P }); continue;
-      }
-      const o = got[0];
-      if (busy(o.id) || !listed(o, v) || !Soc.genderOf || Soc.genderOf(v.id) === Soc.genderOf(o.id)) continue;
-      const k = key(v.id, o.id);
-      x.pairs[k] = { a: v.id, b: o.id, st: 0, next: day() + 1, since: day(), fail: 0, mfail: 0, n: 0 };
-      x.hist.push({ s: season(), a: v.id, b: o.id });
-      made.push([v, o]);
+  function chanceOf(v, o) {
+    const x = st(), k = key(v.id, o.id);
+    if ((x.cool[k] || 0) > day()) return 0;
+    const fp = fpOf(v.id, o.id), sw = story(v, o), mod = x.mod[k] || 0;
+    if (sw < 0) return 0;
+    if (sw > 0) {
+      if (fp < FA.SPARK_FP - Math.max(0, mod) / 2) return 0;
+      return clamp(sw / 100 * 0.35 * clamp((fp - 40) / 30 + 0.4, 0.3, 1.5) + mod / 250, 0, 0.6);
     }
-    if (made.length) toast('🎲 새 계절이 왔어요. 누군가의 마음이 움직이기 시작했어요…');
+    if (fp < FA.FREE_FP) return 0;
+    const c = FM.Rel ? FM.Rel.compat(v, o) : 0;
+    return clamp(0.04 * (1 + c / 4) + mod / 300, 0, 0.2);
+  }
+  FA.chanceOf = chanceOf;
+  function candidates() {
+    const vs = S().villagers.filter(v => !v.child && RD[v.castId]), out = [];
+    for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) {
+      const v = vs[i], o = vs[j]; if (!eligible(v, o)) continue;
+      const p = chanceOf(v, o); if (p > 0) out.push([v, o, p]);
+    }
+    return out.sort((a, b) => b[2] - a[2]);
+  }
+  FA.candidates = candidates;
+  function begin(v, o) {
+    const x = st();
+    x.pairs[key(v.id, o.id)] = { a: v.id, b: o.id, st: 0, next: day() + 1, since: day(), fail: 0, mfail: 0, n: 0, story: story(v, o) > 0 };
+  }
+  function spark(force) {
+    const x = st(); if (!x) return [];
+    if (!force && x.spark === day()) return [];
+    x.spark = day();
+    const active = Object.values(x.pairs).filter(p => !p.over && p.st < 11).length;
+    if (!force && active >= FA.ACTIVE_MAX) return [];
+    const made = [];
+    for (const [v, o, p] of candidates()) {
+      if (made.length >= FA.NEW_PER_DAY) break;
+      if (made.some(([a, b]) => [a, b].includes(v) || [a, b].includes(o))) continue;
+      if (!force && !chance(p)) continue;
+      begin(v, o); made.push([v, o]);
+    }
     return made;
   }
-  FA.draw = draw;
+  FA.spark = spark;
+
+  // 스토리 후보끼리는 만날 때마다 조금 더 끌려요
+  FM.bus.on('rxMeet', e => {
+    try {
+      if (!e || ['argue', 'avoid'].includes(e.kind) || (e.kind === 'tease' && !e.good)) return;
+      const v = byId(e.a), o = byId(e.b); if (!v || !o || Soc.genderOf(v.id) === Soc.genderOf(o.id)) return;
+      const sw = story(v, o); if (sw <= 0) return;
+      Soc.addFriend(v.id, o.id, Math.round(sw / 20), 0.5, '끌림');
+    } catch (er) { /* */ }
+  });
 
   // 플레이어 행동이 확률을 움직임
   const UP = { '소개팅': 10, '오작교 공작': 12, '플레이어의 한마디': 6, '플레이어의 확신': 8, '데이트 약속': 6, '결혼 부추김': 6 };
@@ -316,7 +329,7 @@
     if (ep === 'conf') {
       const okOf = r => !!pd.ok[(r && r.c) || pd.def];
       if (okOf(results)) { setDating(byId(p.lead) || A, byId(p.lead) === B ? A : B); p.st = 2; heartbreak(p); }
-      else { p.over = 'reject'; x.cool[key(p.a, p.b)] = season() + 2; const L = byId(p.lead) || A; L.depression = clamp((L.depression || 0) + 20, 0, 100); }
+      else { p.over = 'reject'; x.cool[key(p.a, p.b)] = day() + 14; const L = byId(p.lead) || A; L.depression = clamp((L.depression || 0) + 20, 0, 100); }
     } else if (ep === 'crisis') {
       const married = p.st >= 11;
       if (!!pd.ok[(results && results.c) || pd.def]) { Soc.addFriend(p.a, p.b, 8, 6, '위기를 넘김'); if (!married) p.st = 8; }
@@ -414,7 +427,7 @@
   FM.bus.on('hour', () => {
     try {
       const x = st(); if (!x) return;
-      if (day() >= 2 && x.drawn !== season()) draw();
+      if (day() >= 2 && hour() >= 8 && x.spark !== day()) spark();
       const h = hour(); if (h < 9 || h > 21) return;
       for (let i = later.length - 1; i >= 0; i--) if (day() >= later[i].at && play(later[i].c)) later.splice(i, 1);
       const ps = Object.values(x.pairs).filter(p => !p.over).sort(() => Math.random() - 0.5);
@@ -425,14 +438,14 @@
 
   // 신의 툴: 인연 추첨 바로 돌리기 · 다음 연애 회차 바로 보기
   if (FM.Vig && FM.Vig.KINDS) {
-    FM.Vig.KINDS.fateDraw = '🎲 인연 추첨 지금 돌리기';
+    FM.Vig.KINDS.fateDraw = '💭 지금 썸 탈 만한 두 사람 이어 주기';
     FM.Vig.KINDS.fateNext = '💞 인연 커플 다음 회차 바로 보기';
     const oRun = FM.Vig.run;
     FM.Vig.run = function (kind) {
-      if (kind === 'fateDraw') { const m = draw(true); return FM.UI.toast(m.length ? `🎲 기류 ${m.length}쌍: ${m.map(([a, b]) => `${a.name}·${b.name}`).join(', ')}` : '🎲 이번엔 아무도 이어지지 않았어요'); }
+      if (kind === 'fateDraw') { const m = spark(true); return FM.UI.toast(m.length ? `💭 썸 시작: ${m.map(([a, b]) => `${a.name}·${b.name}`).join(', ')}` : '💭 아직 이어질 만큼 가까운 두 사람이 없어요'); }
       if (kind === 'fateNext') {
         const x = st(); let p = Object.values(x.pairs).find(q => !q.over);
-        if (!p) { draw(true); p = Object.values(x.pairs).find(q => !q.over); }
+        if (!p) { const c0 = candidates()[0] || (() => { const vs = S().villagers.filter(v => !v.child && RD[v.castId]); for (const v of vs) for (const o of vs) if (eligible(v, o) && story(v, o) > 0) return [v, o]; return null; })(); if (c0) begin(c0[0], c0[1]); p = Object.values(x.pairs).find(q => !q.over); }
         if (!p) return FM.UI.toast('이어진 커플이 없어요');
         p.next = 0; p.pend = null; const A = byId(p.a), B = byId(p.b); for (const v of [A, B]) { v.act = null; v.sceneId = null; }
         FA.manual = true; try { return FM.Cut.manual(() => step(p)); } finally { FA.manual = false; }
