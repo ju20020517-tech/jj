@@ -139,6 +139,7 @@
     const ga = genderOf(a), gb = genderOf(b); if (ga && gb && ga === gb) return false;
     const A = a === P ? P : byId(a), B = b === P ? P : byId(b);
     if (!adult(A) || !adult(B)) return false;
+    if (a !== P && b !== P && Soc.romGate && !Soc.romGate(a, b)) return false;   // 주민끼리는 인연 추첨으로 이어진 짝만
     const r = rel(a, b);
     if (r.status === 'EX' && r.cooldown_until > day()) return false;
     const pa = partnerOf(a), pb = partnerOf(b);
