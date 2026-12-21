@@ -108,19 +108,19 @@
     for (const s of [-1, 1]) { const rl = CX(0.035, 4.0, BR, -10.4, 2.75, s * 0.68, 8); rl.position.y = 2.72; }
     // 기관실 (뒤가 트이고 옆으로 몸을 내밀 수 있는 창)
     const cx0 = TR.cab0, cx1 = TR.cab1, cm = (cx0 + cx1) / 2, cl = cx1 - cx0;
-    B(0.12, 2.3, 2.3, NAVY, cx0, FY + 1.15, 0, 0.02);
+    B(0.12, 2.6, 2.3, NAVY, cx0, FY + 1.3, 0, 0.02);
     for (const s of [-1, 1]) {
       add(tg, geo('p4porthole', () => new THREE.CircleGeometry(0.22, 18)), AC.winMat('#ffe8b0'), cx0 - 0.07, FY + 1.6, s * 0.55).rotation.y = -PI / 2;
       const ring = add(tg, geo('p4portring', () => new THREE.TorusGeometry(0.23, 0.04, 8, 20)), mat(BR), cx0 - 0.08, FY + 1.6, s * 0.55); ring.rotation.y = PI / 2;
       B(cl, 0.95, 0.08, NAVY, cm, FY + 0.47, s * 1.12, 0.02);                  // 아래 벽
       B(cl + 0.04, 0.07, 0.12, BR, cm, FY + 0.97, s * 1.12, 0.02);             // 놋쇠 손잡이 띠
-      B(0.55, 1.35, 0.08, NAVY, cx0 + 0.3, FY + 1.62, s * 1.12, 0.02);          // 앞 창틀
-      const wn = add(tg, geo('p4cabwin2', () => new THREE.PlaneGeometry(0.36, 0.85)), AC.winMat('#ffe8b0'), cx0 + 0.3, FY + 1.62, s * 1.165); wn.rotation.y = s > 0 ? 0 : PI;
-      C(0.05, 0.05, 2.35, BK, cx1 - 0.05, FY + 1.18, s * 1.1, 8);              // 뒤 기둥
+      B(0.55, 1.65, 0.08, NAVY, cx0 + 0.3, FY + 1.77, s * 1.12, 0.02);          // 앞 창틀
+      const wn = add(tg, geo('p4cabwin3', () => new THREE.PlaneGeometry(0.36, 1.1)), AC.winMat('#ffe8b0'), cx0 + 0.3, FY + 1.8, s * 1.165); wn.rotation.y = s > 0 ? 0 : PI;
+      C(0.05, 0.05, 2.65, BK, cx1 - 0.05, FY + 1.33, s * 1.1, 8);              // 뒤 기둥
       label(tg, '파도호 38', 1.1, 0.32, cm + 0.15, FY + 0.5, s * 1.17, '#d8aa48', '#22345a', s > 0 ? 0 : PI);
     }
-    B(cl + 0.5, 0.12, 2.7, BK, cm + 0.05, FY + 2.36, 0, 0.05); B(cl + 0.52, 0.06, 2.72, RD, cm + 0.05, FY + 2.28, 0, 0.02); // 지붕
-    C(0.05, 0.07, 0.35, BR, cx0 - 0.15, FY + 2.4, 0.3, 10);                // 기적
+    B(cl + 0.5, 0.12, 2.7, BK, cm + 0.05, FY + 2.66, 0, 0.05); B(cl + 0.52, 0.06, 2.72, RD, cm + 0.05, FY + 2.58, 0, 0.02); // 지붕
+    C(0.05, 0.07, 0.35, BR, cx0 - 0.15, FY + 2.7, 0.3, 10);                // 기적
     // 안쪽: 화실 문 불빛 · 압력계 · 조절 레버 · 의자
     B(0.2, 0.7, 0.9, BK, cx0 + 0.15, FY + 0.45, 0, 0.04); lit(tg, box(0.02, 0.3, 0.42, 0.02), 0xff8a30, cx0 + 0.26, FY + 0.45, 0);
     for (const s of [-1, 1]) { add(tg, cyl(0.11, 0.11, 0.04, 16), mat(BR), cx0 + 0.09, FY + 1.05, s * 0.32).rotation.z = PI / 2; add(tg, geo('p4gauge', () => new THREE.CircleGeometry(0.09, 16)), mat(0xfffbef), cx0 + 0.115, FY + 1.05, s * 0.32).rotation.y = PI / 2; }

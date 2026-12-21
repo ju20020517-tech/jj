@@ -8,7 +8,7 @@
   const H = ISLE.M.h;
   const { mat, sphere, box, cyl, mesh, geo } = H;
   const Ch = (FM.Chars = {});
-  Ch.SIZE = 1.25;   // 모든 캐릭터 기본 크기 (넓은 섬에서 너무 작아 보이지 않게)
+  Ch.SIZE_OUT = 1.4;   // 섬(밖)에서는 크게 — 넓은 섬에서 너무 작아 보이지 않게. 건물 안은 원래 크기(1)
   const models = new Map();
   Ch.models = models;
 
@@ -163,7 +163,8 @@
     overlays(c, e);
     const scale = e.child ? { BABY: 0.45, TODDLER: 0.58, CHILD: 0.76 }[e.child.stage] : 1;
     const hf = e.child && e.child.dna ? e.child.dna.phenotype.height_factor || 1 : 1;
-    c.root.scale.setScalar(scale * hf * (c.size || 1) * Ch.SIZE);
+    c.baseScale = scale * hf * (c.size || 1);
+    c.root.scale.setScalar(c.baseScale);
     const bal = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true }));
     bal.scale.set(0.9, 0.9, 1); bal.position.y = 1.85; bal.visible = false; bal.renderOrder = 20;
     c.root.add(bal);
@@ -207,6 +208,7 @@
       if (!m) { m = build(e); models.set(e.id, m); }
       if (m.scene !== sceneObj) { m.c.root.parent && m.c.root.parent.remove(m.c.root); sceneObj.add(m.c.root); m.scene = sceneObj; }
       const r = m.c.root;
+      r.scale.setScalar(m.c.baseScale * (viewLoc === 'island' ? Ch.SIZE_OUT : 1));   // 밖은 크게 · 안은 원래 크기
       // 위치
       let y;
       if (viewLoc === 'island') y = T.groundY(e.x, e.z);
