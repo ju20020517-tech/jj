@@ -102,14 +102,13 @@
       if (j.place === 'home') return { k: 'home', acts: j.acts || ['home_life'], label };
       const P = MAP.P[j.place]; if (!P) return b;
       if (P.interior) return { k: 'go', place: j.place, inside: true, label, work: true };
-      return { k: 'go', place: j.place, tags: P.tags, acts: j.acts || ['look_around'], label, work: true };
+      return { k: 'go', place: j.place, acts: j.acts || ['look_around'], label, work: true };   // 직장의 아무 자리나
     } catch (e) { return b; }
   };
 
-  // 근무 블록을 실제 하루 생각(think)에 반영 — 지금은 파도호 기관실(기관사)만
-  const LIVE_JOBS = new Set(['train']);
+  // 근무 블록을 실제 하루 생각(think)에 반영 — 근무 시간엔 모든 주민이 각자 직장으로
   Sim.jobBlock = function (v) {
-    const j = jobOf(v); if (!j || !LIVE_JOBS.has(j.place)) return null;
+    const j = jobOf(v); if (!j || j.place === 'home') return null;
     const b = Sim.block(v); return b && b.work ? b : null;
   };
 

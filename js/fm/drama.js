@@ -260,7 +260,7 @@
       },
     },
     lonelyWander: {
-      w: v => (has(v, 'WANDERER') || has(v, 'CURIOUS') || has(v, 'EXTROVERT')) ? [1.2, null] : [0.4, null],
+      w: v => (Sim.jobBlock && Sim.jobBlock(v)) ? null : (has(v, 'WANDERER') || has(v, 'CURIOUS') || has(v, 'EXTROVERT')) ? [1.2, null] : [0.4, null],   // 근무 중엔 산책으로 새지 않음
       run: v => {
         const tags = has(v, 'WANDERER') ? ['sea', 'hill', 'quiet', 'trees'] : has(v, 'EXTROVERT') ? ['bench', 'cafe', 'plaza', 'soapbox'] : ['flowers', 'bench', 'trees', 'sea'];
         const sp = Sim.chooseSpot(v, { tags, ignoreRange: true }); if (!sp) return null;
