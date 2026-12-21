@@ -1,0 +1,105 @@
+/* =========================================================
+ *  포근한 섬 생활 테마 — 크림 종이 + 나뭇잎 초록 + 통통한 스티커 그림자
+ *  (유리 블러 대신 단단한 종이 카드 느낌) · glass.css 위에 덮어씀
+ * ========================================================= */
+:root {
+  --c-cream: #fff8e2; --c-cream2: #fffcf1; --c-edge: #ecd9ad; --c-edge2: #d9c08a;
+  --c-ink: #6b4a2f; --c-mut: #a68b66;
+  --c-leaf: #6cc05a; --c-leaf2: #4ea444; --c-mint: #4cc3a6; --c-sun: #ffd45c; --c-sun2: #f2b43a; --c-coral: #f7896b;
+  --c-pop: 0 4px 0 var(--c-edge2), 0 10px 20px rgba(110, 80, 30, .16);
+  --c-pop-s: 0 3px 0 var(--c-edge2), 0 6px 12px rgba(110, 80, 30, .14);
+  --c-dots: radial-gradient(rgba(214, 190, 140, .28) 1.4px, transparent 1.6px) 0 0 / 16px 16px;
+
+  /* glass.css 변수를 그대로 덮어써서 전체에 퍼지게 */
+  --g-bg: var(--c-cream); --g-bg2: var(--c-cream2); --g-line: var(--c-edge);
+  --g-ink: var(--c-ink); --g-mut: var(--c-mut);
+  --g-grad: linear-gradient(180deg, #7fcf69, var(--c-leaf2));
+  --g-grad2: linear-gradient(180deg, #7fcf69, var(--c-leaf2));
+  --g-shadow: var(--c-pop-s);
+  --g-blur: none;
+  --ink: var(--c-ink); --muted: var(--c-mut); --accent: var(--c-leaf2); --paper: var(--c-cream); --paper2: #fbefd2; --line: var(--c-edge);
+}
+
+/* ---------- 공통: 유리 블러 끄고 종이 카드 ---------- */
+.glassy, .chip, .hud-btns button, .toast, #hint, #emotes, #qtrack, .notif, #notif > *, .mbtns button, .md, .vn-box, .vn-opts button, #side .ph-scr {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+.chip, .hud-btns button, .toast, #hint, #emotes, .mbtns button { border: 2.5px solid var(--c-edge) !important; box-shadow: var(--c-pop-s) !important; }
+
+/* ---------- HUD ---------- */
+.chip { background: var(--c-cream); color: var(--c-ink); border-radius: 999px; }
+.chip.title { color: var(--c-leaf2); }
+#hudCoins { background: linear-gradient(180deg, #ffe07a, var(--c-sun2)) !important; color: #7a4a10 !important; border-color: #f7d27a !important; box-shadow: 0 3px 0 #d39a2a, 0 6px 12px rgba(110, 80, 30, .16) !important; text-shadow: 0 1px 0 rgba(255, 255, 255, .6) !important; }
+.chip.speed button { border-radius: 999px; color: var(--c-ink); }
+.chip.speed button.on { background: var(--g-grad2); color: #fff; box-shadow: 0 2px 0 #3f8a37; }
+.chip.stam .bar { background: #f1e3c0 !important; border-radius: 999px; }
+.chip.stam .bar i { background: linear-gradient(90deg, #8ad96f, var(--c-mint)) !important; border-radius: 999px; }
+.hud-btns button { background: var(--c-cream) !important; border-radius: 18px !important; color: var(--c-ink); }
+#btnPhone { background: linear-gradient(180deg, #7fcf69, var(--c-leaf2)) !important; border: 3px solid #fff !important; box-shadow: 0 4px 0 #3f8a37, 0 10px 20px rgba(60, 110, 40, .3) !important; border-radius: 20px !important; }
+
+/* 알림 · 힌트 · 감정 바 */
+.toast { background: var(--c-cream2) !important; color: var(--c-ink) !important; border-radius: 999px; }
+#hint { background: var(--c-cream2) !important; color: var(--c-ink) !important; border-radius: 999px !important; }
+#hint b { background: var(--g-grad2) !important; color: #fff; border-radius: 999px !important; box-shadow: 0 2px 0 #3f8a37; }
+#hint .more b { background: #fbefd2 !important; color: var(--c-ink) !important; box-shadow: none; }
+#emotes { background: var(--c-cream) !important; border-radius: 999px !important; }
+#emotes button { border-radius: 50%; transition: transform .12s; }
+#emotes button:hover { background: #fbefd2 !important; transform: translateY(-3px) scale(1.08); }
+#banner { background: linear-gradient(180deg, #ffe07a, var(--c-sun2)) !important; color: #7a4a10 !important; border: 3px solid #fff !important; box-shadow: 0 4px 0 #d39a2a, 0 10px 20px rgba(110, 80, 30, .2) !important; border-radius: 999px !important; }
+#qtrack, .notif, #notif > * { background: var(--c-cream2) !important; border: 2.5px solid var(--c-edge) !important; box-shadow: var(--c-pop-s) !important; border-radius: 22px !important; color: var(--c-ink) !important; }
+#qtrack .qt-arrow, #qtrack .qt-btns button.main { background: var(--g-grad2) !important; }
+
+/* ---------- 버튼 (통통한 젤리 버튼, 누르면 쏙) ---------- */
+.btn, .mbtns button.big { background: var(--g-grad2) !important; color: #fff !important; border: 2.5px solid #fff !important; border-radius: 999px !important; box-shadow: 0 4px 0 #3f8a37, 0 8px 16px rgba(60, 110, 40, .25) !important; text-shadow: 0 1px 0 rgba(40, 90, 30, .35); transition: transform .08s, box-shadow .08s; }
+.btn:active, .mbtns button.big:active { transform: translateY(3px); box-shadow: 0 1px 0 #3f8a37, 0 4px 8px rgba(60, 110, 40, .2) !important; }
+.mbtns button { background: var(--c-cream) !important; color: var(--c-ink) !important; border-radius: 999px !important; }
+.mbtns button:active { transform: translateY(2px); }
+.chips button, .chips select { background: var(--c-cream2) !important; border: 2px solid var(--c-edge) !important; color: var(--c-ink) !important; }
+.chips button.on { background: var(--g-grad2) !important; border-color: #fff !important; color: #fff !important; box-shadow: 0 2px 0 #3f8a37; }
+.grid-btn button, .slot { background: var(--c-cream2) !important; border: 2px solid var(--c-edge) !important; border-radius: 16px !important; }
+.grid-btn button.on { border-color: var(--c-leaf) !important; box-shadow: 0 0 0 3px rgba(108, 192, 90, .3) !important; }
+select, input[type=text], input[type=search], input[type=number], textarea { background: #fff !important; border: 2px solid var(--c-edge) !important; border-radius: 14px !important; color: var(--c-ink) !important; }
+
+/* ---------- 창 (모달) — 크림 종이 + 점무늬 + 초록 리본 제목 ---------- */
+#modal { background: rgba(90, 64, 30, .22) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.md { background: var(--c-dots), var(--c-cream) !important; border: 3px solid var(--c-edge) !important; border-radius: 30px !important; box-shadow: 0 6px 0 var(--c-edge2), 0 22px 50px rgba(90, 60, 20, .28) !important; color: var(--c-ink) !important; }
+.md-head { position: relative; padding: 18px 22px 10px !important; color: var(--c-ink); }
+.md-head::after { content: ''; position: absolute; left: 22px; right: 70px; bottom: 2px; height: 3px; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--c-edge) 0 10px, transparent 10px 16px); }
+.md-x { background: var(--c-coral) !important; color: #fff !important; border: 2.5px solid #fff !important; box-shadow: 0 3px 0 #c9603f !important; border-radius: 50% !important; }
+
+/* ---------- 대화창 — 말풍선 + 기울어진 이름표 ---------- */
+#dialog { background: linear-gradient(to top, rgba(80, 55, 25, .28) 0%, rgba(80, 55, 25, .06) 40%, rgba(0, 0, 0, 0) 62%) !important; }
+.vn-box { background: var(--c-cream2) !important; border: 3px solid var(--c-edge) !important; border-radius: 40px !important; box-shadow: 0 5px 0 var(--c-edge2), 0 16px 34px rgba(90, 60, 20, .22) !important; }
+.vn-name { background: linear-gradient(180deg, #ffe07a, var(--c-sun2)) !important; color: #6b3f0c !important; border: 3px solid #fff !important; border-radius: 999px !important; box-shadow: 0 3px 0 #d39a2a, 0 6px 12px rgba(110, 80, 30, .2) !important; transform: rotate(-4deg); text-shadow: none !important; }
+.vn-meta .tag, .vn-meta > span:not(.tag) { background: #fbefd2 !important; border: 2px solid var(--c-edge) !important; color: var(--c-ink) !important; }
+.vn-text { color: var(--c-ink) !important; }
+.vn-next { color: var(--c-sun2) !important; animation: czBob .9s ease-in-out infinite; display: inline-block; }
+@keyframes czBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+.vn-tools button { background: var(--c-cream) !important; border: 2px solid var(--c-edge) !important; color: var(--c-ink) !important; }
+.vn-stage::after { background: radial-gradient(rgba(90, 60, 20, .28), transparent 70%) !important; }
+.vn-opts button { background: var(--c-cream2) !important; border: 2.5px solid var(--c-edge) !important; color: var(--c-ink) !important; border-radius: 22px !important; box-shadow: var(--c-pop-s) !important; }
+.vn-opts button:hover:not(:disabled) { background: #fff !important; border-color: var(--c-leaf) !important; }
+.vn-opts button.vg-cat.hot, .vn-opts button.vg-pin { background: var(--g-grad2) !important; color: #fff !important; border-color: #fff !important; box-shadow: 0 4px 0 #3f8a37 !important; }
+.vn-opts button.bye { background: #fbefd2 !important; color: var(--c-mut) !important; }
+.vn-opts .vg-head { color: #fff; text-shadow: 0 2px 0 rgba(90, 60, 20, .45); }
+
+/* ---------- 휴대폰 — 크림 화면 + 점무늬 + 동글 아이콘 ---------- */
+#side .ph-scr { background: var(--c-dots), var(--c-cream) !important; box-shadow: inset 0 0 0 3px var(--c-edge) !important; }
+#side .ph-head, #side .ph-hello { color: var(--c-ink) !important; }
+#side .ph-sub { color: var(--c-mut) !important; }
+#side .ph-app i { border: 3px solid #fff; box-shadow: 0 4px 0 rgba(150, 115, 60, .35), 0 8px 14px rgba(110, 80, 30, .14) !important; }
+#side .ph-app em { color: var(--c-ink) !important; }
+#side .ph-dock { background: rgba(236, 217, 173, .55) !important; }
+#side .vcard, .vcard, .qcard, .pf-card { background: var(--c-cream2) !important; border: 2px solid var(--c-edge) !important; border-radius: 20px !important; box-shadow: var(--c-pop-s) !important; color: var(--c-ink) !important; }
+.pf-tabs button.on, .map-reg button.on { background: var(--g-grad2) !important; color: #fff !important; }
+.bar i { background: linear-gradient(90deg, #8ad96f, var(--c-mint)) !important; }
+
+/* ---------- 시작 화면 ---------- */
+#start { background: var(--c-dots), radial-gradient(circle at 50% 30%, #fff8e2, #cdeedd 70%) !important; }
+.start-card, .st-card, #start .card { background: var(--c-cream) !important; border: 3px solid var(--c-edge) !important; border-radius: 30px !important; box-shadow: 0 6px 0 var(--c-edge2), 0 20px 40px rgba(90, 60, 20, .2) !important; backdrop-filter: none !important; }
+.start-card h1 { color: var(--c-leaf2) !important; text-shadow: 0 3px 0 #fff, 0 5px 0 var(--c-edge); }
+
+/* 타이틀 화면 버튼 */
+.tt-btn { color: var(--c-leaf2) !important; box-shadow: 0 5px 0 var(--c-edge2), 0 12px 24px rgba(90, 60, 20, .2) !important; }
+.tt-btn.main { background: var(--g-grad2) !important; color: #fff !important; box-shadow: 0 5px 0 #3f8a37, 0 12px 24px rgba(60, 110, 40, .28) !important; text-shadow: 0 1px 0 rgba(40, 90, 30, .35); }
+.tt-btn.ghost { color: var(--c-ink) !important; }
