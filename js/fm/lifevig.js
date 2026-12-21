@@ -371,7 +371,7 @@
     if (FM.Ug && FM.Ug.isOpen() && h === 20 && ready('ugm', 24 * 6)) { const l = A.filter(v => v.home && v.home.startsWith('ug-')).slice(0, 4); if (l.length >= 3) { mark('ugm'); return ugMeeting(l); } }
     return null;
   }
-  FM.bus.on('hour', h => { try { lastMark = null; const c = tryHour(h); if (c) { c.dkind = c.dkind || (EVENT_MARK[lastMark] ? 'event' : lastMark === 'lhc' ? 'romance' : 'daily'); Cut.enqueue(c); } } catch (e) { console.error('lifevig', e); } });
+  FM.bus.on('hour', h => { if (FM.Daily2) return; try { lastMark = null; const c = tryHour(h); if (c) { c.dkind = c.dkind || (EVENT_MARK[lastMark] ? 'event' : lastMark === 'lhc' ? 'romance' : 'daily'); Cut.enqueue(c); } } catch (e) { console.error('lifevig', e); } });
   // 이사 환영회: 누가 입주하면
   const baseFromLog = Cut.fromLog;
   Cut.fromLog = function (e) {

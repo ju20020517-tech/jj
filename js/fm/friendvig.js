@@ -141,6 +141,7 @@
   const cool = {};
   const ok = (k, h) => { const t = S().time; if (cool[k] && t - cool[k] < h * 60) return false; cool[k] = t; return true; };
   FM.bus.on('hour', h => {
+    if (FM.Daily2) return;   // 일상 드라마는 daily2 회차로 바뀜
     try {
       const st = S(); if (!st) return;
       const vs = adults().filter(free);

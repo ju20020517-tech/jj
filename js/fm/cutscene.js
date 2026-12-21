@@ -329,8 +329,16 @@
   // 드라마 무대(배우 4명이 서는 자리)가 분수 · 나무 · 가로등과 겹치지 않게 무대 중심을 바깥으로 옮김
   const venueFor0 = venueFor;
   function venueClear(c) {
-    const v = venueFor0(c);
-    if (v && v.loc === 'island' && FM.T.pushOut && v.x !== undefined) { const o = FM.T.pushOut(v.x, v.z, 2.3); if (o.moved) return Object.assign({}, v, { x: o.x, z: o.z }); }
+    let v = venueFor0(c);
+    if (v && v.loc === 'island' && FM.T.pushOut && v.x !== undefined) {
+      // 물가 장소(부두 · 선착장 · 방파제 · 폭포): 배우가 물에 서지 않게 가장 가까운 뭍으로
+      const T = FM.T, wet = (x, z) => !(T.onBridge && T.onBridge(x, z)) && ((T.inWater && T.inWater(x, z)) || T.height(x, z) < 0.3);
+      const dry = (x, z) => ![[0, 0], [1.8, 0], [-1.8, 0], [0, 1.8], [0, -1.8]].some(([a, b]) => wet(x + a, z + b));
+      if (!dry(v.x, v.z)) {
+        outer: for (let r = 1; r <= 30; r += 1) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r; if (dry(x, z) && !(T.blockedByBuilding && T.blockedByBuilding(x, z))) { v = Object.assign({}, v, { x, z }); break outer; } }
+      }
+      const o = FM.T.pushOut(v.x, v.z, 2.3); if (o.moved) return Object.assign({}, v, { x: o.x, z: o.z });
+    }
     return v;
   }
   Cut.venueFor = venueClear;
@@ -693,7 +701,8 @@
     // 화면 전환: 꽃잎 · 물결 · 페이지 · 필름 끊김
     const transition = kind => {
       const d = document.createElement('div'); d.className = 'cs-trans t-' + kind;
-      if (kind === 'petals') d.innerHTML = Array.from({ length: 22 }, (_, j) => `<i style="left:${(j * 4.7) % 100}%;--d:${(j % 7) * 0.05}s">🌸</i>`).join('');
+      const em = kind === 'petals' ? '🌸' : (Cut.TRANS_EMO || {})[kind];   // 주민마다 고유 화면 전환 (떨어지는 소품)
+      if (em) { d.classList.add('t-petals'); const ems = [].concat(em); d.innerHTML = Array.from({ length: 22 }, (_, j) => `<i style="left:${(j * 4.7) % 100}%;--d:${(j % 7) * 0.05}s">${ems[j % ems.length]}</i>`).join(''); }
       el.appendChild(d); sfx(kind === 'page' ? 'page' : kind === 'wave' ? 'splash' : kind === 'film' ? 'creak' : 'bird');
       setTimeout(() => d.remove(), 1000);
     };
@@ -759,6 +768,8 @@
         const opts = b.vote ? q.keys.map(k => ({ v: k, html: `${FM.Face.img(c.cast[k], 64)}<span>${esc(c.cast[k].id === P ? '나' : c.cast[k].name)}</span>` })).concat(q.none ? [{ v: 'none', html: '<span class="nob">🙅</span><span>아무도!</span>' }] : []) : q.opts.map(o => ({ v: o.v, html: `<span>${esc(o.label)}</span>` }));
         over.innerHTML = `<div class="cs-vote ${b.vote ? 'faces' : 'plain'}"><div class="q-title">${esc(q.title)}</div><div class="v-opts">${opts.map(o => `<button data-v="${esc(o.v)}">${o.html}</button>`).join('')}</div></div>`;
         over.querySelectorAll('[data-v]').forEach(x => x.onclick = e => { e.stopPropagation(); sfx('chime'); end(x.dataset.v); });
+        // 10초 안에 안 고르면 주민 성격에 맞는 기본값
+        if (b.choice && q.dflt) { const bar = document.createElement('div'); bar.className = 'q-bar q-auto'; bar.innerHTML = '<i></i>'; over.querySelector('.cs-vote').appendChild(bar); const t0 = performance.now(); tmr = setInterval(() => { const k = (performance.now() - t0) / 10000; bar.firstChild.style.width = Math.max(0, 100 - k * 100) + '%'; if (k >= 1) end(q.dflt); }, 100); }
       }
     };
     const afterInteract = (b) => {
