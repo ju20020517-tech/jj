@@ -251,10 +251,19 @@
       case 'twinkle': tone(N(84), t, 0.12, 'sine', 0.04, ambGain); tone(N(88), t + 0.12, 0.2, 'sine', 0.04, ambGain); nextA = t + 3 + R() * 3; break;                                  // 하트 핑
       case 'fresh': for (let i = 0; i < 4; i++) tone(N(84 + i * 3), t + i * 0.07, 0.12, 'sine', 0.03, ambGain); nextA = t + 4 + R() * 3; break;                                          // 상쾌
       case 'drone': tone(2400 + R() * 1600, t, 0.6, 'sine', 0.015, ambGain, 0.2, 1.5); nextA = t + 1.2 + R() * 2; break;                                                             // 은하수 반짝임 (+ 저음 패드)
+      case 'wind': noise(t, 4 + R() * 2, 0.035, 300 + R() * 200, 0.5, ambGain, 'lowpass'); nextA = t + 3 + R() * 2; break;                                                       // 바람
+      case 'rain': noise(t, 1.2, 0.05, 2400, 0.4, ambGain, 'highpass'); nextA = t + 0.9; break;                                                                                     // 빗소리
       case 'beat': tone(58, t, 0.18, 'sine', 0.12, ambGain, 0.002, 0.15); noise(t + 0.3, 0.04, 0.03, 8000, 1, ambGain, 'highpass'); nextA = t + 0.6; break;                           // 비트
       default: nextA = t + 1;
     }
   }
+  Au.ambKind = () => ambKind;
+  // 배경음 서서히 (영화식 오디오 페이드)
+  Au.bgmFade = function (level, sec, from) {
+    if (!ctx || !bgmGain) return;
+    const t = ctx.currentTime, g = bgmGain.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(from !== undefined ? from : g.value, t); g.linearRampToValueAtTime(level, t + (sec || 1));
+  };
   Au.ambience = function (kind) {
     if (kind === ambKind) return;
     ambKind = kind || null;
@@ -262,7 +271,7 @@
     if (!ambGain) { ambGain = ctx.createGain(); ambGain.gain.value = 0.8; ambGain.connect(master); }
     stopDrone();
     if (ambKind === 'drone') { drone = [110, 164.8].map(f => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; g.gain.value = 0.018; o.connect(g); g.connect(ambGain); o.start(); return o; }); }
-    if (bgmGain) bgmGain.gain.value = ambKind === 'hum' ? 0.46 : 0.35;   // 음악 취향: 룸 BGM 음질(볼륨·존재감) 향상
+    if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(ctx.currentTime); } catch (e) { /* */ } bgmGain.gain.value = ambKind === 'hum' ? 0.46 : 0.35; }   // 음악 취향: 룸 BGM 음질(볼륨·존재감) 향상
     if (!ambTimer) ambTimer = setInterval(ambTick, 120);
     nextA = 0;
   };

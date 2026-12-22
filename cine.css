@@ -1,0 +1,109 @@
+/* ============================================================
+   드라마 — 영화식 연출 (자막 · 색 보정 · 필름 그레인 · 비네트 · 레터박스)
+   이전 테마 스타일(ui2 / glass)을 모두 덮어씀
+   ============================================================ */
+#cutscene { --bar: clamp(5vh, calc((100vh - 100vw / 2.35) / 2), 9.5vh); font-family: 'Gowun Dodum', 'Jua', sans-serif; animation: none; }
+#cutscene.out { animation: csOut .6s forwards; }
+#cutscene .cs-lines, #cutscene .cs-glow, #cutscene .cs-fx, #cutscene .cs-face, #cutscene .cs-tint { display: none !important; }
+
+/* 레터박스 2.35:1 */
+#cutscene .cs-bar { height: var(--bar) !important; background: #000 !important; transition: transform 1.2s cubic-bezier(.4, 0, .2, 1), height 1s ease !important; box-shadow: none !important; border: 0 !important; }
+#cutscene:not(.started) .cs-bar.top, #cutscene:not(.started) .cs-bar.bot { transform: none; }
+#cutscene.slow .cs-bar { height: calc(var(--bar) + 3vh) !important; }
+
+/* 암전 · 페이드 */
+.cs-black { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 5; transition: opacity .45s ease; }
+.cs-black.on { opacity: 1; }
+.cs-black.slow { transition: opacity 2.4s ease; }
+
+/* 비네트 · 그레인 · 블룸(헐레이션) */
+.cs-vig { position: absolute; inset: 0; pointer-events: none; z-index: 2; background: radial-gradient(ellipse 75% 70% at 50% 48%, transparent 55%, rgba(0, 0, 0, .42) 100%); }
+.cs-grain { position: absolute; inset: -50%; pointer-events: none; z-index: 2; opacity: .085; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain .9s steps(6) infinite; }
+@keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); } }
+.cs-bloom { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity 1.6s ease; mix-blend-mode: screen;
+  background: radial-gradient(ellipse 60% 45% at 72% 18%, rgba(255, 214, 170, .5), transparent 70%); }
+#cutscene.bloom .cs-bloom { opacity: 1; }
+body.cg-golden #cutscene .cs-bloom { opacity: .7; }
+body.cg-blue #cutscene .cs-bloom { opacity: .35; background: radial-gradient(ellipse 60% 45% at 30% 15%, rgba(150, 180, 255, .35), transparent 70%); }
+/* 얕은 피사계 심도 흉내: 클로즈업 때 가장자리만 살짝 흐림 */
+.cs-dof { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .8s ease;
+  backdrop-filter: blur(2.5px); -webkit-backdrop-filter: blur(2.5px);
+  -webkit-mask: radial-gradient(ellipse 42% 52% at 50% 42%, transparent 55%, #000 100%); mask: radial-gradient(ellipse 42% 52% at 50% 42%, transparent 55%, #000 100%); }
+#cutscene.shallow .cs-dof { opacity: 1; }
+
+/* 색 보정 (시간대 × 분위기) */
+body.cg-day #game { filter: saturate(.88) contrast(1.06) brightness(1.01); }
+body.cg-golden #game { filter: sepia(.22) saturate(1.08) contrast(1.06) brightness(1.03) hue-rotate(-6deg); }
+body.cg-blue #game { filter: saturate(.78) contrast(1.05) brightness(.9) hue-rotate(8deg); }
+body.cg-night #game { filter: saturate(.7) contrast(1.12) brightness(.86) hue-rotate(10deg); }
+body.cg-overcast #game { filter: saturate(.6) contrast(1.02) brightness(.95); }
+body.cg-room #game { filter: sepia(.12) saturate(.9) contrast(1.05); }
+body.cg-lamp #game { filter: sepia(.3) saturate(.85) contrast(1.1) brightness(.92); }
+body.cm-cool.cg-day #game, body.cm-cool.cg-golden #game, body.cm-cool.cg-room #game { filter: saturate(.55) contrast(1.04) brightness(.95) hue-rotate(10deg); }
+body.cm-cool.cg-blue #game, body.cm-cool.cg-night #game, body.cm-cool.cg-lamp #game { filter: saturate(.45) contrast(1.1) brightness(.84) hue-rotate(14deg); }
+body.cm-tense #game { filter: saturate(.62) contrast(1.18) brightness(.88) hue-rotate(-4deg); }
+body.cm-warm.cg-day #game { filter: sepia(.14) saturate(1.02) contrast(1.04) brightness(1.03); }
+body.cm-cool #cutscene .cs-vig { background: radial-gradient(ellipse 75% 70% at 50% 48%, transparent 50%, rgba(8, 16, 34, .55) 100%); }
+body.cm-tense #cutscene .cs-vig { background: radial-gradient(ellipse 70% 65% at 50% 48%, transparent 45%, rgba(0, 0, 0, .6) 100%); }
+body.cine-sepia #game { filter: sepia(.65) saturate(.7) contrast(.95) brightness(.98) blur(.3px) !important; }
+body.cine-night #game { filter: brightness(.7) saturate(.6) hue-rotate(14deg) contrast(1.1) !important; }
+body.cine-holy #game { filter: sepia(.2) saturate(1.05) brightness(1.08) !important; }
+#cutscene.memory .cs-grain { opacity: .16; }
+#cutscene.memory .cs-vig { background: radial-gradient(ellipse 70% 65% at 50% 48%, transparent 40%, rgba(40, 24, 10, .6) 100%); }
+#cutscene.freeze .cs-black { opacity: .0; }
+#cutscene.freeze::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: rgba(255, 250, 240, .12); box-shadow: inset 0 0 0 10px rgba(255, 255, 255, .7); animation: frz .25s ease-out; }
+body:has(#cutscene.freeze) #game { filter: grayscale(.85) contrast(1.1) !important; }
+@keyframes frz { from { background: rgba(255, 255, 255, .7); } }
+
+/* 타이틀 카드: 검은 화면 + 작은 글씨 */
+#cutscene .cs-title { background: #000 !important; z-index: 8; transition: opacity 2.2s ease !important; transform: none !important; color: #e9e4da !important; }
+#cutscene .cs-title.gone { opacity: 0; transform: none !important; }
+#cutscene .cs-tcard { display: flex; flex-direction: column; align-items: center; gap: 10px; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+#cutscene .cs-title small { background: none !important; color: #a49d90 !important; letter-spacing: 6px !important; font-size: 11px !important; border-radius: 0 !important; padding: 0 !important; animation: cfade 1.4s both !important; }
+#cutscene .cs-title span { font-size: clamp(20px, 3.4vw, 30px) !important; color: #efe9de !important; text-shadow: none !important; letter-spacing: 3px; animation: cfade 1.6s .35s both !important; }
+#cutscene .cs-title .cs-cast { display: block; font-style: normal; font-size: 12px; color: #8d877c; letter-spacing: 3px; margin: 0; animation: cfade 1.6s .7s both !important; }
+#cutscene .cs-title .cs-where { margin-top: 18px; letter-spacing: 3px !important; animation: cfade 1.6s 1s both !important; }
+@keyframes cfade { from { opacity: 0; } }
+
+/* 대사 = 영화 자막 */
+#cutscene .cs-box { left: 50% !important; bottom: calc(var(--bar) + 2.4vh) !important; width: min(820px, 92vw) !important; background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  padding: 0 !important; display: block !important; text-align: center; color: #fff !important; border-radius: 0 !important; pointer-events: none; }
+#cutscene .cs-box::before { display: none !important; }
+#cutscene .cs-box.in { animation: subIn .35s ease both !important; }
+@keyframes subIn { from { opacity: 0; } }
+#cutscene .cs-name { display: block !important; background: none !important; color: #e8d3a8 !important; font-size: 11.5px !important; letter-spacing: 3px; padding: 0 !important; margin: 0 0 4px !important; opacity: .85; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); border: 0 !important; box-shadow: none !important; }
+#cutscene .cs-text { font-size: clamp(15px, 2vw, 19px) !important; line-height: 1.5 !important; color: #fbf8f2 !important; min-height: 0 !important; word-break: keep-all;
+  text-shadow: 0 0 2px rgba(0, 0, 0, .95), 0 1px 4px rgba(0, 0, 0, .85), 0 0 14px rgba(0, 0, 0, .5) !important; }
+#cutscene .cs-box.hot .cs-text { color: #fff !important; font-size: clamp(15px, 2vw, 19px) !important; }
+#cutscene .cs-box.b-thought .cs-text, #cutscene .cs-box.narr .cs-text { font-style: italic; color: #e6e1d8 !important; opacity: 1 !important; }
+#cutscene .cs-box.b-thought .cs-text::before { content: '( '; opacity: .6; } #cutscene .cs-box.b-thought .cs-text::after { content: ' )'; opacity: .6; }
+#cutscene .cs-box.narr .cs-name { display: none !important; }
+#cutscene .cs-box.b-small .cs-text { font-size: clamp(13px, 1.7vw, 16px) !important; opacity: .85 !important; }
+#cutscene .cs-box.b-shake { animation: subIn .35s ease both !important; }
+#cutscene .cs-next { display: none !important; }
+
+/* 엔딩 카드 */
+#cutscene .cs-end { background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 0 !important; top: 50% !important; z-index: 6; animation: cfade 2s both !important; color: #e9e4da !important; }
+#cutscene .cs-end b { font-size: clamp(18px, 3vw, 26px) !important; color: #efe9de !important; -webkit-text-fill-color: #efe9de; background: none !important; text-shadow: none !important; font-weight: normal; letter-spacing: 3px; }
+#cutscene .cs-end small { display: block; margin-top: 8px; color: #a49d90 !important; font-size: 12px !important; letter-spacing: 4px !important; }
+#cutscene .cs-end .cs-preview { display: block; margin-top: 26px; font-style: normal; font-size: 12.5px; color: #c8c0b2; letter-spacing: 1px; }
+
+/* 선택지 · 조작: 차분하게 */
+#cutscene .cs-ui { top: calc(var(--bar) + 8px) !important; opacity: .55; transition: opacity .3s; z-index: 9; }
+#cutscene .cs-ui:hover { opacity: 1; }
+#cutscene .cs-skip { background: rgba(0, 0, 0, .35) !important; color: #eee !important; border: 1px solid rgba(255, 255, 255, .25) !important; font-size: 12px !important; padding: 4px 12px !important; box-shadow: none !important; font-family: inherit; }
+#cutscene .cs-auto { background: rgba(0, 0, 0, .35) !important; font-size: 12px !important; color: #eee !important; }
+#cutscene .cs-vote { background: rgba(10, 10, 12, .55) !important; border: 0 !important; border-radius: 4px !important; box-shadow: none !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #f2eee6 !important; padding: 18px 22px !important; }
+#cutscene .cs-vote .q-title { color: #e8d3a8 !important; font-size: 14px !important; letter-spacing: 2px; background: none !important; text-shadow: none !important; }
+#cutscene .cs-vote button { background: transparent !important; color: #fbf8f2 !important; border: 1px solid rgba(255, 255, 255, .35) !important; border-radius: 2px !important; box-shadow: none !important; font-family: inherit !important; font-size: 15px !important; }
+#cutscene .cs-vote button:hover { background: rgba(255, 255, 255, .12) !important; }
+#cutscene .q-bar { background: rgba(255, 255, 255, .15) !important; height: 2px !important; border: 0 !important; }
+#cutscene .q-bar i { background: #e8d3a8 !important; }
+#cutscene .cs-qte { background: rgba(10, 10, 12, .5) !important; border: 0 !important; border-radius: 4px !important; color: #f2eee6 !important; box-shadow: none !important; }
+#cutscene .cs-qte .q-btn { background: transparent !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, .5) !important; border-radius: 2px !important; box-shadow: none !important; }
+#cutscene .cs-replay { background: rgba(0, 0, 0, .5) !important; color: #eee !important; border-radius: 2px !important; }
+#cutscene.slow .cs-tint { display: none; }
+#cutscene .amb.rain { opacity: .5; width: 1px; }
+#cutscene .cs-box[hidden], #cutscene .cs-end[hidden] { display: none !important; }

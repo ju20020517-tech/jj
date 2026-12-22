@@ -201,7 +201,7 @@
   // ---------------------------------------------------------
   const tier = v => { const f = fp(v); return f < 30 ? 0 : f < 65 ? 1 : 2; };
   const slot = () => { const h = hour(); return h >= 5 && h < 11 ? 0 : h >= 11 && h < 18 ? 1 : 2; };
-  JI.greet = v => { const d = JD[v.castId]; return d && d.g[tier(v)][slot()]; };
+  JI.greet = v => { if (FM.Lines2 && FM.Lines2.greet) { const g = FM.Lines2.greet(v); if (g) return g; } const d = JD[v.castId]; return d && d.g[tier(v)][slot()]; };
   JI.workLine = v => { const d = JD[v.castId]; return d && pick(d.w); };
   const oTalk = Soc.playerTalk;
   Soc.playerTalk = function (v) {
@@ -210,14 +210,14 @@
       const d = v && JD[v.castId];
       if (!d || !r || !r.options || v.child || v.balloon) return r;
       const ids = r.options.map(o => o.id);
-      if (ids.includes('wake') || ids.includes('storyGo') || !ids.includes('menu')) return r;   // 자는 중 · 스토리 · 특별한 대화는 그대로
+      if (ids.includes('wake') || ids.includes('storyGo') || !(r.norm || ids.includes('menu'))) return r;   // 자는 중 · 스토리 · 특별한 대화는 그대로
       if (v.greetDay !== day()) {
         v.greetDay = day();
-        return { text: d.g[tier(v)][slot()], options: Soc.talkOptions(v) };
+        return { text: JI.greet(v), options: r.options, norm: true };
       }
       if (working(v) && Math.random() < 0.5) {
         v.tic = (v.tic || 0) + 1;
-        return { text: pick(d.w) + (v.tic % 3 === 0 ? ` …${d.tic}` : ''), options: Soc.talkOptions(v) };
+        return { text: (FM.Lines2 && FM.Lines2.workLine ? FM.Lines2.workLine(v) : pick(d.w)) + (v.tic % 3 === 0 ? ` …${d.tic}` : ''), options: r.options, norm: true };
       }
     } catch (e) { console.error('lines', e); }
     return r;
@@ -227,7 +227,7 @@
     try {
       const p = pl(); if (!p) return;
       const near = V().filter(v => JD[v.castId] && working(v) && v.loc === p.loc && Math.hypot(v.x - p.x, v.z - p.z) < 25);
-      for (const v of near.slice(0, 2)) if (Math.random() < 0.5) Sim.say(v, pick(JD[v.castId].w), 4);
+      for (const v of near.slice(0, 2)) if (Math.random() < 0.5) Sim.say(v, FM.Lines2 && FM.Lines2.workLine ? FM.Lines2.workLine(v) : pick(JD[v.castId].w), 4);
     } catch (e) { /* */ }
   });
 })();

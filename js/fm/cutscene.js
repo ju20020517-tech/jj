@@ -441,7 +441,7 @@
     // 배우
     const keys = Object.keys(c.cast);
     const n = keys.length;
-    const slots = n === 1 ? [[0, 0]] : n === 2 ? [[-0.8, 0], [0.8, 0]] : n === 3 ? [[-1.05, 0.15], [1.05, 0.15], [0, -0.85]] : [[-0.8, 0], [0.8, 0], [-1.9, -0.8], [1.9, -0.8]];
+    const slots = n === 1 ? [[0, 0]] : n === 2 ? [[-0.72, 0], [0.72, 0]] : n === 3 ? [[-0.95, 0.25], [0.95, 0.25], [0.1, -0.75]] : n === 4 ? [[-1.25, 0.3], [-0.5, -0.55], [0.55, -0.5], [1.3, 0.25]] : [[-1.25, 0.3], [-0.5, -0.55], [0.55, -0.5], [1.3, 0.25], [0, -1.3]];   // 대화하는 반원 (카메라 쪽은 비움)
     const actors = {};
     const localY = (x, z) => { if (inside) return 0; const w = group.localToWorld(new THREE.Vector3(x, 0, z)); return T.groundY(w.x, w.z) - center.y; };
     keys.forEach((k, i) => {
@@ -462,35 +462,100 @@
     const props = [], propIds = {};
     for (const pr of c.props || []) { const g = makeProp(pr.kind); g.position.set(pr.x || 0, localY(pr.x || 0, pr.z || 0), pr.z || 0); g.rotation.y = pr.ry || 0; group.add(g); lightProp(g); props.push(g); if (pr.id) propIds[pr.id] = g; }
     const faceAll = () => {
+      const vs = keys.filter(k => actors[k].ch.root.visible);
+      let cx = 0, cz = 0; for (const k of vs) { cx += actors[k].ch.root.position.x; cz += actors[k].ch.root.position.z; } cx /= vs.length || 1; cz /= vs.length || 1;
       for (const k of keys) {
         const a = actors[k]; const p = a.ch.root.position;
         if (c.facing && c.facing[k] !== undefined) { a.ch.root.rotation.y = c.facing[k]; continue; }
-        if (keys.length >= 2 && (k === keys[0] || k === keys[1])) { const o = actors[k === keys[0] ? keys[1] : keys[0]].ch.root.position; a.ch.root.rotation.y = Math.sign(o.x - p.x || 1) * 0.62; }
-        else a.ch.root.rotation.y = Math.atan2(-p.x, 4 - p.z) * 0.6;
+        if (vs.length === 2 && vs.includes(k)) { const o = actors[vs[0] === k ? vs[1] : vs[0]].ch.root.position; a.ch.root.rotation.y = Math.atan2(o.x - p.x, o.z - p.z) * 0.74; }   // 서로를 봄 (살짝 관객 쪽)
+        else if (vs.length >= 3) a.ch.root.rotation.y = Math.atan2(cx - p.x, cz + 0.7 - p.z);                 // 원 안쪽을 봄
+        else a.ch.root.rotation.y = Math.atan2(-p.x, 4 - p.z) * 0.5;
       }
     };
     for (const k of keys) { const a = actors[k]; if (a.enter) { a.ch.root.position.x = a.home.x + a.enter * 2.6; } }
     const headLocal = k => { const v = new THREE.Vector3(); actors[k].ch.head.getWorldPosition(v); return group.worldToLocal(v); };
-    // 카메라 (무대 로컬 좌표 → 월드)
-    const camPos = new THREE.Vector3(0, 1.6, 8.5), camLook = new THREE.Vector3(0, 0.6, 0);
+    // 카메라 (무대 로컬 좌표 → 월드) — 영화식 샷 · 앵글 · 무빙
+    const camPos = new THREE.Vector3(0, 3.5, 13), camLook = new THREE.Vector3(0, 0.8, 0);
     const want = { pos: new THREE.Vector3(0, 1.1, 5.6), look: new THREE.Vector3(0, 0.62, 0), speed: 2.2 };
     const lim = inside ? Math.max(2.4, cine.room.d / 2 - center.z + 0.2) : 99;   // 실내: 앞벽 너머로는 안 나감
-    let track = null;
-    const shot = (kind, k, keepTrack) => {
-      if (!keepTrack) track = kind !== 'wide' && k && actors[k] ? [kind, k] : null;
-      const far = keys.length > 2 ? 1 : 0;
-      if (kind === 'wide' || !k || !actors[k]) { want.pos.set(0, 1.25 + far * 0.25, 5.6 + far * 1.2); want.look.set(0, 0.62, -far * 0.3); want.speed = 2; }
+    const OLD = { wide: 'ls', close: 'mcu', zoom: 'cu', two: 'two', low: 'low', lift: 'low', top: 'high' };
+    const Z = new THREE.Vector3(0, 0, 1), Y = new THREE.Vector3(0, 1, 0);
+    const fwd = k => { const r = actors[k].ch.root.rotation.y; return new THREE.Vector3(Math.sin(r), 0, Math.cos(r)); };
+    const vis = () => keys.filter(k => actors[k].ch.root.visible);
+    const otherOf = k => { const vs = vis().filter(x => x !== k); if (!vs.length) return null; const h = headLocal(k); return vs.sort((a, b) => headLocal(a).distanceTo(h) - headLocal(b).distanceTo(h))[0]; };
+    const mid = () => { const vs = vis(); const m = new THREE.Vector3(); if (!vs.length) return m.set(0, 0.8, 0); for (const k of vs) m.add(headLocal(k)); return m.divideScalar(vs.length); };
+    // 얼굴 쪽 카메라 방향: 인물이 보는 방향과 관객(+z) 사이
+    const faceDir = (k, w) => fwd(k).multiplyScalar(w === undefined ? 0.55 : w).add(Z.clone().multiplyScalar(0.5)).normalize();
+    const DIST = { fs: 5.4, ms: 4.2, mcu: 3.3, cu: 2.6 };
+    let cur = { kind: 'els', k: null, move: 'down', dur: 7, t: 0, hand: 0, roll: 0, side: 1 };
+    let roll = 0, tScale = 1;
+    const dp = new THREE.Vector3(), dl = new THREE.Vector3();
+    // 샷의 기본 구도 (매 프레임 다시 계산 → 걷는 인물을 따라감)
+    const frame = () => {
+      const { kind, k } = cur, P0 = want.pos, L0 = want.look;
+      const has = k && actors[k] && actors[k].ch.root.visible;
+      const m = mid();
+      if (kind === 'els') { P0.set(m.x * 0.3 + cur.side * 1.5, 3.6, m.z + 13); L0.set(m.x, 0.9, m.z); }
+      else if (kind === 'ls' || !has) { P0.set(m.x * 0.4 + cur.side * 0.7, 1.45, m.z + 7.4); L0.set(m.x, 0.72, m.z); }
+      else if (kind === 'top') { P0.set(m.x, 9.5, m.z + 1.6); L0.set(m.x, 0, m.z); }
       else {
-        const h2 = headLocal(k); const side = h2.x < -0.05 ? 1 : h2.x > 0.05 ? -1 : 0;
-        if (kind === 'close') { want.pos.set(h2.x + side * 0.7, h2.y + 0.12, h2.z + 3.0); want.look.set(h2.x + side * 0.15, h2.y - 0.12, h2.z); want.speed = 3; }
-        else if (kind === 'two') { want.pos.set(h2.x * 0.9 + side * 1.4, h2.y + 0.25, h2.z + 3.9); want.look.set(-h2.x * 0.25, h2.y - 0.25, h2.z); want.speed = 2.4; }
-        else if (kind === 'zoom') { want.pos.set(h2.x + side * 0.35, h2.y + 0.06, h2.z + 2.05); want.look.set(h2.x + side * 0.06, h2.y - 0.06, h2.z); want.speed = 8; }
-        else if (kind === 'low') { want.pos.set(h2.x * 0.6 + side * 0.6, h2.y - 0.55, h2.z + 3.2); want.look.set(h2.x * 0.8, h2.y + 0.1, h2.z); want.speed = 2.4; }
-        else if (kind === 'lift') { want.pos.set(h2.x + 0.4, h2.y - 0.7, h2.z + 2.2); want.look.set(h2.x, h2.y + 0.6, h2.z); want.speed = 2; }
-        else if (kind === 'top') { want.pos.set(h2.x, h2.y + 4.5, h2.z + 2.5); want.look.set(h2.x, h2.y - 0.5, h2.z); want.speed = 2; }
+        const h = headLocal(k);
+        if (kind === 'two') { const o = otherOf(k); const c2 = o ? h.clone().add(headLocal(o)).multiplyScalar(0.5) : h; P0.set(c2.x + cur.side * 0.8, c2.y + 0.15, c2.z + 4.3); L0.set(c2.x, c2.y - 0.32, c2.z); }
+        else if (kind === 'ots' || kind === 'pov') {
+          const o = otherOf(k); if (!o) { cur.kind = 'mcu'; return frame(); }
+          const hl = headLocal(o), d = h.clone().sub(hl).setY(0).normalize(), pp = new THREE.Vector3(-d.z, 0, d.x); if (pp.z < 0) pp.negate();
+          if (kind === 'ots') { P0.copy(hl).addScaledVector(d, -1.15).addScaledVector(pp, 0.5); P0.y += 0.1; L0.copy(h); L0.y -= 0.14; }
+          else { P0.copy(hl).addScaledVector(d, 0.42); P0.y += 0.02; L0.copy(h); L0.y -= 0.06; }
+        }
+        else if (kind === 'back') { const f = fwd(k); P0.copy(h).addScaledVector(f, -2.3).addScaledVector(Z, 0.5); P0.x += cur.side * 0.5; P0.y += 0.3; L0.copy(h).addScaledVector(f, 6); L0.y += 0.15; }
+        else if (kind === 'low') { P0.copy(h).addScaledVector(faceDir(k), 2.7); P0.y = h.y - 0.78; L0.copy(h); L0.y += 0.12; }
+        else if (kind === 'high') { P0.copy(h).addScaledVector(faceDir(k), 2.4); P0.y = h.y + 2.5; L0.copy(h); L0.y -= 0.45; }
+        else { const dd = DIST[kind] || DIST.mcu; const dir = faceDir(k).applyAxisAngle(Y, cur.side * 0.18); P0.copy(h).addScaledVector(dir, dd); P0.y += kind === 'cu' ? 0.02 : 0.06; L0.copy(h); L0.y -= kind === 'cu' ? 0.14 : kind === 'mcu' ? 0.26 : kind === 'ms' ? 0.4 : 0.55; }
       }
-      if (want.pos.z > lim) { const k2 = lim / want.pos.z; want.pos.z = lim; want.pos.y += (1 - k2) * 1.2; }
     };
+    // 카메라 무빙 (샷 길이 동안 천천히): 달리 인/아웃 · 트럭 · 크레인 · 페데스탈 · 오빗
+    const drift = () => {
+      const f = Math.min(1, cur.t / cur.dur), e = f * f * (3 - 2 * f);
+      const to = want.look.clone().sub(want.pos).normalize(), side = new THREE.Vector3(-to.z, 0, to.x);
+      dp.set(0, 0, 0); dl.set(0, 0, 0);
+      const mv = cur.move;
+      if (mv === 'in') dp.addScaledVector(to, (cur.kind === 'cu' ? 0.35 : cur.kind === 'ls' || cur.kind === 'two' ? 1.1 : 0.6) * e);
+      else if (mv === 'out') dp.addScaledVector(to, -(cur.kind === 'ls' ? 3.5 : 2.2) * e);
+      else if (mv === 'truck') { dp.addScaledVector(side, cur.side * 1.1 * e); dl.addScaledVector(side, cur.side * 0.6 * e); }
+      else if (mv === 'up') { dp.y += 3.2 * e; dp.addScaledVector(to, -2.5 * e); }
+      else if (mv === 'down') { dp.y += 1.6 * (1 - e); dp.addScaledVector(to, -1.8 * (1 - e)); }
+      else if (mv === 'ped') dp.y += 0.45 * e;
+      else if (mv === 'orbit') { const a = cur.side * 0.35 * e; const off = want.pos.clone().sub(want.look); off.applyAxisAngle(Y, a); dp.copy(want.look).add(off).sub(want.pos); }
+    };
+    // kind: els · ls · two · fs · ms · mcu · cu · ots · pov · back · low · high · top  /  o: { move, dur, cut, hand, dutch, side }
+    const shot = (kind, k, o) => {
+      if (typeof o === 'boolean') return;   // 예전 '따라가기' 호출 — 이제 매 프레임 따라감
+      o = o || {};
+      kind = OLD[kind] || kind;
+      const same = cur.kind === kind && cur.k === k && !o.force;
+      if (same && !o.move) return;          // 같은 샷이면 끊지 않고 롱테이크로 이어감
+      const defMove = { els: 'down', ls: 'truck', two: 'in', fs: 'in', ms: 'in', mcu: 'in', cu: 'in', ots: 'ped', pov: 'still', back: 'in', low: 'still', high: 'up', top: 'up' }[kind];
+      cur = { kind, k, move: o.move || defMove, dur: o.dur || (kind === 'els' ? 7 : kind === 'ls' ? 9 : 6), t: 0, hand: o.hand || 0, roll: o.dutch || 0, side: o.side || (Math.random() < 0.5 ? -1 : 1) };
+      frame();
+      const FALL = { back: 'mcu', ots: 'mcu', pov: 'mcu', cu: 'two', mcu: 'two', ms: 'two', fs: 'ls', low: 'two', high: 'ls', two: 'ls' };
+      for (let n2 = 0; n2 < 5 && blocked(); n2++) { if (n2 === 0) cur.side *= -1; else { cur.kind = FALL[cur.kind] || 'ls'; if (cur.kind === 'ls') { frame(); break; } } frame(); }
+      drift();
+      want.speed = o.cut === false ? 1.4 : 4;
+      if (o.cut !== false) { camPos.copy(want.pos).add(dp); camLook.copy(want.look).add(dl); roll = cur.roll; }   // 하드 컷
+    };
+    // 카메라와 피사체 사이에 다른 배우 머리 · 몸이 끼는지
+    const blocked = () => {
+      const kind = cur.kind, k = cur.k; if (!k || ['els', 'ls', 'top'].includes(kind)) return false;
+      const A = want.pos, B = want.look, D = B.clone().sub(A), L2 = D.lengthSq() || 1, q = new THREE.Vector3();
+      const skip = kind === 'ots' ? otherOf(k) : kind === 'two' ? otherOf(k) : null;
+      for (const o of vis()) {
+        if (o === k || o === skip) continue;
+        const hp = headLocal(o);
+        for (const yy of [0.05, -0.4]) { q.copy(hp); q.y += yy; const t2 = q.clone().sub(A).dot(D) / L2; if (t2 <= 0.02 || t2 >= 0.95) continue; if (A.clone().addScaledVector(D, t2).distanceTo(q) < 0.45) return true; }
+      }
+      return false;
+    };
+    const clampCam = () => { if (want.pos.z > lim) { const k2 = lim / want.pos.z; want.pos.z = lim; want.pos.y += (1 - k2) * 1.2; } };
     let shake = 0, t = 0;
     const wp = new THREE.Vector3(), wl = new THREE.Vector3();
     // 카메라와 배우 사이를 가리는 꽃·풀·나무는 촬영 중에만 잠깐 숨김 (인스턴스는 그 한 그루만)
@@ -552,11 +617,11 @@
         const p = ch.root.position;
         const dx = a.home.x - p.x, dz = a.home.z - p.z, dl = Math.hypot(dx, dz);
         const walking = dl > 0.03 && !a.fixed;
-        if (walking) { const st2 = Math.min(dl, dt * (a.run ? 2.4 : 1.3)); p.x += dx / dl * st2; p.z += dz / dl * st2; p.y = localY(p.x, p.z); ch.root.rotation.y = Math.atan2(dx, dz); a.faced = false; }
-        ISLE.M.animate(ch, dt, walking ? (a.run ? 1.2 : 0.6) : 0);
+        if (walking) { const st2 = Math.min(dl, dt * tScale * (a.run ? 2.4 : 1.3)); p.x += dx / dl * st2; p.z += dz / dl * st2; p.y = localY(p.x, p.z); ch.root.rotation.y = Math.atan2(dx, dz); a.faced = false; }
+        ISLE.M.animate(ch, dt * tScale, walking ? (a.run ? 1.2 : 0.6) : 0);
         if (!walking) {
           if (!a.faced) { a.faced = true; faceAll(); }
-          a.poseT += dt; a.emoT += dt;
+          a.poseT += dt * tScale; a.emoT += dt * tScale;
           if (a.pose && FM.Anim.POSES[a.pose]) FM.Anim.POSES[a.pose](ch, a.poseT);
           if (a.emo) FM.Anim.POSES._emoGesture(ch, a.emo, a.emoT);
           if (a.talking && !a.pose) FM.Anim.POSES.talk(ch, a.poseT);
@@ -566,14 +631,17 @@
         if (a.fly) { a.fly.t += dt; const k2 = Math.min(1, a.fly.t / a.fly.d); p.x = a.fly.x0 + (a.fly.x1 - a.fly.x0) * k2; p.y = a.home.y + Math.sin(k2 * Math.PI) * a.fly.h; ch.root.rotation.z = k2 * Math.PI * 4 * a.fly.spin; if (k2 >= 1) { a.fly = null; ch.root.rotation.z = 0; } }
       }
       for (const pr of props) if (pr.userData.spin) pr.rotation.y += dt * pr.userData.spin;
-      if (track) { const sp = want.speed; shot(track[0], track[1], true); want.speed = sp; }
+      cur.t += dt * tScale; frame(); drift(); clampCam();
       const k2 = 1 - Math.exp(-dt * want.speed);
-      camPos.lerp(want.pos, k2); camLook.lerp(want.look, k2);
+      camPos.lerp(wp.copy(want.pos).add(dp), k2); camLook.lerp(wl.copy(want.look).add(dl), k2);
       wp.copy(camPos); group.localToWorld(wp); wl.copy(camLook); group.localToWorld(wl);
       if (!inside) { const gh = T.height(wp.x, wp.z) + 0.25; if (wp.y < gh) wp.y = gh; }
       cam.position.copy(wp);
-      if (shake > 0) { shake = Math.max(0, shake - dt * 2.5); cam.position.x += (Math.random() - 0.5) * shake * 0.15; cam.position.y += (Math.random() - 0.5) * shake * 0.15; }
+      const hh = cur.hand + shake;   // 핸드헬드: 숨 쉬듯 흔들림
+      if (hh > 0) { cam.position.x += (Math.sin(t * 1.7) * 0.6 + Math.sin(t * 4.3) * 0.25) * 0.03 * hh; cam.position.y += (Math.sin(t * 2.1 + 1) * 0.6 + Math.sin(t * 5.1) * 0.2) * 0.025 * hh; }
+      if (shake > 0) shake = Math.max(0, shake - dt * 0.8);
       cam.lookAt(wl);
+      roll += (cur.roll - roll) * Math.min(1, dt * 2); if (Math.abs(roll) > 0.001) cam.rotateZ(roll);
       if (spot) spot.intensity = (night ? 1.6 : 0.9) + Math.sin(t * 2) * 0.15;
       cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
       if (!zoned) { const root = inside ? (cine.int && cine.int.group) : G.islandScene; if (root) { zoned = true; clearZone(root); } }
@@ -585,6 +653,8 @@
       actors, keys, shot, toScreen, group, props,
       snap: () => { for (const k of keys) { actors[k].ch.root.position.copy(actors[k].home); actors[k].faced = true; } faceAll(); },
       shake: s => { shake = Math.max(shake, s); },
+      timeScale: v => { tScale = v; },
+      shotKind: () => cur.kind, shotOf: () => cur.k,
       pose: (k, p) => { const a = actors[k]; if (!a) return; a.pose = p; a.poseT = 0; resetRig(a.ch); const pe = FM.Anim.exprOfPose(p); if (pe !== undefined) ISLE.M.setExpr(a.ch, pe); },
       expr: (k, e) => { const a = actors[k]; if (a && ISLE.M.setExpr) ISLE.M.setExpr(a.ch, e); },
       emo: (k, e) => { const a = actors[k]; if (!a) return; a.emo = e; a.emoT = 0; const x = FM.Anim.exprOfEmoji(e); if (x) ISLE.M.setExpr(a.ch, x); },
@@ -618,11 +688,13 @@
   // 연출 효과 (CSS)
   // ---------------------------------------------------------
   function pop(el, x, y, txt, cls) {
+    if (!cls || cls !== 'keep') return;   // 영화식 연출: 이모지 팝업 없음
     const d = document.createElement('div'); d.className = 'cs-pop ' + (cls || ''); d.textContent = txt;
     d.style.left = x + 'px'; d.style.top = y + 'px'; el.appendChild(d);
     setTimeout(() => d.remove(), 2200);
   }
   function burst(el, x, y, set, n) {
+    if (n >= 0) return;                    // 반짝이 · 하트 파티클 없음
     for (let i = 0; i < n; i++) {
       const d = document.createElement('div'); d.className = 'cs-burst'; d.textContent = pick(set);
       d.style.left = x + 'px'; d.style.top = y + 'px';
@@ -632,11 +704,11 @@
     }
   }
   function ambient(layer, kind) {
-    const n = { rain: 70, petals: 26, sparkle: 26, stars: 30, leaves: 18, thunder: 0 }[kind] || 0;
+    const n = { rain: 90, snow: 40 }[kind] || 0;   // 비 · 눈만 (반짝이 · 꽃잎 · 별 없음)
     let h = '';
     for (let i = 0; i < n; i++) {
-      const x = Math.random() * 100, d = (kind === 'rain' ? 0.5 + Math.random() * 0.4 : 4 + Math.random() * 5).toFixed(2), dl = (-Math.random() * 6).toFixed(2), s = (0.6 + Math.random() * 0.9).toFixed(2);
-      const ch = kind === 'petals' ? pick(['🌸', '🌸', '💮', '🤍']) : kind === 'sparkle' ? pick(['✦', '✧', '♡', '·']) : kind === 'stars' ? pick(['✦', '✧', '⋆', '·']) : kind === 'leaves' ? pick(['🍂', '🍁']) : '';
+      const x = Math.random() * 100, d = (kind === 'rain' ? 0.45 + Math.random() * 0.3 : 6 + Math.random() * 5).toFixed(2), dl = (-Math.random() * 6).toFixed(2), s = (0.6 + Math.random() * 0.9).toFixed(2);
+      const ch = '';
       h += `<i class="amb ${kind}" style="left:${x}%;animation-duration:${d}s;animation-delay:${dl}s;--s:${s}">${ch}</i>`;
     }
     layer.innerHTML = h;
@@ -653,6 +725,7 @@
   const REACT = { angry: ['shocked', 'worried', 'angry'], furious: ['shocked', 'sob', 'furious'], sad: ['worried', 'sad', 'cry'], cry: ['cry', 'worried', 'sad'], sob: ['cry', 'despair'], surprised: ['surprised', 'awkward'], shocked: ['shocked', 'surprised'],
     love: ['shy', 'love', 'surprised'], shy: ['shy', 'surprised', 'smile'], happy: ['happy', 'smile', 'laugh'], laugh: ['laugh', 'happy'], pout: ['awkward', 'smug'], smug: ['pout', 'angry', 'awkward'], awkward: ['awkward', 'worried'], determined: ['surprised', 'determined'] };
   const curExpr = {};
+  const noEmo = t2 => String(t2 == null ? '' : t2).replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '').replace(/\s{2,}/g, ' ').trim();   // 자막에는 이모지 없음
   function play(c) {
     const s = st();
     try { FM.bus.emit('cutPlay', c); } catch (e) { /* */ }
@@ -664,27 +737,65 @@
     const sub = c.sub || (c.sub = pick(T.titles));
     c.results = c.results || {};
     c.beats = c.beats.slice();
+    while (c.beats[0] && c.beats[0].trans) c.beats.shift();   // 첫 전환은 타이틀 페이드가 대신
     const el = document.createElement('div'); el.id = 'cutscene'; el.className = 'th-' + c.theme;
-    el.innerHTML = `<div class="cs-tint"></div>
-      <div class="cs-amb"></div>
+    const castNames = Object.values(c.cast).filter((v, j) => !(c.hidden && c.hidden.includes(Object.keys(c.cast)[j]))).map(v => esc(v.id === P ? v.name : v.name)).join(' · ');
+    el.innerHTML = `<div class="cs-tint"></div><div class="cs-bloom"></div>
+      <div class="cs-amb"></div><div class="cs-dof"></div>
       <div class="cs-lines"></div><div class="cs-glow"></div><div class="cs-flash"></div>
-      <div class="cs-fx"></div><div class="cs-over"></div>
-      <div class="cs-bar top"></div><div class="cs-bar bot"></div>
-      <div class="cs-title"><div class="cs-tcard"><small>${c.replay ? '📼 드라마 앨범 · 다시 보기' : '찐구 모아 와르르 섬 드라마'}</small><b>${esc(c.epLabel || `제 ${ep}화`)}</b><span>「${esc(sub)}」</span><div class="cs-cast">${Object.values(c.cast).map(v => `<div>${FM.Face.img(v, 58)}<em>${esc(v.id === P ? v.name + ' (나)' : v.name)}</em></div>`).join('')}</div>${c.venueName ? `<small class="cs-where">📍 ${esc(c.venueName)}</small>` : ''}</div></div>
-      <div class="cs-box" hidden><div class="cs-face"></div><div class="cs-talk"><div class="cs-name"></div><div class="cs-text"></div></div><div class="cs-next">▼</div></div>
+      <div class="cs-fx"></div><div class="cs-vig"></div><div class="cs-grain"></div><div class="cs-over"></div>
+      <div class="cs-bar top"></div><div class="cs-bar bot"></div><div class="cs-black"></div>
+      <div class="cs-title"><div class="cs-tcard"><small>${c.replay ? '다시 보기' : esc(c.epLabel || `제 ${ep}화`)}</small><span>${esc(noEmo(sub))}</span><em class="cs-cast">${castNames}</em><small class="cs-where"></small></div></div>
+      <div class="cs-box" hidden><div class="cs-face"></div><div class="cs-talk"><div class="cs-name"></div><div class="cs-text"></div></div><div class="cs-next"></div></div>
       <div class="cs-end" hidden></div>
-      <div class="cs-ui"><label class="cs-auto"><input type="checkbox" ${s.flags.autoCut !== false ? 'checked' : ''}> 드라마 자동 재생</label><button class="cs-skip">건너뛰기 ⏭</button></div>`;
+      <div class="cs-ui"><label class="cs-auto"><input type="checkbox" ${s.flags.autoCut !== false ? 'checked' : ''}> 자동 재생</label><button class="cs-skip">건너뛰기</button></div>`;
     document.body.appendChild(el);
     document.body.dataset.cine = c.theme;
-    ambient(el.querySelector('.cs-amb'), T.fx);
     let stage = null;
     try { stage = buildStage(c); } catch (e) { console.warn('cutscene3d', e); }
-    if (!c.venueName && c.venueUsed) { const V = c.venueUsed; c.venueName = V.loc === 'island' ? (V.place && FM.MAP.P[V.place] ? FM.MAP.P[V.place].name : FM.MAP.DISTRICTS[FM.T.district(V.x, V.z)].name) : (FM.INTERIORS[V.loc] || {}).name; const w = el.querySelector('.cs-tcard') || el.querySelector('.cs-title'); if (w && c.venueName) w.insertAdjacentHTML('beforeend', `<small class="cs-where">📍 ${esc(c.venueName)}</small>`); }
+    if (stage) { const s0 = stage.shot; stage.shot = (kind, k, o) => { s0(kind, k, o); if (typeof o !== 'boolean') el.classList.toggle('shallow', ['cu', 'mcu', 'ots', 'zoom', 'close', 'pov'].includes(kind)); }; }
+    if (!c.venueName && c.venueUsed) { const V = c.venueUsed; c.venueName = V.loc === 'island' ? (V.place && FM.MAP.P[V.place] ? FM.MAP.P[V.place].name : FM.MAP.DISTRICTS[FM.T.district(V.x, V.z)].name) : (FM.INTERIORS[V.loc] || {}).name; }
+    const hr = Sim.time.hour(), inside0 = c.venueUsed && c.venueUsed.loc !== 'island';
+    const tod = hr < 5 ? '새벽' : hr < 7 ? '이른 아침' : hr < 11 ? '아침' : hr < 16 ? '낮' : hr < 18 ? '늦은 오후' : hr < 20 ? '해 질 녘' : '밤';
+    el.querySelector('.cs-where').textContent = [String(c.venueName || '').replace(/\p{Extended_Pictographic}/gu, '').trim(), tod].filter(Boolean).join(' — ');
+    // 색 보정: 시간대 · 날씨 · 이야기 분위기
+    const wx = (s.weather && s.weather.type) || 'sunny';
+    const MINOR = { breakup: 1, divorce: 1, runaway: 1, crushEnd: 1, umbrella: 1 }, TENSE = { affair: 1, fight: 1, triangle: 1, jealous: 1, brawl: 1, scam: 1, cult: 1 };
+    const grade = inside0 ? (hr >= 20 || hr < 6 ? 'cg-lamp' : 'cg-room') : hr >= 20 || hr < 5 ? 'cg-night' : hr < 7 || (hr >= 19) ? 'cg-blue' : hr >= 16 ? 'cg-golden' : wx === 'rain' || wx === 'fog' ? 'cg-overcast' : 'cg-day';
+    const mood = MINOR[c.theme] || c.mood === 'sad' ? 'cm-cool' : TENSE[c.theme] ? 'cm-tense' : WARM_TH[c.theme] || c.mood === 'warm' ? 'cm-warm' : 'cm-soft';
+    const GRADES = ['cg-lamp', 'cg-room', 'cg-night', 'cg-blue', 'cg-golden', 'cg-overcast', 'cg-day', 'cm-cool', 'cm-tense', 'cm-warm', 'cm-soft'];
+    document.body.classList.add(grade, mood);
+    if (!inside0 && (wx === 'rain' || T.fx === 'rain')) ambient(el.querySelector('.cs-amb'), 'rain');
+    // 현장음 (디제시스): 장소 · 시간에 맞는 배경 소리를 음악보다 먼저 깐다 (J컷)
+    const V0 = c.venueUsed || {}; const seaSide = V0.loc === 'island' && FM.T.coastVal && FM.T.coastVal(V0.x, V0.z) > -6;
+    const amb0 = inside0 ? null : wx === 'rain' ? 'rain' : seaSide ? 'surf' : hr >= 19 || hr < 5 ? 'crickets' : 'wind';
+    let prevAmb = null; try { prevAmb = FM.Audio.ambKind ? FM.Audio.ambKind() : null; if (amb0) FM.Audio.ambience(amb0); } catch (e) { /* 무시 */ }
     const fx = el.querySelector('.cs-fx'), over = el.querySelector('.cs-over');
     const box = el.querySelector('.cs-box');
     let i = -1, typing = null, adv = null, done = false, full = '', waiting = false;
     playing = { el, c };
-    const flash = (bolt) => { const f = el.querySelector('.cs-flash'); f.className = 'cs-flash'; void f.offsetWidth; f.classList.add('on'); if (bolt) f.classList.add('bolt'); };
+    const flash = (bolt) => { if (!bolt) return; const f = el.querySelector('.cs-flash'); f.className = 'cs-flash'; void f.offsetWidth; f.classList.add('on', 'bolt'); };   // 번개만
+    const black = el.querySelector('.cs-black');
+    const dip = (hold, cb) => { black.classList.add('on'); setTimeout(() => { if (cb) cb(); setTimeout(() => black.classList.remove('on'), hold || 250); }, 480); };   // 암전 → 컷
+    const freeze = ms => { if (!stage) return; stage.timeScale(0); el.classList.add('freeze'); sfx('camera'); setTimeout(() => { if (!done) { stage.timeScale(1); el.classList.remove('freeze'); } }, ms); };
+    let lastSay = null, nSay = 0;
+    const tense = !!TENSE[c.theme];
+    // 감독: 대사마다 샷을 고름 (설정 → 오버숄더/클로즈업 교차 → 감정은 클로즈업 · 독백은 뒷모습)
+    const direct = (b, text, hot) => {
+      if (!stage) return;
+      const k = b.say, nVis = stage.keys.filter(x => stage.actors[x].ch.root.visible).length;
+      nSay++;
+      if (b.shot) return stage.shot(b.shot, k);
+      if (lastSay === k && Math.random() < 0.7) return;   // 같은 사람이 이어 말하면 컷 없이 롱테이크
+      const thought = b.bubble === 'thought', small = b.bubble === 'small', heavy = /…|\.\.\./.test(text) || text.length > 34;
+      const o = { hand: tense ? 0.8 : 0 };
+      if (thought) return stage.shot(Math.random() < 0.5 && nVis <= 2 ? 'back' : 'cu', k, { move: 'in', dur: 8 });
+      if (hot) return stage.shot(tense ? pick(['cu', 'low']) : 'cu', k, Object.assign(o, { dutch: tense && Math.random() < 0.4 ? 0.09 * (Math.random() < 0.5 ? -1 : 1) : 0 }));
+      if (nVis <= 1) return stage.shot(nSay === 1 ? 'ms' : pick(['mcu', 'cu', 'ms']), k, o);
+      if (nSay === 1) return stage.shot('two', k, o);
+      if (small) return stage.shot('mcu', k, o);
+      stage.shot(heavy ? pick(['cu', 'mcu']) : pick(['ots', 'ots', 'mcu', 'two']), k, o);
+    };
     const scr = k => (stage && stage.actors[k] ? stage.toScreen(k) : [innerWidth / 2, innerHeight * 0.4]);
     // 배경음 잠깐 끄기 (침묵 · 슬로)
     let muteT = null, muted = null;
@@ -699,13 +810,7 @@
       else if (w === 'storm') { document.body.classList.add('cine-cloud', 'cine-storm'); ambient(amb, 'rain'); flash(true); sfx('boom'); }
     };
     // 화면 전환: 꽃잎 · 물결 · 페이지 · 필름 끊김
-    const transition = kind => {
-      const d = document.createElement('div'); d.className = 'cs-trans t-' + kind;
-      const em = kind === 'petals' ? '🌸' : (Cut.TRANS_EMO || {})[kind];   // 주민마다 고유 화면 전환 (떨어지는 소품)
-      if (em) { d.classList.add('t-petals'); const ems = [].concat(em); d.innerHTML = Array.from({ length: 22 }, (_, j) => `<i style="left:${(j * 4.7) % 100}%;--d:${(j % 7) * 0.05}s">${ems[j % ems.length]}</i>`).join(''); }
-      el.appendChild(d); sfx(kind === 'page' ? 'page' : kind === 'wave' ? 'splash' : kind === 'film' ? 'creak' : 'bird');
-      setTimeout(() => d.remove(), 1000);
-    };
+    const transition = () => dip(200, () => stage && stage.shot('ls', null, { force: true }));   // 화면 전환 = 짧은 암전
     const finish = () => {
       if (done) return; done = true;
       clearInterval(typing); clearTimeout(adv);
@@ -714,7 +819,8 @@
       if (!c.replay) { try { if (c.resolve) c.resolve(c.results); } catch (e) { console.error('cut resolve', e); } try { Cut.saveAlbum && Cut.saveAlbum(c); } catch (e) { console.error('album', e); } }
       setTimeout(() => {
         try { if (stage) stage.dispose(); } catch (e) { console.error('cut dispose', e); try { FM.G.endCine(); FM.Chars.hidden = null; } catch (e2) { /* 무시 */ } }
-        el.remove(); playing = null; delete document.body.dataset.cine; document.body.classList.remove('cine-gray', 'cine-thriller', 'cine-holy', 'cine-sepia', 'cine-night', 'cine-silhouette', 'cine-cloud', 'cine-storm');
+        el.remove(); playing = null; delete document.body.dataset.cine; document.body.classList.remove('cine-gray', 'cine-thriller', 'cine-holy', 'cine-sepia', 'cine-night', 'cine-silhouette', 'cine-cloud', 'cine-storm', ...GRADES);
+        try { FM.Audio.ambience(prevAmb); } catch (e) { /* 무시 */ }
         clearTimeout(muteT); if (muted) { try { FM.Audio.play(muted); } catch (e) { /* 무시 */ } muted = null; }
         const cur = st(); if (cur && cur.speed === 0) cur.speed = savedSpeed;
         FM.UI.paint && FM.UI.paint();
@@ -726,28 +832,28 @@
       if (ended) return finish();
       ended = true;
       box.hidden = true; over.innerHTML = '';
-      if (stage) stage.shot('wide');
+      if (stage) stage.shot(c.outcome === 'sad' ? 'els' : 'ls', null, { move: c.outcome === 'sad' ? 'out' : 'up', dur: 6, force: true });   // 크레인 업 / 달리 아웃
       const end = el.querySelector('.cs-end');
-      const txt = c.endText || (c.outcome === 'happy' ? ['💕 해피 엔딩', 'Happy End'] : c.outcome === 'sad' ? ['💧 슬픈 엔딩', '...그리고 시간은 흐른다'] : c.outcome === 'comedy' ? ['🤪 막장 엔딩', '이 섬, 정말 괜찮은 걸까...?'] : ['⚡ 다음 화에 계속', 'To be continued...']);
-      end.innerHTML = `<b>${esc(txt[0])}</b><small>${esc(txt[1])}</small>${c.preview ? `<em class="cs-preview">다음 화 — ${esc(J(c.preview))}</em>` : ''}`;
-      end.hidden = false;
-      if (c.outcome === 'happy') { burst(fx, innerWidth / 2, innerHeight * 0.55, ['💕', '💖', '✨', '🎉'], 18); sfx('fireworks'); }
-      else if (c.outcome === 'sad') sfx('piano');
-      adv = setTimeout(finish, c.preview ? 5000 : 3200);
+      const clean = t2 => String(t2 || '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim();
+      const txt = c.endText || (c.outcome === 'happy' ? ['', ''] : c.outcome === 'sad' ? ['', '그리고 시간은 흐른다'] : c.outcome === 'comedy' ? ['', '이 섬은 오늘도 평화롭다'] : ['', '']);
+      setTimeout(() => { if (done) return; black.classList.add('on', 'slow'); }, 1800);   // 페이드 아웃
+      setTimeout(() => { if (done) return; end.innerHTML = `${clean(txt[0]) ? `<b>${esc(clean(txt[0]))}</b>` : ''}${clean(txt[1]) ? `<small>${esc(clean(txt[1]))}</small>` : ''}${c.preview ? `<em class="cs-preview">다음 이야기 — ${esc(clean(J(c.preview)))}</em>` : ''}`; end.hidden = !end.innerHTML; }, 3000);
+      if (c.outcome === 'sad') sfx('piano');
+      try { const a0 = FM.Audio.bgmFade && FM.Audio.bgmFade(0.12, 3); } catch (e) { /* 무시 */ }
+      adv = setTimeout(finish, c.preview ? 7500 : 5600);
     };
     const talkBox = (name, faceHtml, text, hot, pitch, speaker) => {
-      full = J(text);
+      full = noEmo(J(text));
       box.hidden = false; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
-      box.classList.toggle('hot', !!hot);
-      el.querySelector('.cs-face').innerHTML = faceHtml;
-      el.querySelector('.cs-name').textContent = name;
-      const tx = el.querySelector('.cs-text'); tx.textContent = '';
-      let k = 0;
-      typing = setInterval(() => {
-        k += 1; tx.textContent = full.slice(0, k);
-        if (k % 2 === 0 && full[k - 1] !== ' ') { if (speaker && FM.Voice) FM.Voice.blip(speaker, full[k - 1], pitch || 1); else if (FM.Audio.blip) FM.Audio.blip(pitch || 1); else sfx('blip'); }
-        if (k >= full.length) { clearInterval(typing); typing = null; el.querySelector('.cs-next').classList.add('on'); if (stage) stage.talk(null, false); adv = setTimeout(next, 1300 + full.length * 35); }
-      }, 42);
+      box.classList.toggle('hot', !!hot); box.classList.toggle('narr', !name);
+      el.querySelector('.cs-face').innerHTML = '';
+      el.querySelector('.cs-name').textContent = name || '';
+      el.querySelector('.cs-text').textContent = full;
+      // 목소리는 첫 몇 음절만 작게 (자막은 한 번에)
+      if (speaker && FM.Voice) { const n = Math.min(6, full.length); let k = 0; typing = setInterval(() => { if (k >= n) { clearInterval(typing); typing = null; if (stage) stage.talk(null, false); return; } if (full[k] !== ' ') FM.Voice.blip(speaker, full[k], pitch || 1); k++; }, 70); }
+      else if (stage) stage.talk(null, false);
+      el.querySelector('.cs-next').classList.add('on');
+      adv = setTimeout(next, 1700 + full.length * 80);
     };
     // 상호작용 (QTE · 투표 · 선택) — 결과는 c.results 에 저장, 리플레이 때는 저장된 결과로 진행
     const interact = (b) => {
@@ -765,8 +871,8 @@
         Cut._qteHit = hit;
         tmr = setInterval(() => { const k = (performance.now() - t0) / time; bar.style.width = Math.max(0, 100 - k * 100) + '%'; if (k >= 1) end(false); }, 50);
       } else {
-        const opts = b.vote ? q.keys.map(k => ({ v: k, html: `${FM.Face.img(c.cast[k], 64)}<span>${esc(c.cast[k].id === P ? '나' : c.cast[k].name)}</span>` })).concat(q.none ? [{ v: 'none', html: '<span class="nob">🙅</span><span>아무도!</span>' }] : []) : q.opts.map(o => ({ v: o.v, html: `<span>${esc(o.label)}</span>` }));
-        over.innerHTML = `<div class="cs-vote ${b.vote ? 'faces' : 'plain'}"><div class="q-title">${esc(q.title)}</div><div class="v-opts">${opts.map(o => `<button data-v="${esc(o.v)}">${o.html}</button>`).join('')}</div></div>`;
+        const opts = b.vote ? q.keys.map(k => ({ v: k, html: `${FM.Face.img(c.cast[k], 64)}<span>${esc(c.cast[k].id === P ? '나' : c.cast[k].name)}</span>` })).concat(q.none ? [{ v: 'none', html: '<span class="nob">🙅</span><span>아무도!</span>' }] : []) : q.opts.map(o => ({ v: o.v, html: `<span>${esc(noEmo(o.label))}</span>` }));
+        over.innerHTML = `<div class="cs-vote ${b.vote ? 'faces' : 'plain'}"><div class="q-title">${esc(noEmo(q.title))}</div><div class="v-opts">${opts.map(o => `<button data-v="${esc(o.v)}">${o.html}</button>`).join('')}</div></div>`;
         over.querySelectorAll('[data-v]').forEach(x => x.onclick = e => { e.stopPropagation(); sfx('chime'); end(x.dataset.v); });
         // 10초 안에 안 고르면 주민 성격에 맞는 기본값
         if (b.choice && q.dflt) { const bar = document.createElement('div'); bar.className = 'q-bar q-auto'; bar.innerHTML = '<i></i>'; over.querySelector('.cs-vote').appendChild(bar); const t0 = performance.now(); tmr = setInterval(() => { const k = (performance.now() - t0) / 10000; bar.firstChild.style.width = Math.max(0, 100 - k * 100) + '%'; if (k >= 1) end(q.dflt); }, 100); }
@@ -783,7 +889,7 @@
       if (done || waiting) return;
       if (ended) return finish();
       clearTimeout(adv);
-      if (typing) { clearInterval(typing); typing = null; el.querySelector('.cs-text').textContent = full; el.querySelector('.cs-next').classList.add('on'); if (stage) stage.talk(null, false); adv = setTimeout(next, 1800); return; }
+      if (typing) { clearInterval(typing); typing = null; if (stage) stage.talk(null, false); }
       i++;
       if (i >= c.beats.length) return ending();
       const b = c.beats[i];
@@ -791,107 +897,94 @@
       if (b.say && c.cast[b.say]) {
         const v = c.cast[b.say];
         const text = J(b.text); const hot = b.hot !== undefined ? b.hot : (WARM_TH[c.theme] ? false : HOT.test(text));
-        if (stage) { stage.shot(b.shot || (hot ? pick(['zoom', 'close', 'low']) : pick(['close', 'close', 'two', 'low'])), b.say); stage.talk(b.say, true);
-          const ex = b.expr || FM.Anim.exprOfText(text, hot) || THEME_EXPR[c.theme] || pick(['smile', null, 'happy']); curExpr[b.say] = ex; stage.expr(b.say, ex);
-          for (const k2 of stage.keys) if (k2 !== b.say) { const r = REACT[ex]; if (r && Math.random() < 0.75) stage.expr(k2, pick(r)); } }
-        el.classList.toggle('lines', hot);
+        if (stage) { direct(b, text, hot); stage.talk(b.say, true);
+          const ex = b.expr || FM.Anim.exprOfText(text, hot) || THEME_EXPR[c.theme] || pick(['smile', null, null]); curExpr[b.say] = ex; stage.expr(b.say, ex);
+          for (const k2 of stage.keys) if (k2 !== b.say) { const r = REACT[ex]; if (r && Math.random() < 0.5) stage.expr(k2, pick(r)); } }
+        lastSay = b.say;
         box.classList.remove('b-shake', 'b-small', 'b-thought');
         if (b.bubble) box.classList.add('b-' + b.bubble);
-        if (hot) { stage && stage.shake(0.6); sfx('thud'); }
-        talkBox(v.id === P ? v.name + ' (나)' : v.name, FM.Face.img(v, 64, '', curExpr[b.say]), text, hot, c.pitch && c.pitch[b.say], v);
+        talkBox(v.id === P ? v.name : v.name, '', text, hot, c.pitch && c.pitch[b.say], v);
         return;
       }
-      if (b.narr) { if (stage && b.shot) stage.shot(b.shot[0], b.shot[1]); talkBox(b.who || '내레이션', `<span class="cs-narr">${esc(b.icon || '🎙️')}</span>`, b.narr, b.hot); return; }
+      if (b.narr) { lastSay = null; if (stage) { if (b.shot) stage.shot(b.shot[0], b.shot[1]); else if (nSay === 0 || Math.random() < 0.5) stage.shot(pick(['ls', 'ls', 'els']), null, { move: pick(['truck', 'in', 'ped']), force: true }); } talkBox('', '', b.narr, false); return; }
       if (b.qte || b.vote || b.choice) return interact(b);
-      el.classList.toggle('lines', !!b.lines);
       let wait = 1100;
-      if (b.emo) {
-        if (stage) { stage.emo(b.emo, b.e); stage.shot('close', b.emo); }
-        setTimeout(() => { const [x, y] = scr(b.emo); pop(fx, x, y, b.e, 'emo'); }, 250);
-        if (/💓|💗|💕|❤️|🥰/.test(b.e)) sfx('heart'); else if (/💢|😠|😡/.test(b.e)) sfx('thud'); else sfx('pop');
-        wait = 1300;
-      } else if (b.pose) { if (stage) { stage.pose(b.pose, b.p); if (!b.noshot) stage.shot('two', b.pose); } wait = b.t || 1100; }
-      else if (b.poses) { for (const [k, p0] of b.poses) stage && stage.pose(k, p0); if (stage) stage.shot('wide'); wait = b.t || 1400; }
-      else if (b.shot) { stage && stage.shot(b.shot[0], b.shot[1]); wait = b.t || 1500; }
-      else if (b.move) { stage && stage.move(b.move[0], b.move[1], b.move[2], b.run); wait = b.t || 1500; if (b.shotWide !== false && stage) stage.shot('wide'); }
+      const vsh = (kind, k, o) => stage && stage.shot(kind, k, o);
+      if (b.emo) {   // 감정: 이모지 대신 표정 + 리액션 샷
+        if (stage) { stage.emo(b.emo, b.e); vsh('mcu', b.emo, { move: 'in' }); }
+        lastSay = null; wait = 1300;
+      } else if (b.pose) { if (stage) { stage.pose(b.pose, b.p); if (!b.noshot) vsh('ms', b.pose); } wait = b.t || 1100; }
+      else if (b.poses) { for (const [k, p0] of b.poses) stage && stage.pose(k, p0); vsh('ls'); wait = b.t || 1400; }
+      else if (b.shot) { vsh(b.shot[0], b.shot[1]); wait = b.t || 1500; }
+      else if (b.move) { stage && stage.move(b.move[0], b.move[1], b.move[2], b.run); wait = b.t || 1500; if (b.shotWide !== false) vsh('ls', null, { move: 'truck', force: true }); lastSay = null; }
       else if (b.unprop) { const g = stage && stage.prop(b.unprop); if (g) g.visible = false; wait = 200; }
       else if (b.show) { stage && stage.hide(b.show, false); wait = b.t || 300; }
       else if (b.hide) { stage && stage.hide(b.hide, true); wait = b.t || 300; }
-      else if (b.raise) { stage && stage.raise(b.raise[0], b.raise[1]); stage && stage.shot('lift', b.raise[1]); document.body.classList.add('cine-holy'); burst(fx, innerWidth / 2, innerHeight * 0.3, ['✨', '🌟', '✦'], 16); sfx('chime'); wait = b.t || 2600; }
-      else if (b.prop) { stage && stage.addProp(b.prop.kind, b.prop.x || 0, b.prop.z || 0, b.prop.ry || 0, b.prop.id); if (b.prop.drop) { stage && stage.shake(0.5); sfx('thud'); } wait = b.t || 500; }
+      else if (b.raise) { stage && stage.raise(b.raise[0], b.raise[1]); vsh('low', b.raise[1], { move: 'ped', dur: 4 }); el.classList.add('bloom'); wait = b.t || 2600; setTimeout(() => el.classList.remove('bloom'), wait + 1500); }
+      else if (b.prop) { stage && stage.addProp(b.prop.kind, b.prop.x || 0, b.prop.z || 0, b.prop.ry || 0, b.prop.id); if (b.prop.drop) { stage && stage.shake(0.6); sfx('thud'); } wait = b.t || 500; }
       else if (b.breakProp) {
         const g = stage && stage.prop(b.breakProp);
-        if (g) { g.visible = false; const [x, y] = stage.localToScreen(g.position.x, 0.6, g.position.z); pop(fx, x, y, '💥', 'big'); const h1 = stage.addProp('sofa', g.position.x - 0.7, g.position.z, 0.3); const h2 = stage.addProp('sofa', g.position.x + 0.7, g.position.z, -0.3); h1.scale.set(0.5, 1, 1); h2.scale.set(0.5, 1, 1); }
-        stage && stage.shake(1.2); flash(); sfx('boom'); wait = 1500;
+        if (g) { g.visible = false; const h1 = stage.addProp('sofa', g.position.x - 0.7, g.position.z, 0.3); const h2 = stage.addProp('sofa', g.position.x + 0.7, g.position.z, -0.3); h1.scale.set(0.5, 1, 1); h2.scale.set(0.5, 1, 1); }
+        stage && stage.shake(1.2); sfx('thud'); vsh('ls', null, { force: true, hand: 1 }); wait = 1500;
       }
-      else if (b.filter !== undefined) { document.body.classList.remove('cine-gray', 'cine-thriller', 'cine-holy', 'cine-sepia', 'cine-night'); if (b.filter) document.body.classList.add('cine-' + b.filter); if (b.filter === 'thriller') { flash(true); sfx('drone'); } wait = b.t || 700; }
-      else if (b.beam) {
-        if (stage) { stage.shot('zoom', b.beam); setTimeout(() => { const eyes = stage.eyes(b.beam); const [tx, ty] = b.at ? scr(b.at) : [innerWidth / 2, innerHeight / 2]; for (const [ex, ey] of eyes) { const ln = document.createElement('div'); ln.className = 'cs-beam'; const dx = tx - ex, dy = ty + 60 - ey; ln.style.left = ex + 'px'; ln.style.top = ey + 'px'; ln.style.width = Math.hypot(dx, dy) + 'px'; ln.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`; fx.appendChild(ln); setTimeout(() => ln.remove(), 1800); } }, 600); }
-        sfx('boom'); wait = 2400;
+      else if (b.filter !== undefined) { document.body.classList.remove('cine-gray', 'cine-thriller', 'cine-holy', 'cine-sepia', 'cine-night'); if (b.filter) document.body.classList.add('cine-' + b.filter); if (b.filter === 'thriller') sfx('drone'); wait = b.t || 900; }
+      else if (b.beam) { vsh('cu', b.beam, { move: 'in', dur: 3 }); sfx('heartbeat'); wait = 2200; }
+      else if (b.split) {   // 몽타주: 한 사람씩 하드 컷
+        const ks = b.split.filter(k => c.cast[k]); const per = Math.max(700, ((b.t || 2400) / Math.max(1, ks.length)) | 0);
+        ks.forEach((k, j) => setTimeout(() => { if (!done) vsh('cu', k, { force: true, move: 'in' }); }, j * per));
+        wait = per * ks.length;
       }
-      else if (b.split) {
-        const ks = b.split.filter(k => c.cast[k]);
-        over.innerHTML = `<div class="cs-split n${ks.length}">${ks.map((k, j) => `<div class="sp" style="--d:${j * 0.12}s"><img src="${FM.Face.url(c.cast[k])}"><b>${esc(c.cast[k].id === P ? '나' : c.cast[k].name)}</b>${b.caps && b.caps[j] ? `<em>${esc(b.caps[j])}</em>` : ''}</div>`).join('')}</div>`;
-        flash(); sfx('boom'); wait = b.t || 2400; setTimeout(() => { if (!done) over.innerHTML = ''; }, wait - 100);
+      else if (b.dust) {   // 몸싸움: 넓은 핸드헬드
+        vsh('ls', null, { force: true, hand: 2.5 }); stage && stage.shake(1);
+        let n = 0; const th = setInterval(() => { if (++n % 2) sfx('thud'); stage && stage.shake(0.7); }, 520);
+        wait = b.t || 3200; setTimeout(() => clearInterval(th), wait - 200);
       }
-      else if (b.dust) {
-        const [ka, kb] = b.dust; const [x1, y1] = scr(ka), [x2, y2] = scr(kb);
-        stage && stage.hide(ka, true); stage && stage.hide(kb, true); stage && stage.shot('wide');
-        const cx = (x1 + x2) / 2, cy = Math.max(y1, y2) + 90;
-        const d = document.createElement('div'); d.className = 'cs-dust'; d.style.left = cx + 'px'; d.style.top = cy + 'px'; d.innerHTML = '<i></i><i></i><i></i><i></i><i></i><span class="pow">퍽!</span><span class="pow p2">빡!</span><span class="pow p3">우당탕!</span>'; fx.appendChild(d);
-        let n = 0; const th = setInterval(() => { burst(fx, cx, cy, ['👟', '☕', '🏋️', '📚', '👓', '🧦', '🍩', '💢'], 3); if (++n % 2) { flash(true); sfx('thud'); } stage && stage.shake(0.5); }, 450);
-        wait = b.t || 3800; setTimeout(() => { clearInterval(th); d.classList.add('gone'); setTimeout(() => d.remove(), 500); stage && stage.hide(ka, false); stage && stage.hide(kb, false); }, wait - 200);
+      else if (b.throw) { vsh('ls', null, { force: true, hand: 1.2 }); sfx('pop'); wait = b.t || 1600; }
+      else if (b.stork) { vsh('els', null, { move: 'up', force: true }); sfx('bird'); wait = 2600; }
+      else if (b.film) {   // 회상: 세피아 + 자막 몽타주
+        document.body.classList.add('cine-sepia'); el.classList.add('memory');
+        const lines = b.film.map(f2 => f2.text); let j = 0;
+        const show = () => { if (done) return; if (j >= lines.length) { el.classList.remove('memory'); document.body.classList.remove('cine-sepia'); box.hidden = true; return; } box.hidden = false; box.classList.add('narr'); el.querySelector('.cs-name').textContent = ''; el.querySelector('.cs-text').textContent = J(lines[j++]); vsh(pick(['els', 'ls', 'back']), b.film[j - 1] && b.film[j - 1].face && c.cast[b.film[j - 1].face] ? b.film[j - 1].face : stage && stage.keys[0], { force: true, move: 'in' }); setTimeout(show, 1500); };
+        show(); sfx('piano'); wait = b.t || 600 + lines.length * 1500;
       }
-      else if (b.throw) { const [x, y] = scr(b.at || Object.keys(c.cast)[0]); for (let j = 0; j < 14; j++) setTimeout(() => { const t2 = document.createElement('div'); t2.className = 'cs-throw'; t2.textContent = pick(b.throw); const fromL = Math.random() < 0.5; t2.style.left = (fromL ? -40 : innerWidth + 40) + 'px'; t2.style.top = (innerHeight * (0.3 + Math.random() * 0.4)) + 'px'; t2.style.setProperty('--tx', (x - (fromL ? -40 : innerWidth + 40) + (Math.random() - 0.5) * 120) + 'px'); t2.style.setProperty('--ty', (y + 60 - parseFloat(t2.style.top)) + 'px'); fx.appendChild(t2); setTimeout(() => t2.remove(), 1300); if (j % 3 === 0) sfx('pop'); }, j * 130); stage && stage.shot('wide'); wait = b.t || 2600; }
-      else if (b.stork) {
-        const d = document.createElement('div'); d.className = 'cs-stork'; d.innerHTML = '<span class="bird">🦩</span><span class="pkg">📦</span>'; fx.appendChild(d); sfx('bird');
-        setTimeout(() => d.remove(), 3200); wait = 3000;
+      else if (b.searchlight) { document.body.classList.add('cine-night'); vsh('top', null, { force: true, move: 'still' }); sfx('drone'); wait = b.t || 2000; }
+      else if (b.gavel) { sfx('hammer'); if (b.gavel !== true) vsh('low', b.gavel, { force: true }); wait = 1400; }
+      else if (b.soul) { vsh('high', b.soul, { force: true, move: 'up', dur: 4 }); sfx('wind'); wait = 2200; }
+      else if (b.spark) { vsh('two', b.spark[0], { force: true, move: 'in', dur: 3 }); sfx('heartbeat'); wait = 1600; }
+      else if (b.smoke) { sfx('pop'); wait = 900; }
+      // ---- 연출 태그 → 영화 문법 ----
+      else if (b.cutin) {   // 클로즈업 + 천천히 밀고 들어가기 (눈만 보이는 컷 없음)
+        const k = b.cutin; if (c.cast[k]) vsh('cu', k, { force: true, move: 'in', dur: 4 });
+        if (b.text) { box.hidden = false; box.classList.add('narr'); el.querySelector('.cs-name').textContent = ''; el.querySelector('.cs-text').textContent = J(b.text); }
+        wait = b.t || 1800;
       }
-      else if (b.film) {
-        document.body.classList.add('cine-sepia');
-        over.innerHTML = `<div class="cs-film">${b.film.map((f2, j) => `<div class="fr" style="--d:${j * 0.5}s">${f2.face ? `<img src="${FM.Face.url(who(f2.face) || c.cast.A)}">` : ''}<span>${esc(f2.text)}</span></div>`).join('')}</div>`;
-        sfx('piano'); wait = b.t || 1400 + b.film.length * 900; setTimeout(() => { if (!done) { over.innerHTML = ''; document.body.classList.remove('cine-sepia'); } }, wait - 100);
+      else if (b.zoomOut) { vsh('els', null, { force: true, move: 'out', dur: 6 }); wait = b.t || 2800; }   // 달리 아웃 → 익스트림 롱
+      else if (b.slow) {   // 슬로모션: 동작 느리게 + 소리 빠짐
+        el.classList.add('slow'); stage && stage.timeScale(0.35); mute(b.slow === true ? 2600 : b.slow);
+        if (b.at) vsh('cu', b.at, { move: 'in', dur: 5 });
+        wait = b.slow === true ? 2600 : b.slow; setTimeout(() => { el.classList.remove('slow'); stage && stage.timeScale(1); }, wait);
       }
-      else if (b.searchlight) { over.innerHTML = '<div class="cs-search"></div>'; flash(); sfx('boom'); wait = b.t || 2000; setTimeout(() => { if (!done) over.innerHTML = ''; }, 3500); }
-      else if (b.gavel) { let n = 0; const tt = setInterval(() => { pop(fx, innerWidth * (0.35 + n * 0.15), innerHeight * 0.3, '🔨 탕!', 'big'); stage && stage.shake(0.6); sfx('hammer'); if (++n >= 3) clearInterval(tt); }, 450); if (stage && b.gavel !== true) stage.shot('low', b.gavel); wait = 1800; }
-      else if (b.soul) { const [x, y] = scr(b.soul); const d = document.createElement('div'); d.className = 'cs-soul'; d.textContent = '👻'; d.style.left = x + 'px'; d.style.top = (y + 55) + 'px'; fx.appendChild(d); setTimeout(() => d.remove(), 2600); stage && stage.shot('zoom', b.soul); sfx('drone'); wait = 2400; }
-      else if (b.spark) { const [x1, y1] = scr(b.spark[0]), [x2, y2] = scr(b.spark[1]); const d = document.createElement('div'); d.className = 'cs-spark'; d.style.left = ((x1 + x2) / 2) + 'px'; d.style.top = ((y1 + y2) / 2 + 40) + 'px'; d.textContent = '⚡'; fx.appendChild(d); setTimeout(() => d.remove(), 1500); flash(true); sfx('boom'); stage && stage.shot('wide'); wait = 1400; }
-      else if (b.smoke) { const [x, y] = b.at ? scr(b.at) : stage ? stage.localToScreen(0, 0.4, 0) : [innerWidth / 2, innerHeight / 2]; pop(fx, x, y + 60, '💨', 'big'); pop(fx, x + 40, y + 20, b.smoke === true ? '뿅!' : b.smoke, 'txt'); sfx('pop'); wait = 1300; }
-      // ---- 연출 태그 (연출·BGM 설계) ----
-      else if (b.cutin) {   // 컷인: 화면 가로로 인물 눈만 확대
-        const v = c.cast[b.cutin];
-        if (v) { over.innerHTML = `<div class="cs-cutin"><div class="ci-strip"><img src="${FM.Face.url(v)}"></div>${b.text ? `<b>${esc(J(b.text))}</b>` : ''}</div>`; flash(); sfx('boom'); }
-        wait = b.t || 1700; setTimeout(() => { if (!done) over.innerHTML = ''; }, wait - 80);
+      else if (b.silhouette !== undefined) { document.body.classList.toggle('cine-silhouette', !!b.silhouette); if (b.silhouette && c.cast[b.silhouette]) vsh('back', b.silhouette, { force: true }); wait = b.t || 900; }
+      else if (b.silence) {   // 침묵: 음악을 걷어내고 롱테이크
+        mute(b.silence === true ? 3000 : b.silence); box.hidden = true; lastSay = null;
+        if (stage && Math.random() < 0.6) vsh(pick(['ls', 'two', 'back']), stage.keys[0], { force: true, move: 'in', dur: 6 });
+        wait = b.silence === true ? 3000 : b.silence;
       }
-      else if (b.zoomOut) { if (stage) stage.shot('top', b.zoomOut === true ? Object.keys(c.cast)[0] : b.zoomOut); wait = b.t || 2600; }
-      else if (b.slow) {   // 슬로: 2배 느리게 + 소리 빠짐
-        el.classList.add('slow'); mute(b.slow === true ? 2400 : b.slow);
-        if (stage && b.at) stage.shot('zoom', b.at);
-        wait = b.slow === true ? 2400 : b.slow; setTimeout(() => el.classList.remove('slow'), wait);
-      }
-      else if (b.silhouette !== undefined) { document.body.classList.toggle('cine-silhouette', !!b.silhouette); if (b.silhouette && stage && c.cast[b.silhouette]) stage.shot('low', b.silhouette); wait = b.t || 900; }
-      else if (b.silence) { mute(b.silence === true ? 3000 : b.silence); sfx('wind'); box.hidden = true; wait = b.silence === true ? 3000 : b.silence; }
       else if (b.weather !== undefined) { weather(b.weather); wait = b.t || 600; }
-      else if (b.trans) { transition(b.trans); wait = 900; }
+      else if (b.trans) { transition(b.trans); wait = 1000; lastSay = null; }
       else if (b.bgm) { try { FM.Audio.play(b.bgm); } catch (e) { /* 무시 */ } wait = 10; }
       else if (b.outcome) { c.outcome = b.outcome; if (b.endText) c.endText = b.endText; wait = 10; }
       else if (b.wait) wait = b.wait;
       else if (b.sfx) { sfx(b.sfx); wait = 200; }
-      else if (b.fx) {
-        const at = scr(b.at);
-        if (b.fx === 'hearts' || b.fx === 'heart') { burst(fx, at[0], at[1], ['💕', '💖', '💗', '❤️'], 14); sfx('heart'); el.querySelector('.cs-glow').className = 'cs-glow pink on'; }
-        else if (b.fx === 'brokenHeart') { pop(fx, at[0], at[1] + 30, '💔', 'big'); stage && stage.shake(0.8); sfx('thud'); el.querySelector('.cs-glow').className = 'cs-glow blue on'; }
-        else if (b.fx === 'question') { pop(fx, at[0], at[1], '❓', 'big'); sfx('pop'); }
-        else if (b.fx === 'ring') { pop(fx, at[0], at[1], '💍', 'big'); burst(fx, at[0], at[1], ['✨', '✦'], 8); sfx('chime'); }
-        else if (b.fx === 'fireworks') { burst(fx, innerWidth / 2, innerHeight * 0.35, ['🎆', '🎇', '✨', '🎉'], 16); sfx('fireworks'); }
-        else if (b.fx === 'shock' || b.fx === 'gasp' || b.fx === 'flash') { flash(); el.classList.add('lines'); stage && stage.shake(1); sfx('boom'); }
-        else if (b.fx === 'sparkle' || b.fx === 'glow') { burst(fx, at[0], at[1], ['✨', '✦', '✧'], 10); sfx('twinkle'); }
-        else if (b.fx === 'glint') { pop(fx, at[0] + 10, at[1] + 40, '✨', 'emo'); sfx('twinkle'); }
-        else if (b.fx === 'sweat') { pop(fx, at[0] + 30, at[1] + 20, '💦', 'emo'); pop(fx, at[0] - 30, at[1] + 30, '💦', 'emo'); }
-        else if (b.fx === 'photo' || b.fx === 'camera') { flash(); sfx('camera'); }
-        else wait = 10;
-        if (wait > 10 && ['affair', 'fight', 'triangle', 'jealous', 'brawl'].includes(c.theme) && b.fx !== 'hearts') flash(true);
-        if (wait > 10) wait = 1400;
+      else if (b.fx) {   // 효과 → 카메라 · 빛으로 (이모지 없음)
+        const k = b.at && c.cast[b.at] ? b.at : null;
+        if (b.fx === 'hearts' || b.fx === 'heart') { el.classList.add('bloom'); setTimeout(() => el.classList.remove('bloom'), 2600); if (k) vsh('cu', k, { move: 'in', dur: 4 }); sfx('heartbeat'); wait = 1500; }
+        else if (b.fx === 'brokenHeart') { if (k) vsh('back', k, { force: true, move: 'out', dur: 5 }); wait = 1600; }
+        else if (b.fx === 'ring') { if (k) vsh('cu', k, { force: true, move: 'in', dur: 3 }); sfx('chime'); wait = 1500; }
+        else if (b.fx === 'fireworks') { vsh('els', null, { force: true, move: 'up' }); el.classList.add('bloom'); setTimeout(() => el.classList.remove('bloom'), 3000); sfx('fireworks'); wait = 2200; }
+        else if (b.fx === 'shock' || b.fx === 'gasp' || b.fx === 'flash') { if (k) vsh('cu', k, { force: true, move: 'still', hand: 0.8 }); sfx('heartbeat'); wait = 1100; }
+        else if (b.fx === 'photo' || b.fx === 'camera') { freeze(1400); wait = 1500; }   // 정지 화면
+        else wait = 10;   // sparkle · glint · sweat · question: 없앰
       } else wait = 10;
       adv = setTimeout(next, wait);
     };
@@ -904,9 +997,10 @@
     el.querySelector('.cs-auto input').onchange = e => { st().flags.autoCut = e.target.checked; };
     el.querySelector('.cs-auto').onclick = e => e.stopPropagation();
     el.onclick = () => { if (!el.classList.contains('started') || waiting) return; next(); };
-    try { FM.Audio.play(c.bgm || BGM_OF[c.theme] || 'romance'); } catch (e) { /* 무시 */ }
-    sfx(c.theme === 'breakup' || c.theme === 'divorce' || c.theme === 'runaway' ? 'piano' : ['affair', 'fight', 'triangle', 'brawl', 'scam', 'cult'].includes(c.theme) ? 'drone' : 'chime');
-    setTimeout(() => { el.classList.add('started'); el.querySelector('.cs-title').classList.add('gone'); if (c.trans) transition(c.trans); if (stage) stage.shot('wide'); setTimeout(() => { if (stage) stage.snap(); next(); }, 1500); }, 2300);
+    // 현장음이 먼저, 음악은 타이틀이 걷힐 때 (J컷)
+    setTimeout(() => { if (!done) try { FM.Audio.play(c.bgm || BGM_OF[c.theme] || 'romance'); FM.Audio.bgmFade && FM.Audio.bgmFade(0.35, 2.5, 0); } catch (e) { /* 무시 */ } }, 1600);
+    if (stage) stage.shot('els', null, { move: 'down', dur: 7, force: true });
+    setTimeout(() => { el.classList.add('started'); el.querySelector('.cs-title').classList.add('gone'); setTimeout(() => { if (done) return; if (stage) stage.snap(); next(); }, 2600); }, 2600);
   }
   Cut.play = play;
   Cut.fromLog = fromLog;

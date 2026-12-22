@@ -309,6 +309,7 @@
   const baseFromScene = Cut.fromScene;
   Cut.fromScene = function (sc) {
     const base = baseFromScene(sc);
+    return Object.values(base.cast || {}).some(v => v && v.id === P) ? base : null;   // 새 스토리: 주민끼리 장면은 연애 줄기(fate) 드라마가 대신 · 예전 B급 변형 없음
     if (!base) return null;
     try {
       if (base.theme === 'confess') { const cr = confessCrash(sc, base); if (cr) return cr; }
@@ -320,6 +321,7 @@
   };
   const baseFromLog = Cut.fromLog;
   Cut.fromLog = function (e) {
+    return null;   // 새 스토리: 기록으로 생기는 예전 장면(먼지 싸움 · 황새 · 삼각 분할)은 없음
     try {
       if (e && !e.secret && e.type === 'rel' && /말다툼|원수가 됐어요/.test(e.text)) {
         const [a, b] = (e.who || []).map(byId);
@@ -365,7 +367,7 @@
       if (A) { const aud = vs.filter(v => v !== A).sort(() => Math.random() - 0.5).slice(0, 3); if (aud.length >= 2) return Cut.enqueue(fashion(A, aud)); }
     }
   }
-  FM.bus.on('hour', h => { try { hourly(h); } catch (e) { console.error('vig hour', e); } });
+  // 새 스토리: 예전 사기 · 교단 · 패션쇼 · 가출 자동 장면 없음
   // 붕대 풀기
   FM.bus.on('hour', h => { if (h !== 6) return; const st = S(); if (!st) return; for (const v of st.villagers) if (v.status && v.status.bandageUntil && v.status.bandageUntil <= day()) { v.status.bandageUntil = null; if (v.status.hatOverride === 'headband') v.status.hatOverride = null; } });
 

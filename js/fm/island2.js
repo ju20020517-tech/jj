@@ -336,7 +336,7 @@
   function playEvent(id, force) {
     const f = EV[id]; if (!f) return false;
     const c = f(); if (!c) return false;
-    const x = st(); x.done[id] = (x.done[id] || 0) + 1; x.last = day();
+    const x = st(); x.done[id] = (x.done[id] || 0) + 1; x.last = day(); x.lastId = id;
     Cut.enqueue(c, force);
     return true;
   }

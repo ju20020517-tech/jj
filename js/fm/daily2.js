@@ -46,12 +46,7 @@
     c40: ['피아노 소품', 'triangle', 'piano', 76, 'ink'],
   };
   D2.TH = TH;
-  Cut.TRANS_EMO = Object.assign(Cut.TRANS_EMO || {}, {
-    heart: ['💖', '📱'], tarot: ['🃏', '🔮'], tea: ['🍵', '🍃'], bug: ['🐞', '🦋'], leaf: ['🍃', '🌱'], doll: ['🧸', '🎀'], pixel: ['👾', '🟪'], bread: ['🥐', '🍞'], note: ['🎵', '🎶'],
-    whistle: ['📣', '⭐'], yarn: ['🧶'], quill: ['🪶', '💌'], ball: ['⚽'], wood: ['🪵', '🔨'], glass: ['🍸', '✦'], book: ['📖', '🔖'], spray: ['🎨', '💥'], sprout: ['🌿', '🪴'], radio: ['📻', '🛰️'],
-    paint: ['🖌️', '🎨'], apple: ['🍎'], anchor: ['⚓', '🧭'], pill: ['💊', '🩹'], bird: ['🐦', '🍂'], sparkle: ['🕶️', '✨'], mic: ['📢', '🌶️'], star: ['⭐', '🎤'], cup: ['☕', '🧤'], zzz: ['💤', '🫧'],
-    tako: ['🐙', '🔥'], sword: ['🗡️', '🍃'], candy: ['🍬', '🎩'], gear: ['⚙️', '🐈'], chalk: ['✏️', '📏'], ink: ['🖤', '✒️'],
-  });
+
   // 세 가지 편곡: 밝은(일상 · 상호작용) / 느린(회상 · 고백 · 위기) / 단조(우울 맥스 · 흑화)
   function tracks() {
     const Au = FM.Audio; if (!Au || !Au.TRACKS) return;

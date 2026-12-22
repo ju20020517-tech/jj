@@ -165,9 +165,7 @@
       }
     }
     if (h === 7) morningEvents();
-    if (h === 11 && chance(0.18)) popupStore();
-    if (h === 13 && weekday() === 5) fleaMarket();
-    if (h === 20 && chance(0.12)) flashMob();
+    if (!Ev.AI_OFF) { if (h === 11 && chance(0.18)) popupStore(); if (h === 13 && weekday() === 5) fleaMarket(); if (h === 20 && chance(0.12)) flashMob(); }
     if (h === 12) st.weather.wind = st.weather.type === 'windy' ? 1 : rnd(0, 0.5);
   };
 
@@ -737,7 +735,7 @@
 
   const lastRun = {};
   Ev.AI_OFF = true;
-  const AI_KEEP = new Set(['kidsclub', 'mimic', 'newlywed', 'teaheal']);
+  const AI_KEEP = new Set([]);   // 새 스토리: 예전 엉뚱 AI 사건 전부 끔
   function rollEvents() {
     const st = S();
     const n = st.villagers.length;

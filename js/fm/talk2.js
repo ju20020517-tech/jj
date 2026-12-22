@@ -869,6 +869,7 @@
     if (v.child || v.balloon || v.status.hospital || (v.act && v.act.id === 'sleep') || (Sim.asleep && Sim.asleep(v, hour()) && v.loc === v.home) || !base.options.length) return base;
     const r = rel(v.id, P);
     if (r.greetDay !== day()) { r.greetDay = day(); pl().lastTalk[v.id] = day(); Soc.addFriend(v.id, P, D.FRIEND_TRIGGERS.greet.fp, D.FRIEND_TRIGGERS.greet.trust, '인사'); }
+    if (FM.NewLine) { const q = questOpts(v), all = Soc.talkOptions(v); return { text: base.text, norm: true, options: q.concat(all.filter(o => !q.some(x => x.id === o.id && x.arg === o.arg))) }; }   // 새 대사: 예전 의도 대화 없음
     const t = runIntent(v, chooseIntent(v));
     return { text: `${base.text} ${t.text}`, options: questOpts(v).concat(t.options || []) };
   };
@@ -900,7 +901,7 @@
     }
     if (c.lover === P) extra.push({ id: 'dateMenu', label: '💑 데이트 신청 (장소 약속)' });
     const m = Soc.marriageOf(v.id);
-    if (c.lover === P && ((m && m.marriage_stage === 'MARRIED') || c.r.status === 'MARRIED')) extra.push({ id: 'babyAsk', label: '👶 "우리 아기 갖자"' });
+    if (!FM.NewLine && c.lover === P && ((m && m.marriage_stage === 'MARRIED') || c.r.status === 'MARRIED')) extra.push({ id: 'babyAsk', label: '👶 "우리 아기 갖자"' });
     return extra.concat(out, [{ id: 'bye', label: '👋 잘 가' }]);
   };
   Soc.playerChoose = function (v, id, arg) {
@@ -924,7 +925,7 @@
   function choose(v, id, arg) {
     const m = mind(v);
     switch (id) {
-      case 'chat': case 'wMore': return runIntent(v, chooseIntent(v));
+      case 'chat': case 'wMore': if (FM.NewLine) return { text: FM.NewLine(v, false), options: Soc.talkOptions(v) }; return runIntent(v, chooseIntent(v));
       case 'w': { const pd = m.pending; if (!pd || !I[pd.intent]) return runIntent(v, chooseIntent(v)); return fin(v, I[pd.intent].on(v, arg, pd.data)); }
       case 'menu': return { text: sty(v, '응, 뭐 할까?'), options: Soc.talkOptions(v) };
       case 'news': return news(v);

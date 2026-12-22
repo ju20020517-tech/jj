@@ -1531,6 +1531,7 @@
     if (v.hunger > 85) return L.say(v, 'hungry');
     if (v.coins <= 0) return L.say(v, 'poor');
     const pt = partnerOf(v.id);
+    if (FM.NewLine && v.castId) return FM.NewLine(v, r.greetDay !== day());
     if (pt === P) { const m = marriageOf(v.id); if (m && inH(hour(), 6, 10)) return L.MAIN_LIFE[v.keys.L1].morning; return L.sty(v, `${r.nickname[P] || pl().name}, 보고 싶었어`); }
     if (v.pattern === 'B' && inH(hour(), 14, 18)) return L.say(v, 'coachJog', {}, true);
     if (v.pattern === 'C') return L.say(v, 'waterGrumble', {}, true);
