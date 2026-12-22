@@ -391,7 +391,7 @@
       if (!list.length) continue;
       const tr = new THREE.InstancedMesh(k === 'palm' ? palmG : trunkG, k === 'palm' ? AC.tm('bark', 0xc9a070) : barkM, list.length);
       list.forEach((t, i) => { p.set(t.x, T.height(t.x, t.z) - 0.1, t.z); q.setFromEuler(new THREE.Euler(0, t.x * 3, k === 'palm' ? 0.12 : 0)); sc.set(t.s, t.s * (k === 'palm' ? 2.2 : k === 'pine' ? 1.0 : 1), t.s); m4.compose(p, q, sc); tr.setMatrixAt(i, m4); });
-      tr.castShadow = true; tr.receiveShadow = true; scene.add(tr);
+      tr.castShadow = true; tr.receiveShadow = true; tr.userData.tree = true; scene.add(tr);
     }
     const leafM = c => sway(AC.tm('leaf', 0xffffff).clone(), 0.035, 'leafsway');
     // 잎: 둥근 나무 = 몽글몽글 구름, 삼나무 = 가장자리가 물결치는 층층 원뿔
@@ -406,7 +406,7 @@
     for (const [k, list] of Object.entries(kinds)) {
       if (!list.length) continue;
       const def = leafDefs[k];
-      const inst = new THREE.InstancedMesh(def.geo, leafM(def.col), list.length * def.parts.length);
+      const inst = new THREE.InstancedMesh(def.geo, leafM(def.col), list.length * def.parts.length); inst.userData.tree = true;
       let i = 0;
       for (const t of list) {
         const y0 = T.height(t.x, t.z);
@@ -430,7 +430,7 @@
       scene.add(inst);
     }
     if (fruits.length) {
-      const fi = new THREE.InstancedMesh(new THREE.SphereGeometry(0.2, 7, 5), H.mat(0xffffff), fruits.length);
+      const fi = new THREE.InstancedMesh(new THREE.SphereGeometry(0.2, 7, 5), H.mat(0xffffff), fruits.length); fi.userData.tree = true;
       fruits.forEach(([x, y, z, c], i) => { m4.makeTranslation(x, y, z); fi.setMatrixAt(i, m4); fi.setColorAt(i, col.set(c)); });
       fi.castShadow = false; scene.add(fi);
     }

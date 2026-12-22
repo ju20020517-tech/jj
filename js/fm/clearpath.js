@@ -1,7 +1,8 @@
 /* =========================================================
  *  주민 길 정리 · 파묻힘 없애기
- *   ① 주민이 다니는 길(길 찾기 그래프의 선) 위에 놓인 작은 소품(나무 · 화분 · 가로등 · 자판기 …)을 치움
- *      — 정적 묶음으로 합치기(bake) 전에 상자 크기로 판단, 인스턴스(나무 · 덤불)는 그 하나만 숨김, 충돌 상자도 같이 지움
+ *   ① 주민이 다니는 길(길 찾기 그래프의 선) 위에 놓인 작은 소품(화분 · 가로등 · 자판기 · 덤불 …)을 치움
+ *      — 정적 묶음으로 합치기(bake) 전에 상자 크기로 판단, 덤불 인스턴스는 그 하나만 숨김, 충돌 상자도 같이 지움
+ *      — 나무는 하나도 안 치움 (줄기 충돌로 주민이 돌아감)
  *   ② 무대 · 단 위 자리는 그 높이를 발 딛는 높이로 등록 (버스킹 무대에서 다리가 바닥에 묻히던 문제)
  *   ③ 덤불 · 화분 같은 사물과 겹치는 자리는 가까운 빈자리로 옮김
  *   ④ 서 있는 주민이 건물 · 사물 안에 들어가 있으면 바깥으로 밀어냄
@@ -93,7 +94,7 @@
   function clearScene(scene) {
     scene.updateMatrixWorld(true);
     scene.traverse(o => {
-      if (!o.isInstancedMesh || (o.userData && (o.userData.entity || o.userData.keep))) return;
+      if (!o.isInstancedMesh || (o.userData && (o.userData.entity || o.userData.keep || o.userData.tree))) return;   // 나무(줄기 · 잎 · 열매)는 그대로 — 주민은 줄기 충돌로 돌아감
       const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const bb = g.boundingBox; let n = 0;
       for (let i = 0; i < o.count; i++) {
         o.getMatrixAt(i, m4); m4.premultiply(o.matrixWorld); m4.decompose(pos, q, scl); if (scl.x === 0) continue;

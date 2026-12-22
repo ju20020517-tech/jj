@@ -172,7 +172,7 @@
   // 길을 막던 소품을 치운 자리의 작은 충돌 상자 지우기
   function dropSolids(x, z, r) {
     let n = 0;
-    for (let i = SMALL.length - 1; i >= 0; i--) { const s = SMALL[i]; if (Math.hypot(s.x - x, s.z - z) < r) { SMALL.splice(i, 1); n++; for (const a of GRID.values()) { const k = a.indexOf(s); if (k >= 0) a.splice(k, 1); } } }
+    for (let i = SMALL.length - 1; i >= 0; i--) { const s = SMALL[i]; if (s.id !== 'tree' && Math.hypot(s.x - x, s.z - z) < r) { SMALL.splice(i, 1); n++; for (const a of GRID.values()) { const k = a.indexOf(s); if (k >= 0) a.splice(k, 1); } } }
     return n;
   }
   function smallSolidAt(x, z, pad = 0.3) {
