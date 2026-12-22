@@ -731,7 +731,7 @@
     if (d.hidden || d.dataset.npc !== '1' || !$('#vnBox')) skeleton(d);
     d.hidden = false; d.dataset.npc = '1'; document.body.classList.add('vn-on');
     cur.opts = opts;
-    $('#vnName').innerHTML = `<b>${esc(s.name)}</b><small>${esc(TITLE[s.role] || '직원')}</small>`;
+    { const t = TITLE[s.role] || '직원'; $('#vnName').innerHTML = `<b>${esc(s.name)}</b>${t === s.name ? '' : `<small>${esc(t)}</small>`}`; }   // 이름과 직책이 같으면 한 번만
     $('#vnMeta').innerHTML = `<span class="tag">${esc(placeName(s.loc) || '')}</span><span class="tag">🪙 ${Math.floor(S().player.coins).toLocaleString()}</span>`;
     const e = emo || (FM.Portrait ? FM.Portrait.emotionOf(text, s) : 'calm');
     s.talkPose = FM.Portrait && (FM.Portrait.FACE[e] || FM.Portrait.FACE.calm).pose;
