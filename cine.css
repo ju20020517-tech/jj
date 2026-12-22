@@ -107,3 +107,12 @@ body:has(#cutscene.freeze) #game { filter: grayscale(.85) contrast(1.1) !importa
 #cutscene.slow .cs-tint { display: none; }
 #cutscene .amb.rain { opacity: .5; width: 1px; }
 #cutscene .cs-box[hidden], #cutscene .cs-end[hidden] { display: none !important; }
+
+/* 대사 = 작은 크림색 알약 창 + 주민 색 이름표 (해설 · 속마음은 위의 자막 그대로) */
+#cutscene .cs-box:not(.narr):not(.b-thought) { width: min(58%, 560px) !important; min-width: min(300px, 88vw); padding: .85em 1.6em .8em !important; background: #fffaf0 !important; border-radius: 999px !important;
+  box-shadow: 0 3px 10px rgba(60, 40, 25, .2) !important; color: #6a523f !important; bottom: calc(var(--bar) + 2vh) !important; }
+#cutscene .cs-box:not(.narr):not(.b-thought) .cs-name { position: absolute; left: 1.6em; top: -.8em; margin: 0 !important; font: 12px/1 'Jua', sans-serif !important; letter-spacing: 0; color: #fff !important; opacity: 1;
+  background: var(--nc, #c9b49a) !important; border-radius: 999px !important; padding: .45em .9em .35em !important; text-shadow: none; box-shadow: 0 1px 3px rgba(60, 40, 25, .18) !important; }
+#cutscene .cs-box:not(.narr):not(.b-thought) .cs-text { font: 500 clamp(14px, 1.7vw, 17px)/1.5 'Sunflower', 'Gowun Dodum', sans-serif !important; color: #6a523f !important; text-shadow: none !important; font-style: normal; opacity: 1 !important; }
+#cutscene .cs-box.b-small:not(.narr):not(.b-thought) .cs-text { font-size: clamp(13px, 1.5vw, 15.5px) !important; color: #8a6e58 !important; }
+@media (max-width: 700px) { #cutscene .cs-box:not(.narr):not(.b-thought) { width: 86vw !important; padding: .7em 1.2em .65em !important; border-radius: 22px !important; } }

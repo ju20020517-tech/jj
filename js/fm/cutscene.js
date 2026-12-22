@@ -842,13 +842,22 @@
       try { const a0 = FM.Audio.bgmFade && FM.Audio.bgmFade(0.12, 3); } catch (e) { /* 무시 */ }
       adv = setTimeout(finish, c.preview ? 7500 : 5600);
     };
+    // 이름표 색 — 주민마다 하나 (부드러운 파스텔)
+    const NAME_PAL = ['#e9a0a8', '#7cc4b8', '#86a9e6', '#9cc77a', '#e8b06a', '#b6a0e0', '#e79a7a', '#6fb6d6', '#d7a3c9', '#a9b86a', '#e0c060', '#8fa6c8'];
+    const nameColor = v => { if (!v) return '#c9b49a'; if (v.id === P) return '#f0a070'; const k = String(v.castId || v.id); let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return NAME_PAL[h % NAME_PAL.length]; };
     const talkBox = (name, faceHtml, text, hot, pitch, speaker) => {
       full = noEmo(J(text));
       box.hidden = false; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
       box.classList.toggle('hot', !!hot); box.classList.toggle('narr', !name);
       el.querySelector('.cs-face').innerHTML = '';
       el.querySelector('.cs-name').textContent = name || '';
-      el.querySelector('.cs-text').textContent = full;
+      box.style.setProperty('--nc', nameColor(speaker));
+      const tEl = el.querySelector('.cs-text');
+      if (Cut._tw) { clearInterval(Cut._tw); Cut._tw = null; }
+      if (name && !box.classList.contains('b-thought')) {   // 대사: 한 자씩
+        let q = 0; tEl.textContent = '';
+        Cut._tw = setInterval(() => { q += 1; tEl.textContent = full.slice(0, q); if (q >= full.length) { clearInterval(Cut._tw); Cut._tw = null; } }, 34);
+      } else tEl.textContent = full;
       // 목소리는 첫 몇 음절만 작게 (자막은 한 번에)
       if (speaker && FM.Voice) { const n = Math.min(6, full.length); let k = 0; typing = setInterval(() => { if (k >= n) { clearInterval(typing); typing = null; if (stage) stage.talk(null, false); return; } if (full[k] !== ' ') FM.Voice.blip(speaker, full[k], pitch || 1); k++; }, 70); }
       else if (stage) stage.talk(null, false);
