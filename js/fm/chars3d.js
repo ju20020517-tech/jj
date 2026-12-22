@@ -17,6 +17,10 @@
   // ---------------------------------------------------------
   // 드레스코드 → look 변형
   // ---------------------------------------------------------
+  // 우산 (공유 지오메트리 · 색별 재질)
+  const UMB_G = { can: new THREE.SphereGeometry(0.66, 16, 8, 0, Math.PI * 2, 0, Math.PI / 3.2), stick: new THREE.CylinderGeometry(0.02, 0.02, 1.5, 6), tip: new THREE.SphereGeometry(0.035, 6, 4) };
+  const UMB_M = { stick: new THREE.MeshLambertMaterial({ color: 0x5b3b2b }) }, umbMs = {};
+  const umbMat = c => umbMs[c] || (umbMs[c] = new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide, transparent: true, opacity: 0.88 }));
   function outfitLook(e) {
     let base = ISLE.normalizeLook(e.look || {});
     // 동물 외형은 옷을 갈아입히기 전에 사람으로 한 번만 바꿈 → 옷차림이 바뀌어도 얼굴 · 머리는 그대로
@@ -59,6 +63,12 @@
     if (st.hatGone) l.hat = 'none';
     if (st.hair === 'neon' && l.species === 'human') l.hair = 0x39ff14;
     if (st.hair === 'shaved' && l.species === 'human') { l.hair = l.skin; l.hat = 'none'; l.hairStyle = 'short'; }
+    // 플레이어가 선물한 소품을 하고 다님 (선글라스 · 목걸이) — 특별한 옷차림(수영복 · 웨딩 등)일 땐 빼기
+    const gw = e.giftWear;
+    if (gw && !['swim', 'bride', 'groom', 'tux', 'space', 'diving'].includes(o)) {
+      if (gw.glasses) l.glasses = gw.glasses;
+      if (gw.acc && (!l.acc || l.acc === 'none' || l.acc === 'scarf')) { l.acc = gw.acc; if (gw.accColor != null) l.accColor = gw.accColor; }
+    }
     return l;
   }
   Ch.outfitLook = outfitLook;
@@ -157,7 +167,7 @@
   // ---------------------------------------------------------
   function modelKey(e) {
     const s = e.status || {};
-    return JSON.stringify([e.look, e.outfit, s.hatOverride, s.hatGone, s.hair, !!s.tanUntil, s.tanShape, !!s.grassUntil, !!s.hardhat, e.child && e.child.stage, e.act && e.act.id === 'sleep', e.coupleHue, e.status && e.status.tube]);
+    return JSON.stringify([e.look, e.outfit, e.giftWear && [e.giftWear.glasses, e.giftWear.acc], s.hatOverride, s.hatGone, s.hair, !!s.tanUntil, s.tanShape, !!s.grassUntil, !!s.hardhat, e.child && e.child.stage, e.act && e.act.id === 'sleep', e.coupleHue, e.status && e.status.tube]);
   }
   function build(e) {
     const look = outfitLook(e);
@@ -246,6 +256,18 @@
       let prop = e.prop || null;
       if (!prop && e.status && e.status.mimicProp && e.child) prop = e.status.mimicProp === 'dumbbell' ? 'kid_dumbbell' : e.status.mimicProp;
       setProp(m, prop);
+      // 비 오는 날 우산 (머리 위로 받쳐 듦)
+      const uc = e.umb || null;
+      if (uc !== (m.umbC || null)) {
+        if (m.umbO) { r.remove(m.umbO); m.umbO = null; }
+        m.umbC = uc;
+        if (uc) { const u = new THREE.Group(), mt = umbMat(uc);
+          const can = new THREE.Mesh(UMB_G.can, mt); can.position.y = 2.05; u.add(can);
+          const stick = new THREE.Mesh(UMB_G.stick, UMB_M.stick); stick.position.y = 1.55; u.add(stick);
+          const tip = new THREE.Mesh(UMB_G.tip, UMB_M.stick); tip.position.y = 2.34; u.add(tip);
+          u.position.set(0.22, 0, 0.06); u.rotation.z = -0.1; r.add(u); m.umbO = u; }
+      }
+      if (m.umbO) { c.armR.rotation.x = -1.1; c.armR.rotation.z = 0.25; }
       // 손잡기
       if (e.hand) { c.armR.rotation.z = 0.4; c.armR.rotation.x = -0.3; }
       // 풍선
