@@ -136,12 +136,14 @@
     cave_in: [f('k9_celestial_rug', 0, -1), f('k23_crystal_cluster', -5, -4.1), f('k23_crystal_cluster', 5, -4.2), f('k23_crystal_cluster', -5.3, -0.4), f('k23_crystal_cluster', 5.3, 3.6),
       f('k9_orb_lamp', -3.5, -4.1), f('k9_orb_lamp', 3.5, -4.1), f('k5_star_glow_lamp', -5, 1.6), f('k5_star_glow_lamp', 5, 1.4), f('k_lava_lamp', -1.5, -4.3), f('k_lava_lamp', 1.5, -4.3),
       f('k23_tide_pool', 3.0, 1.2), f('k20j_mushrooms', -5.3, 3.9), f('k20j_mushrooms', 4.6, -1.8), f('k5_moss_bed', -2.8, 3.6), f('k23_net_rope', 1.2, 4.0), f('bench_long', 0, 2.4)],
-    // 13×9 · 천장 4m 햇살 아트리움: 왼쪽 통유리 정원창 + 큰 화분들, 뒷벽 큰 그림, 오른쪽 붙박이 책장 + 복층(아래 빨래 코너)
+    // 9×7 · 천장 3.4m 작은 햇살 아트리움: 왼쪽 통유리 정원창 + 화분, 뒷벽 우편함 · 그림, 오른쪽 복층(아래 빨래 코너) · 책장
     ug_lobby: [
-      f('k3_bird_paradise', -4.9, -3.7), f('plant_monstera', -6.0, -2.4), f('k9_plant_shelf', -6.05, -0.3, 90), f('k_plant_trio', -5.9, 1.5), f('k3_bird_paradise', 0.9, -3.85), f('plant_monstera', 2.4, -3.8), f('k_yucca', 3.4, -0.9), f('k8_ivy_planter', -0.6, -3.95),
-      f('k10_leather_armchair', -3.7, -0.9, 60), f('k10_reading_lamp_table', -4.3, -1.9),
-      f('k3_cream_bookshelf', 6.05, 0.4, -90), f('k3_cream_bookshelf', 6.05, 1.8, -90), f('k10_rocking_chair', 4.7, 1.3, -100), f('k_rug_beige', 4.8, 1.4), f('k10_cactus_table', 5.6, 2.9), f('k_plant_trio', 3.4, 3.7), f('bench_long', 0.3, -1.0), f('plant_monstera', -2.2, 3.7),
-      f('k23_mail_wall', -3.4, -4.38), f('k11_umbrella_stand', 2.0, 3.95)],
+      f('k3_bird_paradise', -3.75, -2.85), f('k9_plant_shelf', -4.05, -1.1, 90), f('plant_monstera', -3.95, 0.7), f('k_plant_trio', -3.9, 1.7),
+      f('k10_leather_armchair', -2.5, -0.4, 60), f('k10_reading_lamp_table', -2.6, -1.6),
+      f('k23_mail_wall', -1.7, -3.38), f('k8_ivy_planter', 0.7, -3.05), f('k_yucca', 1.75, -3.05),
+      f('bench_long', 0.5, -0.9),
+      f('k3_cream_bookshelf', 4.05, -0.6, -90), f('k3_cream_bookshelf', 4.05, 0.8, -90), f('k_rug_beige', 2.9, 0.7), f('k10_rocking_chair', 2.9, 0.8, -100), f('k10_cactus_table', 4.0, 2.3),
+      f('k_plant_trio', 2.5, 2.75), f('plant_monstera', -1.2, 2.75), f('k11_umbrella_stand', 1.5, 2.95)],
   };
   for (const [id, furn] of Object.entries(FILL)) if (INT[id]) {
     const ok = furn.filter(x => FM.FURN[x.type]);
