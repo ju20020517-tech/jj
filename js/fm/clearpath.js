@@ -186,8 +186,25 @@
   }
 
   let ready = false;
+  // ⓪ 길 위 · 길가에 걸친 꽃덤불(잎 덤불 + 꽃 + 자갈 테두리) 무리는 통째로 빼기 (그 앞 '꽃 보기' 자리도 같이)
+  function dropFlowerBeds() {
+    const D = FM.DECOR; if (!D || !D.flowers) return;
+    const MAIN = new Set(['c_s|s_n', 's_n|s_mid', 's_mid|s_deck']);
+    const rs = M.E.map(([a, b]) => { const A = M.N[a], B = M.N[b]; return [A[0], A[1], B[0], B[1], MAIN.has(a + '|' + b) || MAIN.has(b + '|' + a) ? 4.6 : 1.9]; });
+    const onRoad = (x, z, r) => rs.some(([ax, az, bx, bz, w]) => { const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)); return Math.hypot(ax + dx * t - x, az + dz * t - z) < w + r + 0.8; });
+    const plaza = (x, z, r) => Math.hypot(x, z - 10) < 16 + r;
+    const SP = (FM.Sim && FM.Sim.SPOTS) || [];
+    for (let i = D.flowers.length - 1; i >= 0; i--) {
+      const f = D.flowers[i]; if (!onRoad(f.x, f.z, f.r) && !plaza(f.x, f.z, f.r)) continue;
+      D.flowers.splice(i, 1); stat.beds = (stat.beds || 0) + 1;
+      for (let j = SP.length - 1; j >= 0; j--) { const q = SP[j]; if (!q.place && q.tags && q.tags[0] === 'flowers' && Math.abs(q.x - (f.x + f.r + 0.5)) < 0.01 && Math.abs(q.z - f.z) < 0.01 && !q.occ) SP.splice(j, 1); }
+      T.dropSolids(f.x, f.z, f.r + 0.3);
+    }
+  }
+
   const oBuild = FM.W && FM.W.build;
   if (oBuild) FM.W.build = function (scene) {
+    try { dropFlowerBeds(); } catch (e) { console.warn('flowerbeds', e); }
     stages();
     const r = oBuild.apply(this, arguments);
     const after = () => { try { clearScene(scene); decks(scene); fixSpots(scene); ready = true; } catch (e) { console.error('clearpath', e); } };
