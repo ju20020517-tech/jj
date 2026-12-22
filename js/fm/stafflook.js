@@ -70,7 +70,12 @@
     if (m && YATAI[m[1]]) { const [g, sk, h, e, o] = YATAI[m[1]]; const c = (s.look && s.look.shirt) || 0xd8282a; return P(g, sk, h, e, Object.assign(g === 'F' ? { top: 'kimono', shirt: c, shirt2: WHITE, bottom: 'longskirt', pants: c } : { top: 'jacket', shirt: c, shirt2: WHITE, bottom: 'pants', pants: 0x2a2a3a, hat: ['takoyaki', 'yakisoba'].includes(m[1]) ? 'bandana' : 'none', hatColor: WHITE }, { shoeType: 'sneaker' }, o || {})); }   // 남자는 핫피(재킷), 여자는 유카타
     return null;
   }
+  // 주민 직업과 겹치거나 해 주는 일이 없는 직원은 뺌 (가게 물건 · 기능은 주민이나 노점 · 다른 직원이 그대로 맡음)
+  //  사진관(c10 · c27) · 공방 목공소(c17) · 오락실(c07 · c09) · 천문대(c03) · 선장(c26) · 텃밭(c06) · 스카이라운지(c19) · 학교(c39) · 반점(c36) · 타코야키 노점(c35)
+  //  초밥집 점원(셰프가 있음)
+  const REMOVE = ['s_photo', 's_carpenter', 's_arcade', 's_astro', 's_captain', 's_farmer', 's_waiter', 's_teacher', 's_pub', 's_pub_w', 's_sushi_w', 's_yatai_takoyaki'];
   function apply() {
+    const E = FM.Ev; if (E.staff) for (let i = E.staff.length - 1; i >= 0; i--) if (REMOVE.includes(E.staff[i].id)) E.staff.splice(i, 1);   // 같은 배열을 다른 곳에서 들고 있을 수 있어 제자리에서 뺌
     for (const s of FM.Ev.staff || []) {
       if (s._lookFixed) continue;
       const L = lookFor(s);
