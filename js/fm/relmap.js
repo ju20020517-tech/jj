@@ -291,28 +291,36 @@
       + (e.torn === day() && hi ? `<text x="${mx}" y="${my - 6}" text-anchor="middle" font-size="12">✂️</text>` : '');
   }
   function mapHtml() {
-    const m = st(), vs = V(), n = vs.length, R = 178, cx = 210, cy = 205;
+    const m = st(), vs = V(), cx = 210, cy = 210;
     const pos = {};
-    vs.forEach((v, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2; pos[v.id] = [cx + Math.cos(a) * R, cy + Math.sin(a) * R]; });
+    // 아는 주민은 안쪽 고리(얼굴), 아직 모르는 주민은 바깥 고리(작은 실루엣)
+    const met = vs.filter(v => m.all || m.met[v.id]), unk = vs.filter(v => !(m.all || m.met[v.id]));
+    const R1 = unk.length ? Math.max(92, Math.min(150, 70 + met.length * 7)) : Math.max(110, Math.min(178, 80 + met.length * 5)), R2 = 192;
+    met.forEach((v, i) => { const a = i / met.length * Math.PI * 2 - Math.PI / 2; pos[v.id] = [cx + Math.cos(a) * R1, cy + Math.sin(a) * R1]; });
+    unk.forEach((v, i) => { const a = (i + 0.5) / unk.length * Math.PI * 2 - Math.PI / 2; pos[v.id] = [cx + Math.cos(a) * R2, cy + Math.sin(a) * R2]; });
     const E = m.all ? allEdges() : edges();
     const hi = e => sel && (e.a === sel || e.b === sel);
     const lines = E.filter(e => !hi(e)).concat(E.filter(hi)).map(e => lineSvg(pos[e.a][0], pos[e.a][1], pos[e.b][0], pos[e.b][1], e.e, hi(e))).join('');
-    const nodes = vs.map(v => {
-      const [x, y] = pos[v.id]; const met = m.all || m.met[v.id];
-      const on = sel === v.id;
+    const PAL = ['#ffd3df', '#d9e4ff', '#fff0b3', '#d9f2df', '#e6dcfb', '#ffe0cc'];
+    const nodes = met.map((v, i) => {
+      const [x, y] = pos[v.id]; const on = sel === v.id, r = on ? 21 : met.length > 24 ? 14 : 17;
       return `<g class="rm-n${on ? ' on' : ''}" data-v="${v.id}" style="cursor:pointer">
-        <circle cx="${x}" cy="${y}" r="${on ? 17 : 14}" fill="${met ? '#fffaf0' : '#d9d2c4'}" stroke="${on ? '#e0894f' : '#c9b99a'}" stroke-width="${on ? 3 : 1.5}"/>
-        ${met ? `<image href="${face(v)}" x="${x - 13}" y="${y - 13}" width="26" height="26" clip-path="url(#rmClip)"/>` : `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" fill="#a39a8a">?</text>`}
-        <text x="${x}" y="${y + (y > cy ? 27 : -19)}" text-anchor="middle" font-size="8.5" fill="#6d6253" font-weight="700">${met ? esc(v.name) : ''}</text></g>`;
+        <circle cx="${x}" cy="${y}" r="${r + 2.5}" fill="#fff" stroke="${on ? '#ff9a7a' : PAL[i % PAL.length]}" stroke-width="${on ? 3.5 : 3}"/>
+        <image href="${face(v)}" x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" clip-path="url(#rmClip)"/>
+        <text x="${x}" y="${y + r + 14}" text-anchor="middle" font-size="10" fill="#6a523f" stroke="#fffaf3" stroke-width="3" paint-order="stroke" font-family="Jua, sans-serif">${esc(v.name)}</text></g>`;
+    }).join('') + unk.map(v => {
+      const [x, y] = pos[v.id];
+      return `<g class="rm-n unk" data-v="${v.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="7.5" fill="#f3e9dc" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="${y - 1.6}" r="2.2" fill="#d6c6b2"/><path d="M${x - 3.6},${y + 4.2} q3.6,-5 7.2,0" fill="#d6c6b2"/></g>`;
     }).join('');
+    const pl = S().player, meImg = pl && FM.Face && FM.Face.url ? (() => { try { return FM.Face.url(pl); } catch (e) { return ''; } })() : '';
     const p = progress();
-    const svg = `<svg class="rm-svg" viewBox="0 0 420 420" role="img" aria-label="관계도"><defs><clipPath id="rmClip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>${lines}<g class="rm-me"><circle cx="${cx}" cy="${cy}" r="20" fill="#fff4dc" stroke="#e0a85f" stroke-width="2"/><text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="17">🧑</text></g>${nodes}</svg>`;
+    const svg = `<svg class="rm-svg" viewBox="0 0 420 420" role="img" aria-label="관계도"><defs><clipPath id="rmClip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>${lines}${met.length ? `<circle cx="${cx}" cy="${cy}" r="${R1}" fill="none" stroke="#f6e2d4" stroke-width="1.5" stroke-dasharray="3 6"/>` : ""}<g class="rm-me"><circle cx="${cx}" cy="${cy}" r="27" fill="#fff" stroke="#a9dcf2" stroke-width="4"/>${meImg ? `<image href="${meImg}" x="${cx - 24}" y="${cy - 24}" width="48" height="48" clip-path="url(#rmClip)"/>` : ''}<text x="${cx}" y="${cy + 44}" text-anchor="middle" font-size="11" fill="#5d8fb0" stroke="#fffaf3" stroke-width="3" paint-order="stroke" font-family="Jua, sans-serif">나</text></g>${nodes}</svg>`;
     const marks = REWARD.map(([n]) => `<i style="left:${n}%" class="${m.reward[n] ? 'got' : ''}" title="${n}%"></i>`).join('');
     return `<div class="rm-top"><div class="rm-pct"><b>${m.all ? '전부 보기' : p.pct + '%'}</b><small>${m.all ? '신의 툴 — 완성률 보상 없음' : `알아낸 관계 ${p.got} / ${p.tot}`}</small></div>
         <div class="rm-bar"><span style="width:${m.all ? 100 : p.pct}%"></span>${marks}</div></div>
       <div class="rm-wrap">${svg}</div>
       <div class="rm-leg">${['friend', 'best', 'awk', 'foe', 'rival', 'love', 'crush', 'affair', 'key'].filter(k => KIND[k]).map(k => `<span><svg width="22" height="8"><line x1="1" y1="4" x2="21" y2="4" stroke="${KIND[k].c}" stroke-width="${Math.min(4, KIND[k].w)}" ${KIND[k].dash ? `stroke-dasharray="${KIND[k].dash}"` : ''}/></svg>${KIND[k].mid || ''}${KIND[k].name}</span>`).join('')}<span><svg width="22" height="8"><line x1="1" y1="4" x2="21" y2="4" stroke="#b9b2a6" stroke-width="1.4" stroke-dasharray="2 4"/></svg>?·추측</span></div>
-      ${sel ? detail(sel) : `<p class="rm-tip">얼굴을 누르면 그 주민에 대해 아는 것만 보여요. 같이 있는 모습을 서로 다른 날 다섯 번 보거나, 친구에게 물어보거나, 드라마를 보면 선이 이어져요.</p>`}`;
+      ${sel ? detail(sel) : `<p class="rm-tip">얼굴을 누르면 그 주민에 대해 아는 것만 보여요. 같이 있는 모습을 서로 다른 날 다섯 번 보거나, 친구에게 물어보거나, 장면을 보면 선이 이어져요.</p>`}`;
   }
   const LV = ['?', '추측', '확인', '자세히'];
   function detail(id) {
@@ -348,7 +356,7 @@
   function paint(body) {
     if (!body) return;
     const n = FM.Rumor ? FM.Rumor.book().filter(r => (r.at || 0) > (S().rumorSeen || 0)).length : 0;
-    body.innerHTML = `<div class="rm"><div class="rm-tabs"><button data-tab="map" class="${tab === 'map' ? 'on' : ''}">🕸️ 관계도</button><button data-tab="rum" class="${tab === 'rum' ? 'on' : ''}">🗞️ 소문${n && tab !== 'rum' ? ` <i>${n}</i>` : ''}</button></div>${tab === 'map' ? mapHtml() : rumorHtml()}</div>`;
+    body.innerHTML = `<div class="rm"><div class="nb-seg rm-tabs"><button data-tab="map" class="${tab === 'map' ? 'on' : ''}">관계도</button><button data-tab="rum" class="${tab === 'rum' ? 'on' : ''}">들은 소문${n && tab !== 'rum' ? ` <i>${n}</i>` : ''}</button></div>${tab === 'map' ? mapHtml() : rumorHtml()}</div>`;
     if (tab === 'rum') { S().rumorSeen = S().time; const b = document.getElementById('rumorBadge'); if (b) b.dataset.badge = ''; }
     body.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; sel = null; edit = null; paint(body); });
     body.querySelectorAll('.rm-n').forEach(g => g.onclick = () => { sel = sel === g.dataset.v ? null : g.dataset.v; edit = null; paint(body); });
@@ -366,9 +374,9 @@
     if (!st()) return;
     tab = 'map'; sel = id && byId(id) && !byId(id).child && id !== P ? id : null; edit = null;
     reward();
-    UI.modal('🕸️ 관계도', '', paint, true);
+    UI.modal('관계도', '', b => { const md = b.closest('.md'); if (md) md.classList.add('k-sheet', 'k-rel'); paint(b); }, true);
   };
-  RM.openRumors = function () { tab = 'rum'; sel = null; UI.modal('🕸️ 관계도', '', paint, true); };
+  RM.openRumors = function () { tab = 'rum'; sel = null; UI.modal('관계도', '', b => { const md = b.closest('.md'); if (md) md.classList.add('k-sheet', 'k-rel'); paint(b); }, true); };
   // 예전 관계도(전부 보이는 것)를 대신함
   if (FM.Drama) { FM.Drama.openMapGod = FM.Drama.openMapAll; FM.Drama.openMap = id => RM.open(id); FM.Drama.openMapAll = () => RM.open(); }
 

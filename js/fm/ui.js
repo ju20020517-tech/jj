@@ -600,7 +600,7 @@
       <li>🏢 시티 타워 20개 창문: 💭고민 · 🟢손님 · 💤수면(꿈 훔쳐보기) · 🔥싸움 · 💖고백 결심</li>
       <li>🚆 파도역에서 동·서·남·북 지구로 기차 이동 · 북쪽 고지대는 계단 → 구름다리로만 걸어갈 수 있어요</li>
       <li>💐 플레이어 연애: 호감도 80 + 설렘 70 이상일 때 '고백의 꽃다발' 선물 · 결혼: 연애 14일 + 호감도 95 + 설렘 80 + 2단계 집 + 약혼반지/청혼의 깃털</li>
-      <li>🏠 방 꾸미기: 관찰 화면 → 🛠️ 방 꾸미기 (6개 레이어, 재질 8종, 색, DIY 무늬, 인테리어 코드)</li>
+      <li>🏠 방 꾸미기: 관찰 화면 → 방 꾸미기 (6개 레이어, 재질 8종, 색, DIY 무늬, 인테리어 코드)</li>
       <li>📋 기획서 반영 체크리스트: 저장소의 <b>SPEC_CHECKLIST.md</b></li></ul>
       <h4>🧩 이 섬 주민들의 성격 레이어</h4>${D.LAYER_NAMES.map((n, i) => `<details><summary>${n}</summary><ul class="list">${Object.values(D.LAYERS[i]).map(k => `<li>${k.icon || ''} <b>${k.name}</b> — ${esc(k.desc)}</li>`).join('')}</ul></details>`).join('')}`;
   }
@@ -837,17 +837,17 @@
     const isMine = iid === 'home_p_in';
     o.className = obsFold ? 'fold' : '';
     o.innerHTML = `<div class="ob-head">
-        <span class="ob-ttl">${isMine ? '🏠 우리 집' : owner ? `<span class="ob-own">${face(owner, 26)}</span>${esc(owner.name)}의 집` : '🏠 ' + esc(FM.INTERIORS[iid].name)}</span>
+        <span class="ob-ttl">${isMine ? '우리 집' : owner ? `<span class="ob-own">${face(owner, 26)}</span>${esc(owner.name)}의 집` : esc(FM.INTERIORS[iid].name)}</span>
         ${FM.INTERIORS[iid].place === 'apartment' ? '<button id="obBack" class="ob-ic" title="아파트 전경으로">🏢</button>' : ''}
         <button id="obFold" class="ob-ic" title="${obsFold ? '펼치기' : '접기'}"><svg viewBox="0 0 16 16" width="14" height="14"><path d="${obsFold ? 'M3 6l5 5 5-5' : 'M3 10l5-5 5 5'}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="obX" class="ob-x" title="나가기">✕</button></div>
       <div class="ob-body">
-        <div class="ob-seg"><button data-cm="window" class="${g.camMode === 'window' ? 'on' : ''}">🪟 정면</button><button data-cm="orbit" class="${g.camMode === 'orbit' ? 'on' : ''}">🎥 둘러보기</button></div>
+        <div class="ob-seg"><button data-cm="window" class="${g.camMode === 'window' ? 'on' : ''}">정면</button><button data-cm="orbit" class="${g.camMode === 'orbit' ? 'on' : ''}">둘러보기</button></div>
         <div class="ob-card"><div class="ob-h">지금 방에 있는 주민 <small>${who.length}명</small></div>
           ${who.length ? who.map(v => `<div class="ob-v"><span class="ob-face">${face(v, 40)}</span><div class="ob-vb"><b>${esc(v.name)}</b> <small>${esc(v.act ? v.act.name : v.moving ? '돌아다니는 중' : '쉬는 중')}</small>
-              <div class="ob-ms">${meter('🍙', pct(v.hunger), 'hu', '배고픔')}${meter('😊', pct(v.mood), 'mo', '기분')}${meter('💢', pct(v.stress), 'stv', '스트레스')}</div>
-              <div class="ob-th">💭 ${esc(Sim.thought(v))}</div></div>
+              <div class="ob-ms">${meter('배', pct(v.hunger), 'hu', '배고픔')}${meter('기분', pct(v.mood), 'mo', '기분')}${meter('긴장', pct(v.stress), 'stv', '스트레스')}</div>
+              <div class="ob-th">${esc(Sim.thought(v))}</div></div>
               <div class="ob-va"><button data-talk="${v.id}" title="말 걸기">💬</button>${v.act && v.act.id === 'sleep' && v.dream ? `<button data-dream="${v.id}" title="꿈 훔쳐보기">🌙</button>` : ''}</div></div>`).join('') : '<p class="ob-empty">지금은 아무도 없어요</p>'}</div>
-        ${room ? `<button id="obEdit" class="ob-main">🛠️ 방 꾸미기</button>` : ''}
+        ${room ? `<button id="obEdit" class="ob-main">방 꾸미기</button>` : ''}
       </div>`;
     o.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { g.camMode = b.dataset.cm; paintObs(); });
     if ($('#obBack')) $('#obBack').onclick = () => g.observe();
@@ -979,7 +979,7 @@
     const cats = ['rest', 'work', 'smart', 'wall', 'light', 'misc'];
     const floorKinds = ['wood', 'log', 'tile', 'marble', 'carpet', 'metal', 'candy', 'water', 'mat', 'sand', 'slate', 'checker', ...Object.keys(FM.FLOOR_DRAW || {})];
     const tab = edList.tab || (edList.tab = 'style'), T = k => k === tab ? ' act' : '';
-    e.innerHTML = `<div class="ed-head"><span class="ed-ttl"><b>🛠️ 방 꾸미기</b><small>${esc(FM.INTERIORS[edIid].name)}</small></span><button id="edX">✔ 완료</button></div>
+    e.innerHTML = `<div class="ed-head"><span class="ed-ttl"><b>방 꾸미기</b><small>${esc(FM.INTERIORS[edIid].name)}</small></span><button id="edX">✔ 완료</button></div>
       <div class="ed-body">
         ${f ? `<div class="ed-sec sel"><div class="sel-h"><b>${esc(F.name)}</b><small>${FM.FURN_LAYERS[F.layer]}</small><button id="edDesel" title="선택 해제">✕</button></div>
           <div class="sel-acts"><button id="edMove" class="${UI.placing !== null ? 'on' : ''}"><i>✥</i>옮기기</button><button id="edRot"><i>🔄</i>회전</button><button id="edDel" class="del"><i>🗑️</i>회수</button></div>

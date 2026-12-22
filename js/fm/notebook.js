@@ -233,20 +233,38 @@
       ${cs.length ? `<div class="nt-cards"><h6>이 사람에 대한 카드</h6>${cs.map(cardHtml).join('')}</div>` : ''}</div>`;
   };
   const cardHtml = c => { const ok = st().cards[c.id] && st().cards[c.id].ok; return `<div class="nt-card ${c.rumor && !ok ? 'rumor' : ''} ${c.key ? 'key' : ''}"><b>${c.rumor && !ok ? '❓' : c.key ? '🗝️' : '🔑'} ${esc(c.title)}</b><p>${esc(c.text)}</p></div>`; };
+  N.cardHtml = cardHtml;
+  // 🔑 단서 수첩 — 스크랩북: 비밀 연쇄(테이프 붙은 카드 · 얼굴 · 조각) / 모은 카드
+  let bookTab = 'chain';
   N.openBook = function () {
     const n = st(); if (!n) return;
-    const chains = Object.values(CHAINS).filter(def => !def.book && (!def.small || N.chainState(def.id).ep > 0)).map(def => {
+    const byCast = cid => FM.Sim.get().villagers.find(v => v.castId === cid);
+    const fc = cid => { const v = byCast(cid); return v && FM.Face ? `<span class="sb-f" title="${esc(v.name)}">${FM.Face.img(v, 34)}</span>` : ''; };
+    const TAPE = ['#ffd3df', '#d9e4ff', '#fff0b3', '#d9f2df', '#e6dcfb', '#ffe0cc'];
+    const defs = Object.values(CHAINS).filter(def => !def.book && (!def.small || N.chainState(def.id).ep > 0));
+    const opened = defs.filter(d => N.chainState(d.id).ep > 0), solved = defs.filter(d => N.chainState(d.id).done);
+    const chains = defs.map((def, k) => {
       const ch = N.chainState(def.id), tot = def.eps.length;
       const who = (def.cast || []).map(id => (DATA[id] || {}).n).filter(Boolean).join(' · ');
-      return `<div class="nt-chain ${ch.done ? 'done' : ''}"><b>${esc(def.title)}</b><small>${esc(who)}</small>
-        <div class="nt-eps">${def.eps.map((e, i) => `<i class="${i < ch.ep ? 'on' : ''}" title="${i < ch.ep ? esc(e.title) : '?'}"></i>`).join('')}</div>
-        <span>${ch.done ? '🔓 진실을 알아냈어요' : ch.ep ? `${ch.ep}/${tot}화 — 「${esc(def.eps[ch.ep - 1].title)}」까지` : '아직 실마리가 없어요'}</span></div>`;
+      const last = ch.ep ? def.eps[ch.ep - 1].title : '';
+      return `<div class="sb-ch ${ch.done ? 'done' : ch.ep ? 'open' : 'lock'}" style="--tp:${TAPE[k % TAPE.length]};--rt:${(k % 3 - 1) * 0.6}deg">
+        <i class="sb-tape"></i>
+        <div class="sb-top"><b>${ch.ep ? esc(def.title) : '??? 의 비밀'}</b>${ch.done ? '<span class="sb-ok">진실을 알아냈어요</span>' : ''}</div>
+        <div class="sb-who">${ch.ep ? (def.cast || []).map(fc).join('') : ''}<small>${ch.ep ? esc(who) : '아직 누구의 이야기인지 몰라요'}</small></div>
+        <div class="sb-pc">${def.eps.map((e, i) => `<i class="${i < ch.ep ? 'on' : ''}" title="${i < ch.ep ? esc(e.title) : '?'}">${i < ch.ep ? i + 1 : '?'}</i>`).join('')}</div>
+        <p class="sb-st">${ch.done ? `마지막 조각 「${esc(last)}」` : ch.ep ? `${ch.ep}/${tot} 조각 · 「${esc(last)}」까지` : '실마리가 없어요'}</p></div>`;
     }).join('');
     const ids = Object.keys(n.cards).filter(id => CARDS[id]);
-    UI.modal('🔑 단서 수첩', `<div class="nt-book">
-      <h6>비밀 연쇄</h6>${chains || '<p class="nt-empty">아직 없어요</p>'}
-      <h6>모은 카드 <small>${ids.length}장</small></h6>
-      <div class="nt-cards">${ids.length ? ids.map(id => cardHtml(CARDS[id])).join('') : '<p class="nt-empty">드라마를 보거나 주민들 이야기를 엿들으면 카드가 생겨요.</p>'}</div>
-      <p class="nt-tip">💡 카드를 가진 주민에게 말을 걸면 <b>🔑 알고 있어</b>가 생겨요. 너무 일찍 꺼내면 상처가 될 수 있어요.</p></div>`);
+    const body = bookTab === 'chain'
+      ? `<div class="sb-grid">${chains || '<p class="sb-empty">아직 없어요</p>'}</div>`
+      : `<div class="sb-cards">${ids.length ? ids.map(id => cardHtml(CARDS[id])).join('') : '<p class="sb-empty">장면을 보거나 주민들 이야기를 엿들으면 카드가 생겨요</p>'}</div>
+         <p class="sb-tip">카드를 가진 주민에게 말을 걸면 <b>「알고 있어」</b>를 꺼낼 수 있어요. 너무 일찍 꺼내면 상처가 될 수도 있어요.</p>`;
+    UI.modal('단서 수첩', `<div class="sb-book">
+      <div class="sb-sum"><div><b>${opened.length}</b><small>찾은 비밀</small></div><div><b>${solved.length}</b><small>풀어낸 비밀</small></div><div><b>${ids.length}</b><small>모은 카드</small></div></div>
+      <div class="nb-seg"><button data-bt="chain" class="${bookTab === 'chain' ? 'on' : ''}">비밀 연쇄</button><button data-bt="card" class="${bookTab === 'card' ? 'on' : ''}">단서 카드</button></div>
+      ${body}</div>`, b => {
+      const md = b.closest('.md'); if (md) md.classList.add('k-sheet', 'k-clue');
+      b.querySelectorAll('[data-bt]').forEach(x => x.onclick = () => { bookTab = x.dataset.bt; N.openBook(); });
+    }, true);
   };
 })();

@@ -219,10 +219,13 @@
   Ph.album = function () {
     const UI = FM.UI, st = store();
     const list = st.album.slice().reverse().filter(id => st.photos[id]);
-    const html = list.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">${list.map((id, i) => { const ph = st.photos[id]; return `<figure data-i="${id}" style="margin:0;cursor:pointer;transform:rotate(${(i % 3 - 1) * 1.5}deg)"><img src="${ph.url}" style="width:100%;border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.25)"><figcaption style="font-size:11px;color:#8a6a4a;text-align:center">D+${ph.day}</figcaption></figure>`; }).join('')}</div>`
-      : '<p style="text-align:center;color:#8a6a4a">아직 사진이 없어요. 사진관에서 주민과 함께 찍어 보세요 📸</p>';
-    UI.modal(`📖 우리 집 사진 앨범 (${list.length}장)`, `<div style="background:#f6efe2;padding:12px;border-radius:10px">${html}</div>`, b => {
-      b.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { const id = x.dataset.i, ph = st.photos[id]; UI.modal('🖼️ 사진', `<div style="text-align:center"><img src="${ph.url}" style="width:100%;max-width:440px;border-radius:6px"><p>${esc(ph.cap || '')} · D+${ph.day}</p><div style="display:flex;gap:8px;justify-content:center"><button class="btn" id="aHang">🖼️ 벽에 걸기</button><button class="btn" id="aDel">🗑️ 앨범에서 빼기</button><button class="btn main" id="aBack">← 앨범</button></div></div>`, b2 => {
+    const TAPE = ['#ffd3df', '#d9e4ff', '#fff0b3', '#d9f2df', '#e6dcfb'];
+    const html = list.length ? `<div class="pa-grid">${list.map((id, i) => { const ph = st.photos[id]; return `<figure class="pa-ph" data-i="${id}" style="--rt:${(i % 3 - 1) * 1.6}deg;--tp:${TAPE[i % TAPE.length]}"><i class="pa-tape"></i><img src="${ph.url}" alt=""><figcaption>${esc(ph.cap || '')}<small>${ph.day}일째</small></figcaption></figure>`; }).join('')}</div>`
+      : '<div class="pa-empty"><span class="pa-cam"></span><b>아직 사진이 없어요</b><small>사진관에서 주민과 함께 찍어 보세요</small></div>';
+    UI.modal(`사진 앨범 <small class="pa-n">${list.length}장</small>`, `<div class="pa-book">${html}</div>`, b => {
+      const md = b.closest('.md'); if (md) md.classList.add('k-sheet', 'k-album');
+      b.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { const id = x.dataset.i, ph = st.photos[id]; UI.modal('사진', `<div class="pa-one"><figure class="pa-ph big"><img src="${ph.url}" alt=""><figcaption>${esc(ph.cap || '')}<small>${ph.day}일째</small></figcaption></figure><div class="pa-acts"><button id="aBack">‹ 앨범</button><button id="aHang" class="main">벽에 걸기</button><button id="aDel">앨범에서 빼기</button></div></div>`, b2 => {
+        const md2 = b2.closest('.md'); if (md2) md2.classList.add('k-sheet', 'k-album');
         b2.querySelector('#aHang').onclick = () => UI.toast(hang('home_p_in', id) ? '🖼️ 벽에 걸었어요!' : '벽에 빈 자리가 없어요');
         b2.querySelector('#aDel').onclick = () => { st.album = st.album.filter(q => q !== id); gc(); Ph.album(); };
         b2.querySelector('#aBack').onclick = () => Ph.album();
