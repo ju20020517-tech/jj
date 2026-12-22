@@ -150,7 +150,7 @@
     UI.modal('🕳️ 지하 아파트', `<div class="ugm">
       <div class="ugm-top"><span class="ugm-sign"><i></i>B1 UNDERHOUSE<i></i></span><div class="ugm-hi">시티 타워 아래 숨은 우리 동네<small>계단을 내려가면 아늑한 방들이 모여 있어요</small></div>
         <div class="ugm-stat"><span>🚪 ${lived}/${ROOMS.length}호 입주</span><span>🧑‍🤝‍🧑 ${people}명</span><span>🪙 집세 ${rent}/일</span></div></div>
-      <button class="ugm-lobby" id="ugLobby"><span class="ic">🛋️</span><span><b>로비로 내려가기</b><small>빨래방 · 오락기 · 주크박스 · 라운지</small></span><span class="go">내려가기</span></button>
+      <button class="ugm-lobby" id="ugLobby"><span class="ic">🪴</span><span><b>로비로 내려가기</b><small>햇살 정원창 · 큰 화분 · 붙박이 책장 · 빨래 코너</small></span><span class="go">내려가기</span></button>
       ${[1, 2, 3].map(floor).join('')}</div>`, b => {
       b.querySelector('#ugLobby').onclick = () => { UI.closeModal(); FM.G.enterInterior('ug_lobby'); };
       b.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { UI.closeModal(); FM.G.enterInterior(x.dataset.r); });

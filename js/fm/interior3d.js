@@ -267,6 +267,70 @@
       g.fillStyle = PM.css(mixC(edge, 0xffffff, 0.3)); g.beginPath(); g.ellipse(cx, cy, cx * 0.2, cy * 0.2, 0, 0, Math.PI * 2); g.fill();
     });
   }
+  // 지하 로비 아트리움: 바닥 쪽모이 마루 · 왼쪽 통유리 정원창 · 햇살 자국 · 뒷벽 큰 그림 · 오른쪽 복층과 난간 · 앞쪽 나무 계단
+  function atriumDecor(group, I, w, d) {
+    const hx = w / 2, hz = d / 2, H2 = WALL_H, g = new THREE.Group(); group.add(g);
+    const basic = (map, o) => new THREE.MeshBasicMaterial(Object.assign({ map }, o || {}));
+    // 쪽모이 마루 (바구니 짜임)
+    const pq = PM.ctex('atr-parquet', 256, 256, (c, W, Hh) => { const n = 4, s = W / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = (x + y) % 2; for (let k = 0; k < 4; k++) { c.fillStyle = ['#94644a', '#8c5e44', '#9a6a4e', '#90624a'][(k + x * 3 + y) % 4]; if (v) c.fillRect(x * s + k * s / 4, y * s, s / 4 - 1, s - 1); else c.fillRect(x * s, y * s + k * s / 4, s - 1, s / 4 - 1); } } });
+    if (pq) { const t = pq.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 1.7, d / 1.7); const fl = mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ map: t }), 0, 0.006, 0); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; g.add(fl); }
+    // 통유리 정원창 (왼쪽 벽 전체)
+    const garden = PM.ctex('atr-garden', 512, 256, (c, W, Hh) => {
+      const gr = c.createLinearGradient(0, 0, 0, Hh); gr.addColorStop(0, '#9fd4f2'); gr.addColorStop(0.55, '#d8f0fb'); gr.addColorStop(0.56, '#a8d890'); gr.addColorStop(1, '#78b866'); c.fillStyle = gr; c.fillRect(0, 0, W, Hh);
+      for (let i = 0; i < 9; i++) { const x = i * 60 + 20, r = 30 + (i % 3) * 10; c.fillStyle = '#6a4a32'; c.fillRect(x - 4, Hh * 0.42, 8, Hh * 0.16); c.fillStyle = ['#5fa85a', '#4e9a52', '#6cb860'][i % 3]; c.beginPath(); c.arc(x, Hh * 0.38, r, 0, 7); c.arc(x + r * 0.6, Hh * 0.42, r * 0.7, 0, 7); c.fill(); }
+      for (let i = 0; i < 40; i++) { const x = (i * 53) % W, y = Hh * 0.66 + (i * 17) % (Hh * 0.3); c.fillStyle = '#3f8a46'; c.fillRect(x, y, 3, 14); c.fillStyle = ['#e8463a', '#ffd23a', '#ff8fb0', '#ffffff'][i % 4]; c.beginPath(); c.arc(x + 1, y, 4, 0, 7); c.fill(); }
+      c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.ellipse(W * 0.7, Hh * 0.14, 40, 12, 0, 0, 7); c.ellipse(W * 0.25, Hh * 0.1, 30, 9, 0, 0, 7); c.fill();
+    });
+    const gl = mesh(new THREE.PlaneGeometry(d - 0.2, H2 - 0.1), basic(garden), -hx + 0.03, H2 / 2, 0); gl.rotation.y = Math.PI / 2; g.add(gl);
+    const mul = mat(0x8f968c);
+    for (let z = -hz + 0.1; z <= hz - 0.05; z += (d - 0.2) / 7) g.add(mesh(box(0.08, H2, 0.08, 0.01), mul, -hx + 0.07, H2 / 2, z));
+    for (const y of [0.06, 1.15, 2.4, H2 - 0.06]) g.add(mesh(box(0.1, 0.07, d - 0.1, 0.01), mul, -hx + 0.08, y, 0));
+    // 햇살 자국 (창에서 바닥으로 비스듬히)
+    const sun = new THREE.MeshBasicMaterial({ color: 0xfff2c4, transparent: true, opacity: 0.22, depthWrite: false });
+    for (let i = 0; i < 5; i++) { const pz = -hz + 0.8 + i * (d - 1.4) / 5; const sp = mesh(new THREE.PlaneGeometry(2.6, 0.95), sun, -hx + 1.6, 0.012, pz); sp.rotation.x = -Math.PI / 2; sp.rotation.z = 0.35; g.add(sp); }
+    // 뒷벽 큰 그림 (구름 · 바다 · 보라 꽃) + 액자
+    const art = PM.ctex('atr-art', 256, 192, (c, W, Hh) => {
+      const gr = c.createLinearGradient(0, 0, 0, Hh); gr.addColorStop(0, '#2f6fb0'); gr.addColorStop(0.6, '#9cc8ea'); c.fillStyle = gr; c.fillRect(0, 0, W, Hh);
+      c.fillStyle = '#ffffff'; for (const [x, y, r] of [[110, 70, 34], [140, 52, 30], [80, 80, 26], [165, 78, 28], [125, 92, 30]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+      c.fillStyle = '#2e6a8a'; c.fillRect(0, Hh * 0.66, W, Hh); c.fillStyle = '#3e8a5a'; c.fillRect(0, Hh * 0.8, W, Hh);
+      for (let i = 0; i < 9; i++) { c.fillStyle = ['#8a5ad8', '#a070e8', '#6a48c0'][i % 3]; c.beginPath(); c.ellipse(170 + (i % 3) * 22, 30 + i * 15, 9, 5, -0.6, 0, 7); c.fill(); }
+    });
+    g.add(mesh(new THREE.PlaneGeometry(2.0, 1.5), basic(art), -0.6, 2.3, -hz + 0.05));
+    const fm = mat(0xb08a4a);
+    for (const [x, y, a, b] of [[0, 0.8, 2.2, 0.12], [0, -0.8, 2.2, 0.12], [-1.05, 0, 0.12, 1.7], [1.05, 0, 0.12, 1.7]]) g.add(mesh(box(a, b, 0.06, 0.01), fm, -0.6 + x, 2.3 + y, -hz + 0.07));
+    // 복층 (오른쪽 안쪽 · 높이 2.4m): 흰 바닥판 + 금속 난간 + 책상과 의자
+    const mx0 = hx - 3.2, mz1 = -hz + 2.5, my = 2.4, wh = mat(0xf6f4ee), rail = mat(0x9aa0a6);
+    g.add(mesh(box(3.2, 0.16, 2.5, 0.02), wh, mx0 + 1.6, my, -hz + 1.25));
+    g.add(mesh(box(0.14, my, 0.14, 0.02), wh, mx0 + 0.15, my / 2, mz1 - 0.15));
+    for (let x = mx0 + 0.1; x <= hx - 0.05; x += 0.4) g.add(mesh(cyl(0.015, 0.015, 0.8, 6), rail, x, my + 0.48, mz1 - 0.05));
+    for (let z = -hz + 0.1; z <= mz1; z += 0.4) g.add(mesh(cyl(0.015, 0.015, 0.8, 6), rail, mx0 + 0.05, my + 0.48, z));
+    const r1 = mesh(cyl(0.03, 0.03, 3.2, 8), rail, mx0 + 1.6, my + 0.9, mz1 - 0.05); r1.rotation.z = Math.PI / 2; g.add(r1);
+    const r2 = mesh(cyl(0.03, 0.03, 2.5, 8), rail, mx0 + 0.05, my + 0.9, -hz + 1.25); r2.rotation.x = Math.PI / 2; g.add(r2);
+    const wd = mat(0xb07a48);
+    g.add(mesh(box(1.4, 0.06, 0.6, 0.01), wd, hx - 1.2, my + 0.8, -hz + 0.5)); for (const sx of [-0.65, 0.65]) g.add(mesh(box(0.05, 0.72, 0.55, 0.01), wd, hx - 1.2 + sx, my + 0.44, -hz + 0.5));
+    g.add(mesh(box(0.42, 0.05, 0.42, 0.01), mat(0xc0884a), hx - 1.3, my + 0.5, -hz + 1.1)); g.add(mesh(box(0.42, 0.45, 0.05, 0.01), mat(0xc0884a), hx - 1.3, my + 0.75, -hz + 1.32));
+    for (let i = 0; i < 6; i++) g.add(mesh(box(0.06, 0.24, 0.18, 0.005), mat([0x3a6a8a, 0x8a3a3a, 0xd8b04a, 0x4a7a4a][i % 4]), hx - 1.7 + i * 0.08, my + 0.95, -hz + 0.35));
+    // 복층 아래 빨래 코너: 세탁기 · 건조기 · 빨래 바구니 · 선반
+    for (let i = 0; i < 2; i++) {
+      const x = mx0 + 0.9 + i * 0.95, z = -hz + 0.42;
+      g.add(mesh(box(0.85, 0.95, 0.75, 0.06), mat(0xf8f8f4), x, 0.475, z));
+      const door = mesh(cyl(0.27, 0.27, 0.04, 24), mat(0xb8c4cc), x, 0.46, z + 0.38); door.rotation.x = Math.PI / 2; g.add(door);
+      const glass = mesh(cyl(0.19, 0.19, 0.05, 24), mat(i ? 0x9ad0e8 : 0x8ac0e0), x, 0.46, z + 0.39); glass.rotation.x = Math.PI / 2; g.add(glass);
+      g.add(mesh(box(0.7, 0.1, 0.04, 0.01), mat(0xdfe4e8), x, 0.85, z + 0.37));
+      g.add(mesh(sphere(0.03, 8, 6), mat(i ? 0x8ad08a : 0xff8a7a), x + 0.25, 0.85, z + 0.4));
+    }
+    g.add(mesh(cyl(0.24, 0.2, 0.36, 14), mat(0xd8b884), mx0 + 2.85, 0.18, -hz + 0.5));
+    for (let k = 0; k < 3; k++) g.add(mesh(sphere(0.12, 8, 6), mat([0xffc0d0, 0xbfe0ff, 0xfff2a8][k]), mx0 + 2.78 + k * 0.08, 0.38, -hz + 0.46 + (k % 2) * 0.08));
+    g.add(mesh(box(1.9, 0.04, 0.3, 0.01), wd, mx0 + 1.35, 1.45, -hz + 0.17));
+    for (let k = 0; k < 4; k++) g.add(mesh(box(0.18, 0.26, 0.14, 0.01), mat([0xffffff, 0x9ad0e8, 0xffd8a8, 0xc8e8c0][k]), mx0 + 0.6 + k * 0.45, 1.6, -hz + 0.17));
+    // 앞쪽 나무 계단 (왼쪽 앞 · 지상에서 내려오는 길)
+    const st = mat(0xc89a62), sx0 = -3.4;
+    const riser = mat(0xf4efe4);
+    for (let i = 0; i < 6; i++) { const hgt = 0.16 * (6 - i), zc = hz - 0.2 - i * 0.34; g.add(mesh(box(1.4, hgt - 0.05, 0.32, 0.01), riser, sx0, (hgt - 0.05) / 2, zc)); g.add(mesh(box(1.5, 0.05, 0.36, 0.01), st, sx0, hgt - 0.025, zc + 0.01)); }
+    g.add(mesh(box(0.06, 1.0, 2.1, 0.01), riser, sx0 + 0.75, 0.5, hz - 1.05));
+    const hr = mesh(cyl(0.03, 0.03, 2.2, 8), mat(0x6a6a70), sx0 + 0.8, 1.35, hz - 1.1); hr.rotation.x = Math.PI / 2 - 0.42; g.add(hr);
+    for (const o of g.children) { if (o.material && o.material.transparent) o.castShadow = false; }
+  }
   // 지하 아파트 호실: 천장 쪽 반지하 창 · 구리 배관 · 층별 분위기(햇살 · 벽돌 · 네온)
   function ugDecor(group, I, w, d) {
     const mood = I.ugMood || 'sun', hx = w / 2, hz = d / 2, top = WALL_H;
@@ -475,6 +539,7 @@
     for (const s of [-1, 1]) group.add(mesh(box(0.06, 0.12, d, 0.02), bb, s * (w / 2 - 0.03), 0.06, 0));
     // 몰딩 · 징두리 판벽 · 러그 · 가랜드 (세련되고 아기자기하게)
     decorShell(group, I, room, themeId, w, d, res);
+    if (I.atrium) { try { atriumDecor(group, I, w, d); } catch (e) { console.warn('atriumDecor', e); } }
     if (I.under && I.kind === 'room' && !themeId) { try { ugDecor(group, I, w, d); } catch (e) { console.warn('ugDecor', e); } }
     // 창문 틀 (뒷벽) / 스카이라인
     if ((I.kind === 'room' && !room.roomStyle) || I.skyline) {
