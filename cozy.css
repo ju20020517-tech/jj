@@ -521,3 +521,12 @@ body:has(.md.pfbook) #side .nb-marks, body:has(.md.pfbook) #side .nb-close { vis
 .kd2-c.f-star { border: 4px solid #f5dc8a; box-shadow: 0 0 0 2px #fff6d2, 0 1px 3px rgba(80,60,30,.2); }
 .kd2-diary p, .kd2-pet p { margin: 3px 0; font-size: 12.5px; color: #5a4c3a; }
 .kd2-diary p i { font-style: normal; color: #a08c6c; margin-right: 4px; }
+/* 수첩 프로필 — 주민 이야기 · 연애 루트 진행 */
+.nt-solo { margin-top: 10px; }
+.nt-solo h6 { margin: 8px 0 4px; font-size: 13px; color: var(--c-ink); display: flex; gap: 6px; align-items: baseline; }
+.nt-solo h6 small { color: #b39a7c; font-weight: normal; }
+.so-eps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.so-eps li { font-size: 12.5px; color: #8a7560; line-height: 1.7; }
+.so-eps li.on { color: var(--c-ink); }
+.so-eps li.lock { color: #cbb99f; }
+.so-eps li small { color: #c3a27a; margin-left: 4px; }
