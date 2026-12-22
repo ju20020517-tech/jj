@@ -48,7 +48,7 @@
     g[v.id] = d; g._t = now + rnd(25, 45);
     const f = fp(v), L = lover(v);
     if (f < 55 && !L) {
-      scene({ title: '인사', actors: { A: v }, steps: [{ face: 'A', at: P }, { pose: 'A', p: 'talk', t: 0.1 }, { emote: 'A', e: '👋', t: 2 }, { say: 'A', text: sty(v, pick(GREET.wave)), t: 2.6 }] });
+      scene({ title: '인사', actors: { A: v }, steps: [{ face: 'A', at: P }, { pose: 'A', p: 'wave', t: 0.1 }, { emote: 'A', e: '👋', t: 2 }, { say: 'A', text: sty(v, pick(GREET.wave)), t: 2.6 }] });
     } else if (f < 80 && !L) {
       scene({ title: '인사', actors: { A: v }, steps: [{ emote: 'A', e: '❗', t: 1.2 }, { go: 'A', to: { actor: P, near: 1.4 }, max: 14 }, { face: 'A', at: P }, { pose: 'A', p: 'talk', t: 0.1 }, { say: 'A', text: sty(v, pick(GREET.come)), t: 3 }] });
     } else {
@@ -274,7 +274,9 @@
     for (const v of S().villagers) {
       if (v.umb) v.umb = null;   // 예전 저장의 우산 지우기
       if (v.child && v.child.stage === 'BABY') continue;
-      if (wet && v.loc === 'island' && hsh(v.id) % 5 === 0 && v.moving && !v.sceneId) { v.run = true; if (chance(0.01)) Sim.emote(v, '💦', 1.6); }
+      const cover = wet && v.loc === 'island' && hsh(v.id) % 5 === 0;
+      v.rainCover = cover || null;
+      if (cover && v.moving && !v.sceneId) { v.run = true; if (chance(0.01)) Sim.emote(v, '💦', 1.6); }
     }
     // 맑은 밤 별 보기
     const h = hour(), p = pl();
@@ -291,21 +293,69 @@
   // 7) 작은 사건 — 넘어짐 · 물건 떨어뜨림 · 고양이 쫓기. 도와주면 친해짐
   // ---------------------------------------------------------
   const INC = {
-    trip: { e: '💫', say: ['아야…!', '으앗, 돌부리…', '아 진짜, 창피해…'], pose: 'sadSit', opt: '🤲 괜찮아? 일으켜 주기', thx: ['고마워… 아무도 못 봤지?', '헤헤, 덕분에 살았다.', '…방금 건 못 본 걸로 해 줘.'] },
-    drop: { e: '❓', say: ['어? 어디 갔지…', '분명 주머니에 있었는데…', '아, 열쇠!'], pose: 'crouch', opt: '🔍 같이 찾아 주기', thx: ['찾았다! 고마워, 진짜로.', '와, 눈 좋다! 덕분에 찾았어.', '휴… 큰일 날 뻔했어.'] },
+    trip: { e: '💫', say: ['아야…!', '으앗, 돌부리…', '아 진짜, 창피해…'], pose: 'rubKnee', opt: '🤲 괜찮아? 일으켜 주기', thx: ['고마워… 아무도 못 봤지?', '헤헤, 덕분에 살았다.', '…방금 건 못 본 걸로 해 줘.'] },
+    drop: { e: '❓', say: ['어? 어디 갔지…', '분명 주머니에 있었는데…', '방금 뭐 떨어졌지?'], pose: 'search', opt: '🔍 같이 찾아 주기', thx: ['찾았다! 고마워, 진짜로.', '와, 눈 좋다! 덕분에 찾았어.', '휴… 큰일 날 뻔했어.'] },
     cat: { e: '🐱', say: ['어, 고양이다!', '냥이야, 이리 와~', '잠깐만, 쟤 너무 귀여워!'], pose: 'crouch', opt: '🐱 같이 쓰다듬기', thx: ['봤어? 골골송 부른다!', '얘 이름 지어 줄까?', '헤헤, 같이 보니까 더 귀엽다.'] },
   };
+  const AN = () => FM.Animals;
   function incident(now) {
     const s = st(), p = pl(); if (!p || p.loc !== 'island' || talkingNow()) return;
     if ((s.incT || 0) > now) return;
     s.incT = now + rnd(35, 70);
     const v = adults().find(v => free(v) && v.moving && v.loc === 'island' && dist(v, p) < 16 && dist(v, p) > 3); if (!v) return;
-    const k = pick(['trip', 'drop', 'cat']), I = INC[k];
+    const cat = AN() && AN().near(v.x, v.z, 14, 'cat');
+    const ks = ['trip', 'drop'].concat(cat ? ['cat', 'cat'] : []);
+    const k = pick(ks), I = INC[k];
     v.incident = { k, until: S().realT + 30 };
-    const steps = [{ emote: 'A', e: I.e, t: 1.4 }, { say: 'A', text: sty(v, pick(I.say)), t: 2.6 }];
-    if (k === 'cat') { const a = Math.random() * 6.28; steps.unshift({ go: 'A', to: { loc: 'island', x: v.x + Math.sin(a) * 6, z: v.z + Math.cos(a) * 6 }, run: true, max: 8 }); }
-    steps.push({ pose: 'A', p: I.pose, t: 0.1 }, { wait: 10 });
-    scene({ title: '작은 사건', actors: { A: v }, steps, onEnd: () => { if (v.incident && v.incident.k === k) v.incident.until = Math.min(v.incident.until, S().realT + 6); } });
+    let steps;
+    if (k === 'trip') {
+      steps = [{ pose: 'A', p: 'trip', t: 0.1 }, { wait: 0.5 }, { emote: 'A', e: I.e, t: 1.4 }, { wait: 1.8 }, { say: 'A', text: sty(v, pick(I.say)), t: 2.6 }, { pose: 'A', p: 'rubKnee', t: 0.1 }, { wait: 10 }];
+    } else if (k === 'drop') {
+      const o = AN() && AN().drop(v.x, v.z, v.ry || 0); v.incident.obj = o;
+      const ox = o ? o.x1 : v.x, oz = o ? o.z1 : v.z;
+      steps = [{ emote: 'A', e: I.e, t: 1.4 }, { say: 'A', text: sty(v, pick(I.say)), t: 2.4 }, { pose: 'A', p: 'search', t: 0.1 }, { wait: 9 },
+        { go: 'A', to: { loc: 'island', x: ox, z: oz }, max: 6 }, { pose: 'A', p: 'pickUp', t: 0.1 }, { wait: 0.9 }, { do: () => { if (o) AN().pickUp(o); } }, { emote: 'A', e: '😮‍💨', t: 1.4 }, { wait: 1 }];
+    } else {
+      const c = cat; v.incident.cat = c;
+      const ang = Math.atan2(v.x - c.x, v.z - c.z);
+      AN().hold(c, { sec: 22, pose: 'sit', x: c.x, z: c.z, face: v });
+      steps = [{ emote: 'A', e: I.e, t: 1.4 }, { say: 'A', text: sty(v, pick(I.say)), t: 2.2 }, { go: 'A', to: { loc: 'island', x: c.x + Math.sin(ang) * 0.75, z: c.z + Math.cos(ang) * 0.75 }, run: true, max: 10 },
+        { face: 'A', at: { x: c.x, z: c.z } }, { pose: 'A', p: 'pet', t: 0.1 }, { do: () => AN().purr(c, 9) }, { wait: 10 }];
+    }
+    scene({ title: '작은 사건', actors: { A: v }, steps, onEnd: () => {
+      if (v.incident && v.incident.k === k) v.incident.until = Math.min(v.incident.until, S().realT + 6);
+      if (k === 'cat' && cat) AN().release(cat);
+      if (k === 'drop' && v.incident && v.incident.obj) { AN().pickUp(v.incident.obj); }
+    } });
+  }
+
+  // ---------------------------------------------------------
+  // 7-2) 동물과 주민 — 쉬고 있는 주민이 근처 고양이 · 강아지를 쓰다듬거나 공을 던져 줌
+  // ---------------------------------------------------------
+  const PET_LINE = { cat: ['어머, 너 또 왔구나.', '쉿… 자는 거 깨우지 말자.', '오늘은 만지게 해 주는 거야?', '골골송 들린다~'], dog: ['옳지 옳지, 착하다!', '누가 이렇게 귀여워?', '자, 가져와!', '꼬리 봐, 헬리콥터야 ㅋㅋ'] };
+  function animalsLife(now) {
+    const s = st(), p = pl(); if (!AN() || !p || p.loc !== 'island') return;
+    if ((s.anT || 0) > now) return; s.anT = now + rnd(14, 28);
+    const list = AN().list().filter(a => !a.hold && Math.hypot(a.x - p.x, a.z - p.z) < 28);
+    for (const a of list.sort(() => Math.random() - 0.5)) {
+      // 아이와 자기 반려동물
+      if (a.owner) {
+        const K = byId(a.owner); if (!K || K.loc !== 'island' || K.sceneId || K.moving || asleep(K)) continue;
+        AN().hold(a, { sec: 8, pose: a.kind === 'dog' ? 'sit' : 'lie', face: K }); AN().purr(a, 6);
+        scene({ title: '반려동물', actors: { A: K }, steps: [{ face: 'A', at: { x: a.x, z: a.z } }, { pose: 'A', p: 'pet', t: 0.1 }, { say: 'A', text: pick([`${a.name}, 착하지~`, `${a.name}아, 사랑해!`, `${a.name}! 이리 와!`]), t: 2.4 }, { wait: 4 }], onEnd: () => AN().release(a) });
+        return;
+      }
+      const v = adults().find(v => free(v) && !v.moving && v.loc === 'island' && !(v.act && (v.act.seatH || v.act.lie)) && v.state !== 'SIT_REST' && dist(v, a) < 9);
+      if (!v) continue;
+      const ang = Math.atan2(v.x - a.x, v.z - a.z), dog = a.kind === 'dog';
+      AN().hold(a, { sec: 20, pose: dog ? 'sit' : (chance(0.4) ? 'lie' : 'sit'), x: a.x, z: a.z, face: v });
+      const play = dog && chance(0.4);
+      const steps = [{ emote: 'A', e: dog ? '🐶' : '🐱', t: 1.2 }, { go: 'A', to: { loc: 'island', x: a.x + Math.sin(ang) * 0.8, z: a.z + Math.cos(ang) * 0.8 }, max: 10 }, { face: 'A', at: { x: a.x, z: a.z } }];
+      if (play) steps.push({ pose: 'A', p: 'throwBall', t: 0.1 }, { say: 'A', text: sty(v, '자, 가져와!'), t: 2 }, { do: () => { const r = rnd(3, 5), b = Math.random() * 6.28; a.hold = Object.assign({}, a.hold, { x: a.x + Math.sin(b) * r, z: a.z + Math.cos(b) * r }); a.fast = true; } }, { wait: 2.2 }, { do: () => { a.hold = Object.assign({}, a.hold, { x: v.x - Math.sin(ang) * 0.8, z: v.z - Math.cos(ang) * 0.8 }); a.fast = true; AN().purr(a, 3); } }, { wait: 2.5 });
+      else steps.push({ pose: 'A', p: chance(0.3) ? 'feed' : 'pet', t: 0.1 }, { do: () => AN().purr(a, 6) }, { emote: 'A', e: '🥰', t: 1.6 }, { say: 'A', text: sty(v, pick(PET_LINE[a.kind])), t: 2.6 }, { wait: 3 });
+      scene({ title: dog ? '강아지랑' : '고양이랑', actors: { A: v }, steps, onEnd: () => AN().release(a) });
+      return;
+    }
   }
 
   // ---------------------------------------------------------
@@ -381,7 +431,8 @@
   Soc.playerChoose = function (v, id, arg) {
     try {
       if (id === 'vlHelp' && v && v.incident) {
-        const I = INC[v.incident.k]; v.incident = null;
+        const I = INC[v.incident.k], inc = v.incident; v.incident = null;
+        try { if (inc.obj) AN().pickUp(inc.obj); if (inc.cat) { AN().purr(inc.cat, 4); setTimeout(() => AN().release(inc.cat), 4000); } } catch (e) { /* */ }
         Soc.addFriend(v.id, P, 6, 5, '곤란할 때 도와줌'); remember(v, 'help', `${pl().name}이(가) 곤란할 때 도와줬어`);
         if (v.sceneId) { const sc = (Sim.scenes || []).find(x => x.id === v.sceneId); if (sc && Sim.endScene) Sim.endScene(sc); }
         return { text: sty(v, pick(I.thx)), options: [{ id: 'chat', label: '💬 이야기하기' }, { id: 'bye', label: '👋 잘 가' }] };
@@ -405,6 +456,36 @@
   };
 
   // ---------------------------------------------------------
+  // 일상 몸짓 — 하품 · 머리 긁기 · 시계 보기 · 신발끈 · 돌 차기 · 흥얼거리기 · 날씨 몸짓
+  // (기존 행동 고르기에 가끔 섞여 들어감)
+  // ---------------------------------------------------------
+  const D = FM.D || FM.DATA;
+  const MICRO = {
+    yawn: { name: '하품', state: 'WATCH_LOOK', pose: 'yawn', emote: '🥱', dur: 3 },
+    scratch_head: { name: '머리 긁적', state: 'WATCH_LOOK', pose: 'scratchHead', dur: 3 },
+    check_watch: { name: '시계 보기', state: 'WATCH_LOOK', pose: 'checkWatch', emote: '⌚', dur: 3 },
+    tie_shoe: { name: '신발끈 묶기', state: 'INTERACT_OBJ', pose: 'tieShoe', emote: '👟', dur: 4 },
+    kick_stone: { name: '돌멩이 차기', state: 'WATCH_LOOK', pose: 'kickStone', dur: 5 },
+    hum_sway: { name: '흥얼거리기', state: 'WATCH_LOOK', pose: 'hum', emote: '🎵', dur: 6 },
+    wave_far: { name: '손 흔들기', state: 'WATCH_LOOK', pose: 'wave', emote: '👋', dur: 2.5 },
+    catch_rain: { name: '빗방울 받기', state: 'WATCH_LOOK', pose: 'catchRain', emote: '💧', dur: 4 },
+    shake_off: { name: '물기 털기', state: 'WATCH_LOOK', pose: 'shakeOff', emote: '💦', dur: 2.5 },
+    hold_hat: { name: '머리 누르기', state: 'WATCH_LOOK', pose: 'holdHat', emote: '🍃', dur: 4 },
+    shade_eyes: { name: '햇빛 가리기', state: 'WATCH_LOOK', pose: 'shade', emote: '☀️', dur: 3 },
+  };
+  if (D && D.ACTIONS) for (const [k, a] of Object.entries(MICRO)) if (!D.ACTIONS[k]) D.ACTIONS[k] = a;
+  Sim.actHook = function (v, sp, add, h) {
+    if (!D || !D.ACTIONS || (sp && (sp.seat || sp.lie))) return;
+    const w = S().weather && S().weather.type, out = v.loc === 'island';
+    add('scratch_head', 3); add('check_watch', 2); add('hum_sway', 3); add('kick_stone', 2); add('tie_shoe', 1.5);
+    if (h < 10 || h >= 21) add('yawn', 5);
+    if (out && (w === 'rain' || w === 'storm')) { add('catch_rain', 5); add('shake_off', 4); }
+    if (out && w === 'windy') add('hold_hat', 6);
+    if (out && w === 'sunny' && h >= 11 && h < 16) add('shade_eyes', 4);
+    if (out && adults().some(o => o !== v && o.loc === v.loc && dist(o, v) < 12 && Soc.stageAtLeast && Soc.stageAtLeast(v.id, o.id, 'FRIEND'))) add('wave_far', 3);
+  };
+
+  // ---------------------------------------------------------
   // 루프: 1초마다 (실제 시간)
   // ---------------------------------------------------------
   let acc = 0;
@@ -414,9 +495,9 @@
     acc += dtR || 0; if (acc < 1) return; acc = 0;
     const s = S(); if (!s || !s.player || (s.intro && s.intro.s < 3)) return;
     const now = s.realT;
-    for (const [name, f] of [['greet', greet], ['promise', promises], ['gossip', gossip], ['partner', watchPartner], ['pairs', pairs], ['weather', weather], ['incident', incident], ['mood', mood]]) {
+    for (const [name, f] of [['greet', greet], ['promise', promises], ['gossip', gossip], ['partner', watchPartner], ['pairs', pairs], ['weather', weather], ['incident', incident], ['animals', animalsLife], ['mood', mood]]) {
       try { f(now); } catch (e) { console.error('vlife ' + name, e); }
     }
   };
-  FM.VLife = { st, greet, promises, gossip, pairs, weather, incident, mood, placeDecor, deed };
+  FM.VLife = { st, greet, promises, gossip, pairs, weather, incident, animalsLife, mood, placeDecor, deed };
 })();

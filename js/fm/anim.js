@@ -200,6 +200,35 @@
   A.shiver = (c, t) => { legs(c, -1.2, -1.2); c.body.position.y = -0.2; c.body.position.x = S(t * 40) * 0.03; arms(c, -1.6, 0.6, -1.6, -0.6); };
   A.pose = (c, t) => { arms(c, 0, -0.2, 0, 2.2); c.armR.rotation.x = -0.5; c.head.rotation.z = 0.15; c.body.rotation.y = 0.3; };
   A.anchor = (c, t) => { arms(c, -1.2, 0.1, -1.2, -0.1); c.head.rotation.x = S(t * 8) * 0.04; };
+  // ---- 일상 동작 (주민 행동 · 작은 사건 · 동물) ----
+  A.wave = (c, t) => { arms(c, 0, -0.12, 0, 2.5 + S(t * 10) * 0.38); c.head.rotation.z = 0.12; c.body.rotation.z = S(t * 10) * 0.03; };
+  // 앞으로 넘어짐 → 엎드림 → 일어나 앉아 무릎 문지르기
+  A.trip = (c, t) => {
+    const down = t < 0.28 ? t / 0.28 : t < 1.5 ? 1 : t < 2.2 ? 1 - (t - 1.5) / 0.7 : 0;
+    const e = down * down * (3 - 2 * down);
+    if (t < 2.2) {
+      c.body.rotation.x = e * 1.42; c.body.position.y = e * 0.2; c.body.position.z = e * 0.38;
+      arms(c, -2.6 * e, -0.5 * e, -2.6 * e, 0.5 * e); legs(c, 0.35 * e, 0.15 * e + (t > 0.3 && t < 1.5 ? S(t * 14) * 0.25 : 0));
+      c.head.rotation.x = -0.4 * e;
+    } else { sitBase(c); c.head.rotation.x = 0.3; arms(c, -1.25 + S(t * 9) * 0.12, 0.25, -1.25 - S(t * 9) * 0.12, -0.25); }
+  };
+  A.rubKnee = (c, t) => { sitBase(c); c.head.rotation.x = 0.3; arms(c, -1.25 + S(t * 9) * 0.12, 0.25, -1.25 - S(t * 9) * 0.12, -0.25); };
+  // 쪼그려 앉아 동물 쓰다듬기
+  A.pet = (c, t) => { legs(c, -1.1, -1.1); c.body.position.y = -0.15; c.body.rotation.x = 0.4; arms(c, -0.6, 0.1, -1.25 + S(t * 3.2) * 0.22, -0.1); c.head.rotation.x = 0.25; c.head.rotation.z = S(t * 1.6) * 0.1; };
+  // 바닥에서 물건 줍기: 숙였다가 들고 일어남
+  A.pickUp = (c, t) => { const k = t < 0.5 ? t / 0.5 : t < 1.1 ? 1 : Math.max(0, 1 - (t - 1.1) / 0.5); legs(c, -0.9 * k, -0.9 * k); c.body.position.y = -0.13 * k; c.body.rotation.x = 0.55 * k; arms(c, -0.4, 0, -1.3 * k - (t > 1.1 ? 0.8 * (1 - k) : 0), 0); };
+  A.search = (c, t) => { legs(c, -1.1, -1.1); c.body.position.y = -0.15; c.body.rotation.x = 0.45; c.body.rotation.y = S(t * 1.3) * 0.5; arms(c, -1.2 + S(t * 5) * 0.25, 0.15, -1.2 - S(t * 5) * 0.25, -0.15); };
+  A.yawn = (c, t) => { const k = Math.min(1, t / 0.6); arms(c, 0, -0.15, -2.1 * k, -0.35 * k); c.head.rotation.x = -0.35 * k; c.body.rotation.x = -0.08 * k; };
+  A.scratchHead = (c, t) => { arms(c, 0, -0.12, -2.4, -0.9 + S(t * 14) * 0.12); c.head.rotation.z = 0.18; c.head.rotation.x = 0.05; };
+  A.checkWatch = (c, t) => { arms(c, -1.5, -0.7, 0, 0.12); c.head.rotation.x = 0.35; c.head.rotation.y = 0.35; };
+  A.tieShoe = (c, t) => { legs(c, -1.45, 0.05); c.body.position.y = -0.2; c.body.rotation.x = 0.6; arms(c, -1.5 + S(t * 9) * 0.15, 0.1, -1.5 - S(t * 9) * 0.15, -0.1); c.head.rotation.x = 0.3; };
+  A.kickStone = (c, t) => { const k = Math.max(0, S(t * 2.6)); legs(c, 0, -0.9 * k * k); c.head.rotation.x = 0.35; arms(c, 0.15, -0.18, 0.15, 0.18); c.body.rotation.y = S(t * 1.3) * 0.15; };
+  A.hum = (c, t) => { c.body.rotation.z = S(t * 2.4) * 0.08; c.head.rotation.z = S(t * 2.4 + 0.6) * 0.14; arms(c, 0, -0.18 - Math.max(0, S(t * 2.4)) * 0.18, 0, 0.18 + Math.max(0, -S(t * 2.4)) * 0.18); c.body.position.y = Math.abs(S(t * 4.8)) * 0.03; };
+  A.catchRain = (c, t) => { arms(c, 0, -0.1, -1.4, 0.35); c.armR.rotation.y = -0.4; c.head.rotation.x = -0.4; };
+  A.holdHat = (c, t) => { arms(c, 0, -0.15 + S(t * 6) * 0.05, -2.9, -0.35); c.head.rotation.x = 0.15; c.body.rotation.z = S(t * 5) * 0.05; };
+  A.shakeOff = (c, t) => { c.body.rotation.z = S(t * 22) * 0.08; c.head.rotation.z = S(t * 22 + 1) * 0.2; arms(c, 0, -0.5 - Math.abs(S(t * 22)) * 0.2, 0, 0.5 + Math.abs(S(t * 22)) * 0.2); };
+  A.throwBall = (c, t) => { const ph = (t % 2.2) / 2.2; const k = ph < 0.45 ? ph / 0.45 : ph < 0.6 ? 1 - (ph - 0.45) / 0.15 * 2 : -1 + (ph - 0.6) / 0.4; arms(c, 0.2, -0.2, -1.2 - 1.6 * Math.max(0, k), 0.2); c.body.rotation.y = -0.3 * Math.max(0, k); };
+  A.feed = (c, t) => { legs(c, -1.1, -1.1); c.body.position.y = -0.15; c.body.rotation.x = 0.35; arms(c, -0.5, 0.1, -1.0 + Math.max(0, S(t * 3)) * 0.35, 0.2); c.head.rotation.x = 0.25; };
   A.volleyball = A.volley;
   A.trampoline = A.bounce;
 
@@ -226,7 +255,7 @@
       }
     },
   };
-  const NO_SEAT = { stand: 1, float: 1, levitateDance: 1, dance: 1, cheer: 1, jog: 1, bounce: 1, swim: 1, hangWall: 1 };
+  const NO_SEAT = { wave: 1, trip: 1, pickUp: 1, kickStone: 1, hum: 1, stand: 1, float: 1, levitateDance: 1, dance: 1, cheer: 1, jog: 1, bounce: 1, swim: 1, hangWall: 1 };
 
   // ---------------------------------------------------------
   // 감정 → 표정 (이모티콘 · 대사 · 포즈로 얼굴 표정 고르기)

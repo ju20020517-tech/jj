@@ -245,6 +245,7 @@
       c.bed = !moving && e.act && e.act.bed || null;
       c.lieOn = !moving && e.act && e.act.lie || null;
       if (!moving) FM.Anim.apply(c, e, m.poseT);
+      else if (e.rainCover) { c.armL.rotation.x = -2.6; c.armL.rotation.z = -0.9; c.armR.rotation.x = -2.6; c.armR.rotation.z = 0.9; c.head.rotation.x = 0.2; }   // 비 맞으며 머리 가리고 뛰기
       else if ((c.blanket && c.blanket.visible) || (c.shape && c.shape.rotation.y)) FM.Anim.apply(c, {}, 0);
       // 짝사랑 시선 고정 (Head Tracking): 몸은 딴 곳, 고개는 대상 주민
       if (e.crush && e.crush.target && !moving) { const t = e.crush.target === 'P' ? st.player : FM.Sim.byId(e.crush.target); if (t && t.loc === e.loc && Math.hypot(t.x - e.x, t.z - e.z) < 10) { let a = Math.atan2(t.x - e.x, t.z - e.z) - r.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); c.head.rotation.y = Math.max(-1.3, Math.min(1.3, a)); } }

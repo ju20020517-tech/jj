@@ -666,7 +666,7 @@
     dyn.fireflies = new THREE.Points(fg, new THREE.PointsMaterial({ color: 0xfff27a, size: 0.25, transparent: true, opacity: 0 }));
     scene.add(dyn.fireflies);
     // 반려동물 파크 강아지
-    if (ISLE.M.character) for (let i = 0; i < 3; i++) {
+    if (ISLE.M.character && !FM.Animals) for (let i = 0; i < 3; i++) {   // 진짜 강아지 모델(animals.js)이 있으면 안 씀
       const c = ISLE.M.character(ISLE.normalizeLook({ species: 'dog', top: 'tee', shirt: [0xff8fb1, 0x8fd3ff, 0xffd84a][i], fur: [0xfff6e0, 0xc98a4a, 0x3a3a3a][i] }));
       c.root.scale.setScalar(0.42);
       c.root.position.set(-62 + i * 2, T.height(-62, 28), 28 + i);

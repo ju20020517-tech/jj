@@ -879,7 +879,7 @@
       const v = A(step.say); if (v) { const text = typeof step.text === 'function' ? step.text(sc) : step.text; Sim.say(v, text, (step.t || 3) / sceneSpeed() + 0.3); if (sc.major || step.log) Sim.log('talk', `${v.name}: "${text}"`, [v.id], 0); }
     } else if (step.emote) { const v = A(step.emote); if (v) Sim.emote(v, step.e, (step.t || 2) / sceneSpeed() + 0.3); }
     else if (step.pose) { const v = A(step.pose); if (v) { v.pose = step.p; v.prop = step.prop !== undefined ? step.prop : v.prop; v.poseT = 0; } }
-    else if (step.face) { const v = A(step.face), o = A(step.at) || Sim.byId(step.at); if (v && o) v.ry = Math.atan2(o.x - v.x, o.z - v.z); }
+    else if (step.face) { const v = A(step.face), o = (step.at && typeof step.at === 'object' ? step.at : null) || A(step.at) || Sim.byId(step.at); if (v && o) v.ry = Math.atan2(o.x - v.x, o.z - v.z); }
     else if (step.fx) { const v = A(step.at); Sim.fx(step.fx, v, step.extra); }
     else if (step.sfx) emit('sfx', { key: step.sfx, at: A(step.at) });
     else if (step.bgm) emit('bgm', { key: step.bgm, scene: sc.id, place: sc.place });
@@ -1147,6 +1147,7 @@
     if (sp && sp.seat) add('sit_bench', 25);
     // 게으름: 의자나 나무 그늘만 보이면 누워서 쉼
     if (has(v, 'SLOTH') && sp && (sp.seat || sp.tags.includes('trees'))) add(sp.seat ? 'nap' : 'lie_shade', 80);
+    if (Sim.actHook) try { Sim.actHook(v, sp, add, h); } catch (e) { /* */ }
     if (!Object.keys(w).length) return 'look_around';
     return weighted(w);
   }
