@@ -19,7 +19,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
+      # 안드로이드 폴더는 빌드 중에 만들어지므로 Gradle 캐시는 고정 키로
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-cap7-${{ hashFiles('app/package-lock.json') }}
+          restore-keys: gradle-cap7-
       - name: Capacitor 프로젝트 만들기
         working-directory: app
         run: |
