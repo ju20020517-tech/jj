@@ -36,6 +36,8 @@
     return v.loc === 'island' && Math.hypot(v.x - P0.x, v.z - P0.z) < 18;
   }
   JI.atWork = atWork;
+  const onDuty = v => working(v) && atWork(v);
+  JI.onDuty = onDuty;
   const closed = v => (v.depression || 0) >= 80;
   // 경제 (설계 「경제」): 직업 상호작용은 하루 수입(약 1,500🪙)의 10~30% 안 · 친밀도 70부터 10% 할인
   //  데이터의 pay(20~250)를 110~460 범위로 펴서 씀
@@ -140,9 +142,9 @@
   Soc.talkOptions = function (v) {
     const out = oOpts.apply(this, arguments) || [];
     if (!v || v.child || !JD[v.castId] || out.some(o => o.id === 'wake')) return out;
-    if (!(working(v) || atWork(v))) return out;
+    if (!onDuty(v)) return out;   // 근무 시간에 근무지에 있을 때만 (길에서 만난 꽃집 주인에게 꽃 사기 X)
     const i = out.findIndex(o => o.id === 'gift');
-    out.splice(i < 0 ? 1 : i + 1, 0, { id: 'jobInt', label: '⭐ ' + (working(v) ? '일하는 곳 이용하기' : '오늘은 영업해?') });
+    out.splice(i < 0 ? 1 : i + 1, 0, { id: 'jobInt', label: '⭐ 일하는 곳 이용하기' });
     // 6칸 넘으면: 기타 → 다른 주민 이야기 순으로 뺌
     const core = ['chat', 'gift', 'jobInt', 'noteKnow', 'tmLove', 'bye'];
     while (out.length > 6) { let j = out.findIndex(o => !core.includes(o.id) && o.id !== 'tmOthers' && !/^q[A-Z]/.test(o.id) && o.id !== 'care'); if (j < 0) j = out.findIndex(o => o.id === 'tmOthers'); if (j < 0) break; out.splice(j, 1); }
@@ -153,6 +155,7 @@
   function menu(v) {
     const d = JD[v.castId];
     if (!working(v)) return { text: '오늘은 쉬는 날이에요. 다음에 와 주세요.', options: [back, bye] };
+    if (!atWork(v)) return { text: '지금은 가게에 없어. 일하는 곳으로 와 줘.', options: [back, bye] };
     if (closed(v)) return { text: '(가게 앞에 「오늘 휴업」 팻말이 걸려 있다.) …미안. 오늘은 못 하겠어.', options: [back, bye] };
     const used = v.jobUsed && v.jobUsed.d === day() ? v.jobUsed : {};
     const opts = d.ints.map(t => {
@@ -164,7 +167,7 @@
   }
   function doInt(v, k) {
     const d = JD[v.castId], t = d && d.ints.find(x => x.k === k); if (!t) return null;
-    if (!working(v) || closed(v)) return menu(v);
+    if (!onDuty(v) || closed(v)) return menu(v);
     if (t.need && fp(v) < t.need) return { text: '…그건 아직이야. 조금 더 친해지면.', options: [back] };
     const cost = price(v, t.pay || 0);
     if (cost && pl().coins < cost) return { text: `코인이 모자라. (🪙${cost} 필요)`, options: [back] };

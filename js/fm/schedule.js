@@ -37,6 +37,37 @@
   };
   const NIGHT = new Set(['club', 'observatory', 'pub', 'skylounge', 'teahouse', 'conv', 'alley', 'arcade', 'cliff']);
   Sch.OUT = OUT; Sch.PEAK = PEAK; Sch.NIGHT = NIGHT;   // 다른 모듈이 새 명소를 덧붙일 수 있게
+  // 새 주민 성향 키(스토리 개편 후)까지 반영하는 취향표 — 기존 가중치에 더해짐
+  const TASTE = {
+    matsuri: { CURIOUS: 2, CUTE: 2, PASSIONATE: 2, WARM: 1.5, PRANKSTER: 2, FREEDOM: 1.5, FAST: 1, BUSYBODY: 1.5, FRIENDSHIP: 1.5, FAMILY: 1, GOSSIP: 1.5, FOOD: 1 },
+    busk: { PASSIONATE: 2.5, DREAMY: 2, FREEDOM: 2, FAME: 1.5, CUTE: 1, NIGHT_OWL: 1, HIP: 1.5, WARM: 1 },
+    club: { NIGHT_OWL: 2, DREAMY: 1.5, CYNICAL: 2, COOL: 2, PLAYBOY: 2, PUSHPULL: 1.5, FREEDOM: 1, FORMAL: 1, MUSIC: 1 },
+    teahouse: { FORMAL: 2.5, SHY: 1.5, DREAMY: 1, CLEAN: 1.5, HONEST: 1, HARMONY: 1, STUDY: 1, EARLY_BIRD: 0.5 },
+    sushi: { FOOD: 1.5, FAST: 1.5, ORDINARY: 1.5, PRAGMATIC: 1, CURIOUS: 1, FAMILY: 1 },
+    pub: { CYNICAL: 2, NOLOVE: 1.5, RASCAL: 2, SHAMELESS: 1.5, COOL: 1, FREEDOM: 1, PASSIONATE: 1, OPPORTUNIST: 1 },
+    alley: { FOOD: 2, CURIOUS: 2, ORDINARY: 1.5, PRAGMATIC: 1, FAST: 1, RASCAL: 1, FREEDOM: 1 },
+    cafe: { CUTE: 2, WARM: 1.5, CURIOUS: 1, EARLY_BIRD: 1.5, ORDINARY: 1, PUSHPULL: 1, FAME: 1 },
+    skylounge: { FORMAL: 2, PLAYBOY: 2, OPPORTUNIST: 1.5, PUSHPULL: 1.5, FAME: 1, COOL: 1 },
+    beach: { FITNESS: 2, FREEDOM: 2, PASSIONATE: 1, CUTE: 1, PLAYBOY: 1 },
+    park: { FITNESS: 2.5, EARLY_BIRD: 2, WARM: 1, CLEAN: 0.5 },
+    cliff: { DREAMY: 2.5, CYNICAL: 1, FREEDOM: 1.5 },
+    observatory: { DREAMY: 2, CURIOUS: 1.5 },
+    library: { CURIOUS: 1.5, SHY: 1.5, CLEAN: 1 },
+    cathedral: { FORMAL: 1.5, LOYAL: 1, HONEST: 1, EARLY_BIRD: 1 },
+    mall: { CUTE: 1.5, FASHION: 2, FAME: 1, OPPORTUNIST: 1 },
+    arcade: { PRANKSTER: 2, RASCAL: 1.5, FAST: 1 },
+    photo: { CUTE: 1.5, FAME: 1.5, DREAMY: 1 },
+    farm: { EARLY_BIRD: 2, CLEAN: 0.5 },
+    fishpier: { EARLY_BIRD: 1.5, FREEDOM: 1 },
+    workshop: { DILIGENT: 1, CLEAN: 1, CURIOUS: 1 },
+    onsen: { CLEAN: 1, EARLY_BIRD: 0.5 },
+  };
+  Sch.TASTE = TASTE;
+  // 취향 점수: 기본 가중치 + 새 취향표 (기본값 0.3 은 빼고 '좋아하는 정도'만)
+  const taste = (v, id, wf) => Math.max(0, wf(v) - 0.3) + (TASTE[id] ? w(v, TASTE[id]) - 0.3 : 0);
+  // 놀러 가는 곳 (마츠리 · 재즈바 · 버스킹 · 찻집 · 먹거리) — 일 끝난 저녁엔 더 잘 감
+  const LEISURE = new Set(['matsuri', 'busk', 'club', 'teahouse', 'alley', 'sushi', 'pub', 'skylounge', 'cafe', 'beach']);
+  Sch.LEISURE = LEISURE;
   const bld = () => (FM.Outing && FM.Outing.BUILDINGS) || [];
   const reachable = id => { const p = MAP.P[id]; return p && (!p.interior || FM.INTERIORS[p.interior]); };
 
@@ -52,16 +83,22 @@
     if (t >= 22 && !NIGHT.has(c.id)) return 0;
     if (c.id === 'office' && v.job === 'office') return 0;
     if (c.id === 'medical' && !((v.stress || 0) > 55 || (v.depression || 0) > 50)) return 0;
-    let s = Math.max(0, c.wf(v)); if (!s) return 0;
+    // 취향이 클수록 훨씬 자주 (제곱에 가깝게) — 좋아하는 곳이 없으면 아주 가끔만
+    const tf = taste(v, c.id, c.wf);
+    let s = 0.12 + Math.pow(tf, 1.5); if (c.wf(v) <= 0) return 0;
     for (const [a, b, m] of c.peak) if (inWin(t, a, b)) s *= m;
-    s *= c.inside ? 1.45 : 0.75;                                                    // 건물 안 일정 비중 ↑
+    s *= c.inside ? 1.2 : 0.95;
+    if (LEISURE.has(c.id) && t >= 17) s *= 1.5;                                      // 퇴근 후 저녁 나들이
+    if (c.id === 'conv') s *= (v.hunger || 0) > 60 ? 0.8 : 0.25;                     // 편의점은 배고플 때 잠깐
+    if (c.id === 'onsen' && !((v.stress || 0) > 45 || (v.depression || 0) > 40)) s *= 0.5;
     if (!c.inside && rainy()) s *= 0.25;
     if (c.id === 'cathedral' && Sim.time.weekday() === 6) s *= 2;                 // 일요일 예배
     if (Sim.time.weekend() && ['mall', 'arcade', 'beach', 'park', 'club'].includes(c.id)) s *= 1.4;
-    if (used[c.id]) s *= 0.15;                                                      // 같은 곳 두 번은 드물게
+    if (used[c.id]) s *= 0.03;                                                      // 같은 곳 두 번은 아주 드물게
     if (v.lastOuting === c.id) s *= 0.5;
     const p = MAP.P[c.id], hx = v.x || 0, hz = v.z || 0;                           // 너무 먼 곳은 살짝 덜
     if (p && v.stats && v.stats.range === 'HOME') s *= Math.hypot(p.x - hx, p.z - hz) > 70 ? 0.4 : 1;
+    if (p) s /= 1 + Math.hypot(p.x - hx, p.z - hz) / 160;                         // 가까운 곳을 조금 더
     return s * rnd(0.6, 1.4);
   }
   const pickW = list => { const tot = list.reduce((a, x) => a + x[1], 0); if (!tot) return null; let r = Math.random() * tot; for (const x of list) if ((r -= x[1]) < 0) return x[0]; return list[0][0]; };
@@ -75,6 +112,7 @@
   }
   // 일하는 시간 (일정을 잡지 않음)
   function busy(v, t) {
+    if (FM.CastJobs && FM.CastJobs.jobOf && FM.CastJobs.jobOf(v)) { const h = t >= 24 ? t - 24 : t; if (FM.CastJobs.working(v, h) || FM.CastJobs.working(v, Math.min(23.99, h + 0.5))) return true; }   // 직업 근무 시간 (출근 30분 전부터)
     if (Sim.time.weekend()) return false;
     if (v.job === 'office') return t < 19;
     if (v.job === 'anchor') return t >= 8.5 && t < 19.6;
@@ -102,6 +140,7 @@
   const posOf = v => { if (v.loc === 'island' || v.loc === 'metro') return [v.x || 0, v.z || 0]; const I = FM.INTERIORS[v.loc], p = I && I.place && MAP.P[I.place]; if (p) return p.door || [p.x, p.z]; const ap = MAP.P.apartment; return ap ? [ap.x, ap.z] : [0, 0]; };
   function travelH(v, place) { const p = MAP.P[place]; if (!p) return 0; const [x, z] = posOf(v), tx = p.door ? p.door[0] : p.x, tz = p.door ? p.door[1] : p.z; const d = Math.hypot(tx - x, tz - z); if (d < 12) return 0; const walkMin = d * 1.3 / ((FM.D.BASE_WALK * 0.84) / (FM.Sim.CLOCK || 1)); return Math.min(walkMin, d > 45 ? 14 + d * 0.03 : walkMin) / 60; }
   Sch.travelH = travelH;
+  const fmtT = x => { const m = Math.round(x * 60); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`; };
   const curHour = () => { const h = Sim.time.hour(); return h < 5 ? h + 24 : h; };
   Sch.current = function (v) {
     if (!v.sched) return null;
@@ -120,7 +159,7 @@
     const s = Sch.current(v);
     if (s) {
       if (s !== v._slot) { v._slot = s; v.outing = null; v.lastOuting = s.place; const st = S(); st.schedStats = st.schedStats || {}; st.schedStats[s.place] = (st.schedStats[s.place] || 0) + 1; }
-      const label = `📅 ${Math.floor(s.from % 24)}:${String(Math.round((s.from % 1) * 60)).padStart(2, '0')} ${s.name}`;
+      const label = `📅 ${fmtT(s.from)} ${s.name}`;
       if (s.inside) return { k: 'go', place: s.place, inside: true, metro: true, label };
       return { k: 'go', place: s.place, acts: s.acts, metro: true, label };
     }
@@ -135,7 +174,7 @@
   // 프로필용: 오늘 일정 텍스트
   Sch.describe = function (v) {
     if (!v.sched || v.sched.day !== Sim.time.day() || !v.sched.slots.length) return '';
-    const h = curHour(), f = x => `${Math.floor(x % 24)}:${String(Math.round((x % 1) * 60)).padStart(2, '0')}`;
+    const h = curHour(), f = fmtT;
     return v.sched.slots.map(s => `${h >= s.from && h < s.to ? '▶ ' : h >= s.to ? '✓ ' : ''}${f(s.from)} ${s.name}`).join(' · ');
   };
 })();

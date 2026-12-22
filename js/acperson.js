@@ -978,8 +978,9 @@
   const M_STY = ['boyshort', 'sideswept', 'centerpart', 'shaggy', 'spiky', 'wavyshort', 'slick', 'curlyshort', 'buzz', 'bowl'];
   const KITS = ['round', 'round', 'sleepy', 'droopy', 'sharp', 'dot'];
   ISLE.humanize = function (l, src) {
-    const h = hashS(JSON.stringify([l.species, l.fur, l.shirt, l.top, l.hat, l.eyes, src && src.name]));
-    const fem = l.top === 'dress' || l.bottom === 'skirt' || h % 2 === 0;
+    // 얼굴 · 머리 · 성별은 종 · 털색 · 눈으로만 정함 (옷 · 모자가 바뀌어도 같은 사람으로 보이게)
+    const h = hashS(JSON.stringify([l.species, l.fur, l.fur2, l.eyes, l.markColor]));
+    const fem = l.gender ? l.gender === 'F' : (l.top === 'dress' || l.bottom === 'skirt' || h % 2 === 0);
     const pool = fem ? F_STY : M_STY;
     const fb = ((l.fur >> 16) & 255) + ((l.fur >> 8) & 255) + (l.fur & 255);
     return Object.assign({}, l, {

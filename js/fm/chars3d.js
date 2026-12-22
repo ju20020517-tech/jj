@@ -18,7 +18,9 @@
   // 드레스코드 → look 변형
   // ---------------------------------------------------------
   function outfitLook(e) {
-    const base = ISLE.normalizeLook(e.look || {});
+    let base = ISLE.normalizeLook(e.look || {});
+    // 동물 외형은 옷을 갈아입히기 전에 사람으로 한 번만 바꿈 → 옷차림이 바뀌어도 얼굴 · 머리는 그대로
+    if (base.species !== 'human' && ISLE.HUMAN_ONLY && ISLE.humanize) base = ISLE.normalizeLook(ISLE.humanize(base));
     const l = Object.assign({}, base);
     const st = e.status || {};
     const o = e.outfit;
