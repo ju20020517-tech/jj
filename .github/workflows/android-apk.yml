@@ -25,6 +25,11 @@ jobs:
           npm ci --no-audit --no-fund
           node copy-web.js
           npx cap add android
+          # 앱 아이콘 · 시작 화면 (app/assets 의 그림으로)
+          npx capacitor-assets generate --android --iconBackgroundColor '#ffe9c7' --splashBackgroundColor '#ffe9c7' --splashBackgroundColorDark '#3b2e26'
+          # 진동 권한 (설정의 진동 켜기/끄기)
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.VIBRATE" />#' android/app/src/main/AndroidManifest.xml
+          grep -q VIBRATE android/app/src/main/AndroidManifest.xml
           npx cap sync android
       - name: APK 빌드
         working-directory: app/android

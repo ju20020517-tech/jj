@@ -801,6 +801,7 @@
     if (!Soc.canRomance(v.id, P)) return { text: sty(v, '미안... 우린 그럴 수 없어') };
     if (Soc.partnerOf(v.id) && Soc.partnerOf(v.id) !== P) return { text: sty(v, `...나 ${nm(Soc.partnerOf(v.id))}(이)랑 사귀고 있어. 미안해`) };
     if (m.confessCd > day()) return { text: sty(v, '...아직 생각 중이야. 조금만 기다려 줘') };
+    if (FM.UNLOCK && day() < FM.UNLOCK.love) return { text: sty(v, '…우리 아직 서로 잘 모르잖아. 조금 더 알아 가자') };
     const aff = Soc.affection(v.id, P), rom = Soc.F(v.id, P).romance;
     if (aff >= 60 && rom >= 50) {
       r.status = 'DATING'; r.since = day(); r.lastDate = day(); p.lover = v.id; Soc.endCrush(v);

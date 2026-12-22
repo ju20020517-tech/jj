@@ -435,7 +435,7 @@
   FM.bus.on('hour', () => {
     try {
       const x = st(); if (!x) return;
-      if (day() >= 2 && hour() >= 8 && x.spark !== day()) spark();
+      if (day() >= (FM.UNLOCK ? FM.UNLOCK.fate : 8) && hour() >= 8 && x.spark !== day()) spark();   // 해금: 인연 추첨은 2주차부터
       const h = hour(); if (h < 9 || h > 21) return;
       for (let i = later.length - 1; i >= 0; i--) if (day() >= later[i].at && play(later[i].c)) later.splice(i, 1);
       const ps = Object.values(x.pairs).filter(p => !p.over).sort(() => Math.random() - 0.5);

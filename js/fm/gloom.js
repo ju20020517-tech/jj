@@ -76,6 +76,10 @@
     for (const v of adults()) {
       const p = x.prev[v.id], d = v.depression || 0;
       if (p != null && d > p) v.depression = clamp(p + (d - p) * GL(v).sp, 0, 100);
+      // 해금 순서: 1주차엔 중간(50)까지 안 차고, 2주차엔 맥스(100)까지 안 참 · 오르는 속도도 조금 느리게
+      if (p != null && v.depression > p) v.depression = p + (v.depression - p) * 0.75;
+      if (day() < 8 && v.depression >= GM.MID) v.depression = GM.MID - 1;
+      else if (day() < 15 && v.depression >= 100 && G(v.id).ph < 2) v.depression = 99;
       // 결과가 확정된 동안은 바닥으로 안 내려감
       if (G(v.id).ph === 3 && v.depression < 80) v.depression = 80;
       x.prev[v.id] = v.depression;

@@ -139,6 +139,7 @@
     if (ch.ep === 0) {
       if (datingMe(v)) { ch.ep = 1; ch.at = day(); return null; }    // 플레이어가 먼저 고백해서 사귀게 됨
       if (Soc.partnerOf(P) || Soc.partnerOf(v.id) || rom(v) < 50 || fp(v) < 45) return null;
+      if (day() < (FM.UNLOCK ? FM.UNLOCK.love : 8)) return null;   // 해금: 플레이어 연애는 2주차부터
       return 0;
     }
     if (!datingMe(v)) return null;

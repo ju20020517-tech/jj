@@ -370,7 +370,7 @@
       if (h >= 9 && h <= 20 && h !== 18) {
         const n = nextEvent();
         if (n === 'gone') { if (h >= 10) playEvent('gone'); return; }
-        if (day() - x.last >= 2 && Math.random() < (day() - x.last >= 3 ? 0.35 : 0.12)) { for (const id of n) if (playEvent(id)) break; }
+        if (day() >= (FM.UNLOCK ? FM.UNLOCK.event : 15) && day() - x.last >= 2 && Math.random() < (day() - x.last >= 3 ? 0.35 : 0.12)) { for (const id of n) if (playEvent(id)) break; }
       }
     } catch (e) { console.error('island2', e); }
   });

@@ -745,14 +745,16 @@
   UI.startScreen = function () {
     const el = $('#start');
     el.classList.add('title3d');
-    const has = FM.G.hasSave();
+    const has = FM.G.anySave ? FM.G.anySave() : FM.G.hasSave();
+    const esc2 = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const logo = '찐구모아'.split('').map((ch, i) => `<span style="--d:${i * 0.12}s">${ch}</span>`).join('') + '<br>' + '와르르섬'.split('').map((ch, i) => `<span class="b" style="--d:${0.5 + i * 0.12}s">${ch}</span>`).join('');
     el.innerHTML = `<canvas id="titleCv"></canvas>
       <div class="tt-logo"><div class="tt-leaf">🌴</div><h1>${logo}</h1><p>~평범한 내가 이 섬에선 우주최강?!~</p></div>
       <div class="tt-menu" id="ttMenu">
-        ${has ? '<button class="tt-btn main" id="stContinue">▶ 이어하기</button>' : ''}
-        <button class="tt-btn ${has ? '' : 'main'}" id="ttNew">🌱 새 섬 만들기</button>
-        <div class="tt-press">${has ? '저장된 섬이 기다리고 있어요' : '나만의 섬을 만들어 보세요!'}</div>
+        <div class="tt-slots" id="ttSlots">${[1, 2, 3].map(n => { const m = FM.G.slotInfo ? FM.G.slotInfo(n) : null; return m
+          ? `<div class="tt-slot full" data-s="${n}"><b>${n}</b><span>${esc2(m.name)}의 섬<small>${m.day}일째${m.at ? ' · ' + new Date(m.at).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' }) : ''}</small></span><button class="tt-del" data-del="${n}" title="지우기">✕</button></div>`
+          : `<div class="tt-slot empty" data-s="${n}"><b>${n}</b><span>빈 칸<small>새 섬 만들기</small></span></div>`; }).join('')}</div>
+        <div class="tt-press">${has ? '저장 칸을 골라 주세요' : '나만의 섬을 만들어 보세요!'}</div>
       </div>
       <div class="tt-new" id="ttPanel" hidden>
         <h3>🏝️ 새 섬 만들기</h3>
@@ -785,7 +787,13 @@
     $('#ttSex').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { sex = b.dataset.g; $('#ttSex').querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); roll(); });
     if (T3) T3.setMe(look);
     const openNew = () => { $('#ttMenu').hidden = true; $('#ttPanel').hidden = false; if (T3) T3.showMe(true); };
-    $('#ttNew').onclick = openNew;
+    $('#ttSlots').onclick = e => {
+      const d = e.target.closest('[data-del]');
+      if (d) { e.stopPropagation(); const n = +d.dataset.del; if (confirm(`${n}번 칸의 섬을 지울까요? 되돌릴 수 없어요.`)) { FM.G.deleteSlot(n); UI.startScreen(); } return; }
+      const sl = e.target.closest('[data-s]'); if (!sl) return;
+      const n = +sl.dataset.s; FM.G.setSlot(n);
+      if (sl.classList.contains('full')) go(false); else openNew();
+    };
     $('#ttBack').onclick = () => { $('#ttMenu').hidden = false; $('#ttPanel').hidden = true; if (T3) T3.showMe(false); };
     $('#ttRoll').onclick = roll;
     $('#stCount').oninput = e => { $('#ttCnt').textContent = e.target.value; };

@@ -129,6 +129,7 @@
       for (const [id, def] of Object.entries(CHAINS)) {
         const ch = N.chainState(id); if (!ch || ch.done || ch.queued === ch.ep) continue;
         const ep = def.eps[ch.ep]; if (!ep || !ep.when) continue;
+        if (!def.book && Sim.time.day() < (FM.UNLOCK ? FM.UNLOCK.chain : 4)) continue;   // 해금: 비밀 연쇄 · 엇갈림은 4일째부터
         if ((def.cast || []).some(cid => !byCast(cid))) continue;
         if (ep.when(ch)) N.play(id, ch.ep, false);
       }

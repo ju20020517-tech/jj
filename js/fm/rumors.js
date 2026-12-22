@@ -52,6 +52,7 @@
   // 소문 기록
   function add(e, src, byIdV, quiet) {
     if (!isRumorish(e) || known(e)) return null;
+    if (FM.UNLOCK && day() < FM.UNLOCK.rumor && src !== 'seen') return null;   // 해금: 소문은 4일째부터 (직접 본 일만 예외)
     const r = { key: keyOf(e), t: e.t, at: S().time, day: day(), hm: Sim.time.hm ? Sim.time.hm() : '', text: nice(e.text), raw: e.text, type: e.type, newsKind: e.newsKind || null,
       who: (e.who || []).filter(id => id !== P), kind: kindOf(e), src, by: byIdV || null, told: {} };
     r.icon = KIND_ICON[r.kind];

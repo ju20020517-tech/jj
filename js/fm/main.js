@@ -42,15 +42,36 @@
     camera.aspect = w / h; camera.updateProjectionMatrix();
   }
 
-  // 저장 / 불러오기
+  // 저장 / 불러오기 — 저장 칸 3개 (1번 칸은 예전 저장 키 그대로라 기존 저장이 이어짐)
+  const slotKey = n => (n === 1 ? D.SAVE_KEY : D.SAVE_KEY + '-s' + n);
+  G.slot = (() => { try { return Math.min(3, Math.max(1, +localStorage.getItem('fm-slot') || 1)); } catch (e) { return 1; } })();
+  G.setSlot = n => { G.slot = n; try { localStorage.setItem('fm-slot', String(n)); } catch (e) {} };
+  G.slotInfo = n => {
+    try {
+      const m = localStorage.getItem(slotKey(n) + '-meta'); if (m) return JSON.parse(m);
+      const raw = localStorage.getItem(slotKey(n)); if (!raw) return null;
+      const j = JSON.parse(raw); return { name: (j.player && j.player.name) || '나', day: Math.floor((j.time || 0) / 1440) + 1, at: (j.player && j.player.lastRealVisit) || 0 };
+    } catch (e) { return null; }
+  };
   G.save = function () {
-    try { const st = Sim.get(); if (!st) return; st.player.lastRealVisit = Date.now(); localStorage.setItem(D.SAVE_KEY, Sim.serialize()); G.savedAt = Date.now(); } catch (e) { console.warn('save failed', e); if (!G._quotaWarned && /quota/i.test(String(e && (e.name + e.message)))) { G._quotaWarned = true; FM.UI.toast('⚠️ 저장 공간이 가득 찼어요. 붙인 사진을 몇 장 떼어 주세요'); } }
+    try {
+      const st = Sim.get(); if (!st) return; st.player.lastRealVisit = Date.now();
+      const k = slotKey(G.slot);
+      localStorage.setItem(k, Sim.serialize());
+      localStorage.setItem(k + '-meta', JSON.stringify({ name: st.player.name, day: Sim.time.day(), at: Date.now() }));
+      G.savedAt = Date.now();
+    } catch (e) { console.warn('save failed', e); if (!G._quotaWarned) { G._quotaWarned = true; FM.UI && FM.UI.toast && FM.UI.toast('⚠️ 저장 공간이 부족해서 저장하지 못했어요'); } }
   };
-  G.hasSave = () => { try { return !!localStorage.getItem(D.SAVE_KEY); } catch (e) { return false; } };
+  G.hasSave = n => { try { return !!localStorage.getItem(slotKey(n || G.slot)); } catch (e) { return false; } };
+  G.anySave = () => [1, 2, 3].some(n => G.hasSave(n));
   G.loadSave = function () {
-    try { const j = JSON.parse(localStorage.getItem(D.SAVE_KEY)); if (!j || !j.villagers) return false; Sim.load(j); return true; } catch (e) { console.warn(e); return false; }
+    try { const j = JSON.parse(localStorage.getItem(slotKey(G.slot))); if (!j || !j.villagers) return false; Sim.load(j); return true; } catch (e) { console.warn(e); return false; }
   };
-  G.reset = function () { try { localStorage.removeItem(D.SAVE_KEY); } catch (e) {} location.reload(); };
+  G.deleteSlot = n => { try { localStorage.removeItem(slotKey(n)); localStorage.removeItem(slotKey(n) + '-meta'); } catch (e) {} };
+  G.reset = function () { G.deleteSlot(G.slot); location.reload(); };
+  // 자동 저장: 하루가 바뀔 때 · 드라마가 끝날 때 (그리고 10초마다 · 앱이 뒤로 갈 때)
+  FM.bus.on('day', () => G.save());
+  FM.bus.on('cutEnd', () => G.save());
 
   G.start = function (opts) {
     if (opts && opts.fresh) {
@@ -611,9 +632,14 @@
   // 루프
   // ---------------------------------------------------------
   let saveT = 0, bgmT = 0;
-  function loop() {
+  // 배터리 절약(30fps) · 자동 화질은 prefs.js 가 G.fpsCap · G.onFrame 으로 조절
+  let lastF = 0;
+  function loop(now) {
     requestAnimationFrame(loop);
+    if (G.fpsCap && now && now - lastF < 1000 / G.fpsCap - 3) return;
+    const gap = now && lastF ? now - lastF : 16; lastF = now || 0;
     try { frame(); } catch (e) { console.error(e); }
+    if (G.onFrame) try { G.onFrame(gap); } catch (e) { /* */ }
   }
   // 목적지 빛기둥: ⭐ 퀘스트(노랑) · 📍 표시한 목적지(분홍)
   const beacons = {};

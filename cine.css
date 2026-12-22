@@ -158,3 +158,18 @@ body:has(#cutscene.freeze) #game { filter: grayscale(.85) contrast(1.1) !importa
   background: rgba(255, 250, 240, .55) !important; backdrop-filter: blur(6px) !important; -webkit-backdrop-filter: blur(6px) !important; box-shadow: 0 2px 8px rgba(60, 40, 25, .12) !important; }
 #cutscene .cs-box.b-thought:not(.narr) .cs-name { display: none !important; }
 #cutscene .cs-box.b-thought:not(.narr) .cs-text { font: 500 clamp(13.5px, 1.6vw, 16px)/1.5 'Sunflower', 'Gowun Dodum', sans-serif !important; font-style: normal !important; color: #7a604b !important; text-shadow: none !important; }
+
+/* 대사 기록 */
+#cutscene .cs-log { background: rgba(255, 250, 240, .9); color: #6a523f; border: 0; border-radius: 999px; box-shadow: 0 2px 6px rgba(60, 40, 25, .18); font: 12px/1 'Jua', sans-serif; padding: 6px 12px; margin-right: 6px; cursor: pointer; }
+#cutscene .cs-logbox { position: absolute; left: 50%; top: calc(var(--bar) + 44px); bottom: calc(var(--bar) + 12px); transform: translateX(-50%); width: min(560px, 88vw); overflow-y: auto; z-index: 20;
+  background: rgba(255, 250, 240, .94); border-radius: 26px; padding: 18px 22px 14px; box-shadow: 0 10px 30px rgba(60, 40, 25, .25); font-family: 'Sunflower', sans-serif; color: #6a523f; }
+#cutscene .cs-logbox h4 { margin: 0 0 10px; font: 15px 'Jua', sans-serif; color: #d9a066; }
+#cutscene .cs-logbox p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.5; }
+#cutscene .cs-logbox p b { display: inline-block; margin-right: 8px; padding: 1px 9px; border-radius: 999px; background: #f2c98a; color: #fff; font: 12px 'Jua', sans-serif; }
+#cutscene .cs-logbox p.nr { color: #9a8370; font-style: normal; }
+#cutscene .cs-logbox p.th { color: #9a8370; }
+#cutscene .cs-logbox small { display: block; text-align: center; color: #b8a48e; margin-top: 6px; }
+
+/* 글자 크기 3단계 (설정) */
+body[data-fs="s"] #dialog, body[data-fs="s"] #sideBody, body[data-fs="s"] #cutscene .cs-box, body[data-fs="s"] #cutscene .cs-vote, body[data-fs="s"] #cutscene .cs-logbox, body[data-fs="s"] #toasts { zoom: .9; }
+body[data-fs="l"] #dialog, body[data-fs="l"] #sideBody, body[data-fs="l"] #cutscene .cs-box, body[data-fs="l"] #cutscene .cs-vote, body[data-fs="l"] #cutscene .cs-logbox, body[data-fs="l"] #toasts { zoom: 1.15; }

@@ -9,6 +9,9 @@
   'use strict';
   const FM = window.FM, ISLE = window.ISLE, Sim = FM.Sim;
   const Cut = (FM.Cut = {});
+  Cut.lines = [];
+  // 해금 표 (설계 「진행 속도」) — 1~3일: 인사 · 직업 · 일상 / 4~7일: 비밀 연쇄 · 소문 · 관계 변화 / 2주차: 인연 · 플레이어 연애 · 우울 중간 / 3주차: 결혼 · 우울 맥스 · 섬 사건
+  FM.UNLOCK = FM.UNLOCK || { chain: 4, rumor: 4, fate: 8, love: 8, event: 15, kind: { relation: 4, group: 4, story: 4, romance: 8, depMid: 8, depMax: 15 } };
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const J = t => FM.josa(t);
@@ -224,6 +227,9 @@
     classify(c);
     const direct = manual > 0 || c.byPlayer || (c.mine && force);
     if (!direct) {
+      // 해금 순서 (설계 「진행 속도」): 아직 열리지 않은 종류는 저절로 재생하지 않음 → 각 시스템이 나중에 다시 시도
+      const U = FM.UNLOCK, need = U && U.kind[c.dkind];
+      if (need && Sim.time.day() < need) return false;
       const last = recent.get(c.key + c.theme);
       if (last !== undefined && now - last < 60) return false;           // 같은 사건 중복 방지 (게임 1시간)
       if (c.fromLog) { const lt = recent.get('theme:' + c.theme); if (lt !== undefined && now - lt < 180) return false; recent.set('theme:' + c.theme, now); }
@@ -748,7 +754,7 @@
       <div class="cs-title"><div class="cs-tcard"><small>${c.replay ? '다시 보기' : esc(c.epLabel || `제 ${ep}화`)}</small><span>${esc(noEmo(sub))}</span><em class="cs-cast">${castNames}</em><small class="cs-where"></small></div></div>
       <div class="cs-box" hidden><div class="cs-face"></div><div class="cs-talk"><div class="cs-name"></div><div class="cs-text"></div></div><div class="cs-next"></div></div>
       <div class="cs-end" hidden></div>
-      <div class="cs-ui"><label class="cs-auto"><input type="checkbox" ${s.flags.autoCut !== false ? 'checked' : ''}> 자동 재생</label><button class="cs-skip">건너뛰기</button></div>`;
+      <div class="cs-ui"><label class="cs-auto"><input type="checkbox" ${s.flags.autoCut !== false ? 'checked' : ''}> 자동 재생</label><button class="cs-log">기록</button><button class="cs-skip">건너뛰기</button></div><div class="cs-logbox" hidden></div>`;
     document.body.appendChild(el);
     document.body.dataset.cine = c.theme;
     let stage = null;
@@ -773,7 +779,7 @@
     const fx = el.querySelector('.cs-fx'), over = el.querySelector('.cs-over');
     const box = el.querySelector('.cs-box');
     let i = -1, typing = null, adv = null, done = false, full = '', waiting = false;
-    playing = { el, c };
+    playing = { el, c }; Cut.lines = [];
     const flash = (bolt) => { if (!bolt) return; const f = el.querySelector('.cs-flash'); f.className = 'cs-flash'; void f.offsetWidth; f.classList.add('on', 'bolt'); };   // 번개만
     const black = el.querySelector('.cs-black');
     const dip = (hold, cb) => { black.classList.add('on'); setTimeout(() => { if (cb) cb(); setTimeout(() => black.classList.remove('on'), hold || 250); }, 480); };   // 암전 → 컷
@@ -824,6 +830,7 @@
         clearTimeout(muteT); if (muted) { try { FM.Audio.play(muted); } catch (e) { /* 무시 */ } muted = null; }
         const cur = st(); if (cur && cur.speed === 0) cur.speed = savedSpeed;
         FM.UI.paint && FM.UI.paint();
+        try { FM.bus.emit('cutEnd', c); } catch (e) { /* */ }
         if (queue.length) setTimeout(() => { if (!playing) autoNext(); }, 1200);
       }, 450);
     };
@@ -848,6 +855,7 @@
     const talkBox = (name, faceHtml, text, hot, pitch, speaker) => {
       full = noEmo(J(text));
       if (box.classList.contains('b-thought')) full = full.replace(/^\(\s*/, '').replace(/\s*\)$/, '');
+      Cut.lines.push({ n: name || '', t: full, th: box.classList.contains('b-thought') });   // 대사 기록
       box.hidden = false; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
       box.classList.toggle('hot', !!hot); box.classList.toggle('narr', !name);
       el.querySelector('.cs-face').innerHTML = '';
@@ -863,7 +871,7 @@
       if (speaker && FM.Voice) { const n = Math.min(6, full.length); let k = 0; typing = setInterval(() => { if (k >= n) { clearInterval(typing); typing = null; if (stage) stage.talk(null, false); return; } if (full[k] !== ' ') FM.Voice.blip(speaker, full[k], pitch || 1); k++; }, 70); }
       else if (stage) stage.talk(null, false);
       el.querySelector('.cs-next').classList.add('on');
-      adv = setTimeout(next, 1700 + full.length * 80);
+      adv = setTimeout(next, (1700 + full.length * 80) * (Cut.speedMul || 1));
     };
     // 상호작용 (QTE · 투표 · 선택) — 결과는 c.results 에 저장, 리플레이 때는 저장된 결과로 진행
     const interact = (b) => {
@@ -996,7 +1004,7 @@
         else if (b.fx === 'photo' || b.fx === 'camera') { freeze(1400); wait = 1500; }   // 정지 화면
         else wait = 10;   // sparkle · glint · sweat · question: 없앰
       } else wait = 10;
-      adv = setTimeout(next, wait);
+      adv = setTimeout(next, wait * (Cut.speedMul || 1));
     };
     const onKey = e => {
       if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); if (waiting) return; finish(); }
@@ -1006,6 +1014,16 @@
     el.querySelector('.cs-skip').onclick = e => { e.stopPropagation(); if (waiting) { const b2 = c.beats[i]; const q = b2 && (b2.qte || b2.vote || b2.choice); if (q) { c.results[q.id] = b2.qte ? false : (b2.vote ? 'none' : q.opts[q.opts.length - 1].v); waiting = false; } } finish(); };
     el.querySelector('.cs-auto input').onchange = e => { st().flags.autoCut = e.target.checked; };
     el.querySelector('.cs-auto').onclick = e => e.stopPropagation();
+    // 대사 기록 보기: 열려 있는 동안은 자동 넘김을 멈춤
+    const lb = el.querySelector('.cs-logbox');
+    el.querySelector('.cs-log').onclick = e => {
+      e.stopPropagation();
+      if (!lb.hidden) { lb.hidden = true; if (!waiting) adv = setTimeout(next, 600); return; }
+      clearTimeout(adv);
+      lb.innerHTML = '<h4>대사 기록</h4>' + (Cut.lines.length ? Cut.lines.map(x => `<p class="${x.n ? '' : 'nr'}${x.th ? ' th' : ''}">${x.n ? `<b>${esc(x.n)}</b>` : ''}${esc(x.t)}</p>`).join('') : '<p class="nr">아직 대사가 없어요</p>') + '<small>화면을 누르면 닫혀요</small>';
+      lb.hidden = false; lb.scrollTop = lb.scrollHeight;
+    };
+    lb.onclick = e => { e.stopPropagation(); lb.hidden = true; if (!waiting) adv = setTimeout(next, 600); };
     el.onclick = () => { if (!el.classList.contains('started') || waiting) return; next(); };
     // 현장음이 먼저, 음악은 타이틀이 걷힐 때 (J컷)
     setTimeout(() => { if (!done) try { FM.Audio.play(c.bgm || BGM_OF[c.theme] || 'romance'); FM.Audio.bgmFade && FM.Audio.bgmFade(0.35, 2.5, 0); } catch (e) { /* 무시 */ } }, 1600);

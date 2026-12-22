@@ -530,3 +530,15 @@ body:has(.md.pfbook) #side .nb-marks, body:has(.md.pfbook) #side .nb-close { vis
 .so-eps li.on { color: var(--c-ink); }
 .so-eps li.lock { color: #cbb99f; }
 .so-eps li small { color: #c3a27a; margin-left: 4px; }
+
+/* 저장 칸 3개 (타이틀) */
+.tt-slots { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.tt-slot { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 22px; background: rgba(255, 250, 240, .9); border: 3px solid #fff; box-shadow: 0 4px 0 var(--c-edge2, #d9c4a2), 0 10px 20px rgba(90, 60, 20, .16); cursor: pointer; transition: transform .12s; font-family: 'Jua', sans-serif; color: #6a523f; }
+.tt-slot:active { transform: translateY(2px); }
+.tt-slot b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #f2c98a; color: #fff; font-size: 16px; }
+.tt-slot.empty { background: rgba(255, 250, 240, .82); color: #a08a74; }
+.tt-slot.empty b { background: #d9cbb6; }
+.tt-slot span { display: flex; flex-direction: column; font-size: 17px; line-height: 1.2; text-align: left; flex: 1; }
+.tt-slot small { font-family: 'Sunflower', sans-serif; font-size: 12.5px; opacity: .75; }
+.tt-del { flex: none; border: 0; background: transparent; color: #c9b49a; font-size: 15px; padding: 6px; cursor: pointer; }
+.tt-del:hover { color: #d9785a; }
