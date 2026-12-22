@@ -287,7 +287,6 @@
     const dd = day() - r.since; if (dd < M.minDatingDays) need.push(`연애 ${dd}/${M.minDatingDays}일`);
     const af = Soc.affection(Lv.v.id, P); if (af < M.affection) need.push(`호감 ${Math.round(af)}/${M.affection}`);
     const ro = Soc.F(Lv.v.id, P).romance; if (ro < M.romance) need.push(`설렘 ${Math.round(ro)}/${M.romance}`);
-    if ((p.houseLevel || 1) < M.houseLevel) need.push('집 2단계 증축');
     if (!(p.inv.ring || p.inv.feather)) need.push('약혼반지');
     return need.length ? `💍 청혼까지: ${need.join(' · ')}` : '💍 지금 청혼할 수 있어요! 반지를 들고 말을 걸어 보세요';
   }

@@ -267,6 +267,44 @@
       g.fillStyle = PM.css(mixC(edge, 0xffffff, 0.3)); g.beginPath(); g.ellipse(cx, cy, cx * 0.2, cy * 0.2, 0, 0, Math.PI * 2); g.fill();
     });
   }
+  // 지하 아파트 호실: 천장 쪽 반지하 창 · 구리 배관 · 층별 분위기(햇살 · 벽돌 · 네온)
+  function ugDecor(group, I, w, d) {
+    const mood = I.ugMood || 'sun', hx = w / 2, hz = d / 2, top = WALL_H;
+    const g = new THREE.Group(); group.add(g);
+    // 반지하 창: 바깥 땅이 눈높이에 보이는 가로로 긴 창
+    const sky = PM.ctex('ug-win-' + mood, 256, 64, (c, W2, H2) => {
+      const night = mood === 'neon';
+      const gr = c.createLinearGradient(0, 0, 0, H2); gr.addColorStop(0, night ? '#2a2f5a' : '#bfe3ff'); gr.addColorStop(1, night ? '#56508a' : '#eaf6ff'); c.fillStyle = gr; c.fillRect(0, 0, W2, H2);
+      c.fillStyle = night ? '#3c5a46' : '#8fcf78'; c.fillRect(0, H2 * 0.62, W2, H2);
+      for (let i = 0; i < 14; i++) { const x = (i * 37) % W2, y = H2 * 0.6 + (i % 3) * 4; c.fillStyle = night ? '#ffd86a' : ['#ff9bb3', '#ffe07a', '#ffffff'][i % 3]; c.beginPath(); c.arc(x, y, night ? 1.6 : 2.4, 0, 7); c.fill(); }
+      if (!night) { c.fillStyle = 'rgba(255,255,255,0.85)'; c.beginPath(); c.ellipse(W2 * 0.7, H2 * 0.25, 18, 6, 0, 0, 7); c.fill(); }
+    });
+    const ww = 2.1, wh = 0.55, wx = -hx * 0.42, wy = top - 0.5;
+    g.add(mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshBasicMaterial({ map: sky }), wx, wy, -hz + 0.03));
+    const fr = mat(mood === 'neon' ? 0x30303a : mood === 'brick' ? 0x6a4a36 : 0xffffff);
+    for (const [x, y, a, b] of [[0, wh / 2, ww + 0.1, 0.07], [0, -wh / 2, ww + 0.1, 0.07], [-ww / 2, 0, 0.07, wh], [ww / 2, 0, 0.07, wh], [0, 0, 0.04, wh]]) g.add(mesh(box(a, b, 0.06, 0.01), fr, wx + x, wy + y, -hz + 0.05));
+    g.add(mesh(box(ww + 0.2, 0.05, 0.22, 0.01), fr, wx, wy - wh / 2 - 0.04, -hz + 0.12));   // 창턱
+    for (let i = 0; i < 3; i++) g.add(mesh(sphere(0.07, 10, 8), mat([0x7ac27a, 0xff9bb3, 0xffd86a][i]), wx - 0.6 + i * 0.6, wy - wh / 2 + 0.05, -hz + 0.13));   // 창턱 화분
+    // 구리 배관 (뒷벽 · 왼쪽 벽 천장 아래)
+    const pm = mat(mood === 'neon' ? 0x6a6f7a : 0xc7834a);
+    const p1 = mesh(cyl(0.035, 0.035, w - 0.2, 10), pm, 0, top - 0.22, -hz + 0.12); p1.rotation.z = Math.PI / 2; g.add(p1);
+    const p2 = mesh(cyl(0.035, 0.035, d - 0.2, 10), pm, -hx + 0.12, top - 0.3, 0); p2.rotation.x = Math.PI / 2; g.add(p2);
+    for (let x = -hx + 0.8; x < hx; x += 1.6) g.add(mesh(box(0.06, 0.16, 0.06, 0.01), pm, x, top - 0.12, -hz + 0.12));
+    if (mood === 'brick') {
+      // 왼쪽 벽 아랫부분 붉은 벽돌
+      const br = PM.ctex('ug-brick', 256, 128, (c, W2, H2) => { c.fillStyle = '#e8d6c4'; c.fillRect(0, 0, W2, H2); const bw = 32, bh = 14; for (let y = 0, r = 0; y < H2; y += bh + 2, r++) for (let x = (r % 2) * -bw / 2; x < W2; x += bw + 2) { c.fillStyle = ['#b9644a', '#a85a44', '#c4735a', '#9c5240'][(x / bw + r) & 3]; c.fillRect(x + 1, y + 1, bw, bh); } });
+      const bm = new THREE.MeshLambertMaterial({ map: br }); const bp = mesh(new THREE.PlaneGeometry(d - 0.1, 1.5), bm, -hx + 0.02, 0.75, 0); bp.rotation.y = Math.PI / 2; g.add(bp);
+    }
+    // 전구 줄: 햇살·벽돌층은 따뜻한 색, 네온층은 분홍·하늘 네온
+    const n = 11;
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1), x = -hx + 0.4 + t * (w - 0.8), sag = Math.sin(t * Math.PI) * 0.25;
+      const col = mood === 'neon' ? [0xff6ec7, 0x6ee7ff, 0xc89bff][i % 3] : [0xffd890, 0xffb27a, 0xfff2c0][i % 3];
+      g.add(mesh(sphere(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: col }), x, top - 0.38 - sag, -hz + 0.2));
+    }
+    if (mood === 'neon') for (const [y, c] of [[top - 0.05, 0xff6ec7], [0.04, 0x6ee7ff]]) { g.add(mesh(box(w - 0.1, 0.03, 0.03, 0.005), new THREE.MeshBasicMaterial({ color: c }), 0, y, -hz + 0.04)); }
+    for (const o of g.children) { o.castShadow = false; }
+  }
   function decorShell(group, I, room, themeId, w, d, res) {
     const wallCol = refineWall(room.wall || I.wall || 0xf4efe6);
     const dark = lum(wallCol) < 0.35;
@@ -437,6 +475,7 @@
     for (const s of [-1, 1]) group.add(mesh(box(0.06, 0.12, d, 0.02), bb, s * (w / 2 - 0.03), 0.06, 0));
     // 몰딩 · 징두리 판벽 · 러그 · 가랜드 (세련되고 아기자기하게)
     decorShell(group, I, room, themeId, w, d, res);
+    if (I.under && I.kind === 'room' && !themeId) { try { ugDecor(group, I, w, d); } catch (e) { console.warn('ugDecor', e); } }
     // 창문 틀 (뒷벽) / 스카이라인
     if ((I.kind === 'room' && !room.roomStyle) || I.skyline) {
       const win = new THREE.Group(); win.position.set(I.skyline ? 0 : -w / 4, 1.7, -d / 2 + 0.05);

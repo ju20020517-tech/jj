@@ -682,7 +682,7 @@
 
   // 입주 (집 배정 + 방 기본 가구)
   function moveIn(v, silent) {
-    if (!v.home) v.home = Sim.freeHome(v.preferHome);
+    if (!v.home) v.home = Sim.freeHome(v.preferHome, v);
     if (!v.home || S.villagers.filter(o => !o.child).length >= Sim.MAX_VILLAGERS && !v.child) return false;
     S.villagers.push(v);
     if (!S.rooms[v.home]) S.rooms[v.home] = FM.defaultRoom(v);

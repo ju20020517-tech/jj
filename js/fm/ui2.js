@@ -302,9 +302,9 @@
   }
 
   function pfHome(v) {
-    const opts = Sim.homeOptions ? Sim.homeOptions() : [];
+    const opts = Sim.homeOptions ? Sim.homeOptions(v) : [];
     const roommates = st().villagers.filter(o => o !== v && o.home === v.home);
-    const KIND = { apt: '🏢 아파트', villa: '🏡 빌라 (독채)', villaL: '🏘️ 큰 빌라 (2인)' };
+    const KIND = { apt: '🏢 아파트', villa: '🏡 빌라 (독채)', villaL: '🏘️ 큰 빌라', ug: '🕳️ 지하 아파트' };
     const room = st().rooms[v.home];
     return `<section class="pf-card wide"><h5>🏠 지금 사는 집</h5>
         <div class="kv"><span>집</span><b>${esc(homeName(v.home))}</b></div>
@@ -313,8 +313,8 @@
         <div class="md-actions"><button class="btn small" id="hmEdit">🎨 방 꾸며주기</button><button class="btn small ghost" id="hmObs">🔭 방 관찰</button></div>
       </section>
       ${v.child ? '<p class="muted">아이는 부모님과 함께 살아요.</p>' : `<section class="pf-card wide"><h5>🚚 이사 보내기</h5>
-        ${opts.length ? `<div class="home-opts">${opts.map(o => `<button data-home="${o.id}"><b>${KIND[o.kind]}</b><span>${esc(homeName(o.id))}</span>${o.used ? `<small>룸메이트 ${o.used}명</small>` : '<small>빈 집</small>'}</button>`).join('')}</div>` : '<p class="muted">비어 있는 집이 없어요.</p>'}
-        <p class="muted">커스텀 빌라에도 주민이 살 수 있어요. 이사하면 새 집 크기에 맞춰 성격대로 방을 꾸며요.</p></section>`}`;
+        ${opts.length ? `<div class="home-opts">${opts.map(o => `<button data-home="${o.id}"><b>${KIND[o.kind]}</b><span>${esc(homeName(o.id))}</span>${o.used ? `<small>${o.used}명이 살아요 · 최대 5명</small>` : '<small>빈 집</small>'}</button>`).join('')}</div>` : '<p class="muted">비어 있는 집이 없어요.</p>'}
+        <p class="muted">한 집에 5명까지 살 수 있어요. 연인 · 가족 · 절친이 사는 집만 고를 수 있고, 사이가 나쁘면 같이 못 살아요.</p></section>`}`;
   }
   function bindHome(pb, v, repaint) {
     const e = pb.querySelector('#hmEdit'); if (e) e.onclick = () => { UI.closeModal(); UI.openRoomEditor(v.home); };

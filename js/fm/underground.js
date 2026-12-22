@@ -3,7 +3,7 @@
  *   · 섬에 빈 집(아파트 · 빌라)이 하나도 없을 때 처음으로 발견됨
  *     (아이 독립 · 이혼 · 새 이웃 이사 등으로 집이 필요해지는 순간)
  *   · 발견되면 시티 타워 옆에 지하 계단 입구가 생기고, 지도에도 표시됨
- *   · 로비(세탁실 · 사물함 · 오락기) + 지하 12호실, 집세는 아파트의 절반
+ *   · 로비(세탁실 · 우편함 · 오락기 · 라운지) + 지하 3개 층 24호실, 집세는 아파트의 절반
  *   · 섬 최대 인구가 지하 호실 수만큼 늘어남
  * ========================================================= */
 (() => {
@@ -25,7 +25,7 @@
     st.ug = { open: true, day: Sim.time.day() };
     Sim.MAX_VILLAGERS = BASE_MAX + ROOMS.length;
     Sim.log('move', '🕳️ 섬에 빈 집이 없어지자… 시티 타워 옆 낡은 계단 아래에서 숨겨진 지하 아파트 "B1 언더하우스"가 발견됐어요!', [], 3);
-    FM.bus.emit('toast', '🕳️ 숨겨진 장소 발견! 시티 타워 옆에 지하 아파트 입구가 열렸어요 (12호실)');
+    FM.bus.emit('toast', '🕳️ 숨겨진 장소 발견! 시티 타워 옆에 지하 아파트 입구가 열렸어요 (' + ROOMS.length + '호실)');
     build();
     FM.bus.emit('ugOpen', reason || '');
   }
@@ -103,8 +103,8 @@
     const rooms = ROOMS.map(id => ({ id, v: st.villagers.find(v => v.home === id) }));
     const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     UI.modal('🕳️ 지하 아파트 "B1 언더하우스"', `<p class="muted">시티 타워 아래 숨겨져 있던 지하 주거 공간이에요. 입주 ${rooms.filter(r => r.v).length}/${rooms.length}호</p>
-      <button class="btn" id="ugLobby">🚪 로비로 내려가기 (세탁실 · 오락기)</button>
-      <h4>🚪 주민 방 방문</h4><div class="grid-btn">${rooms.map(r => `<button data-r="${r.id}" ${r.v ? '' : 'disabled'}>${esc(FM.INTERIORS[r.id].name)}<small>${r.v ? esc(r.v.name) : '빈 방'}</small></button>`).join('')}</div>`, b => {
+      <button class="btn" id="ugLobby">🚪 로비로 내려가기 (세탁실 · 오락기 · 라운지)</button>
+      ${[1, 2, 3].map(fl => `<h4>${['', '☀️ B1 햇살 반지하', '🧱 B2 아늑한 벽돌층', '🌃 B3 네온 로프트'][fl]}</h4><div class="grid-btn">${rooms.filter(r => FM.INTERIORS[r.id].floor === -fl).map(r => { const occ = st.villagers.filter(v => v.home === r.id); return `<button data-r="${r.id}" ${occ.length ? '' : 'disabled'}>${esc(FM.INTERIORS[r.id].name)}<small>${occ.length ? esc(occ.map(o => o.name).join(' · ')) : '빈 방'}</small></button>`; }).join('')}</div>`).join('')}`, b => {
       b.querySelector('#ugLobby').onclick = () => { UI.closeModal(); FM.G.enterInterior('ug_lobby'); };
       b.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { UI.closeModal(); FM.G.enterInterior(x.dataset.r); });
     });

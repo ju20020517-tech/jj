@@ -71,16 +71,17 @@
   venue('cave_in', { name: '별빛 해안 동굴', place: 'seacave', w: 12, d: 10, floor: 'tile', floorColor: 0x3c4258, wall: 0x2e2a3e, light: 'dark', door: { x: 0, z: 4.6 },
     furn: [f('k9_celestial_rug', 0, -1), f('k9_orb_lamp', -4.5, -3.8), f('k9_orb_lamp', 4.5, -3.8), f('k5_star_glow_lamp', -5, 1.5), f('k5_star_glow_lamp', 5, 1.5), f('k_lava_lamp', -2.5, -4.2), f('k_lava_lamp', 2.5, -4.2), f('bench_long', 0, 2.6)],
     zones: '빛나는 수정 · 소원 웅덩이' });
-  // 숨겨진 지하 아파트 (집이 모자라면 열림): 로비 + 12호실
-  venue('ug_lobby', { name: '지하 아파트 로비 "B1 언더하우스"', place: 'underground', w: 14, d: 9, floor: 'tile', floorColor: 0x6a6470, wall: 0x9a8478, light: 'warm', door: { x: 0, z: 4.1 }, under: true,
+  // 숨겨진 지하 아파트 (집이 모자라면 열림): 로비 + 24호실
+  venue('ug_lobby', { name: '지하 아파트 로비 "B1 언더하우스"', place: 'underground', w: 16, d: 10, floor: 'wood', floorColor: 0xb08a68, wall: 0xeedccb, light: 'warm', door: { x: 0, z: 4.6 }, under: true,
     furn: [f('k22o_wash', -5.5, -3.3), f('k22o_wash', -4, -3.3), f('k13_lockers', -1.5, -3.6), f('k_neon_tube', 2, -4.2), f('arcade_cab', 4.5, -3.3), f('k_drink_shelf', 6, -3.3),
       f('bench_long', -5, 1.5, 90), f('plant_monstera', -6.2, 3.4), f('k22o_hang_lamp', 0, 0), f('k20f_menu_board', 5.8, 2.6, -90), f('k_rug_kilim', 0, 0.5)],
-    zones: '세탁실 · 사물함 · 오락기 · 주민 게시판' });
+    zones: '세탁실 · 우편함 · 오락기 · 주크박스 · 라운지' });
   const UG_ROOMS = [];
-  for (let fl = 1; fl <= 2; fl++) for (let n = 1; n <= 6; n++) {
+  // 지하 3개 층 × 8호 = 24호. 층마다 분위기: B1 햇살 반지하 · B2 아늑한 벽돌 · B3 네온 로프트
+  for (let fl = 1; fl <= 3; fl++) for (let n = 1; n <= 8; n++) {
     const id = `ug-B${fl}0${n}`;
     UG_ROOMS.push(id);
-    I[id] = { id, kind: 'room', name: `지하 B${fl}-0${n}호`, place: 'underground', floor: -fl, idx: n, w: 8, d: 6, door: { x: 3.2, z: -2.6 }, under: true };
+    I[id] = { id, kind: 'room', name: `지하 B${fl}-0${n}호`, place: 'underground', floor: -fl, idx: n, w: 8, d: 6, door: { x: 3.2, z: -2.6 }, under: true, ugMood: ['sun', 'brick', 'neon'][fl - 1] };
   }
   FM.UG_ROOMS = UG_ROOMS;
   for (const pl of FM.MAP.PLOTS) {

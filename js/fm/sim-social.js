@@ -1043,6 +1043,7 @@
   Soc.marriageReady = marriageReady;
   // 주거 공간 (신혼집): 최소 2인 이상 거주 가능한 2단계 이상 증축된 집
   function homeFor(a, b) {
+    if (FM.Housing) return FM.Housing.homeFor(a, b);   // 큰 집 필요 없이 둘 중 한 집으로
     const st = S();
     if (a === P || b === P) return (st.player.houseLevel || 1) >= D.MARRIAGE.houseLevel ? 'home_p_in' : null;
     for (const id of [a, b]) { const v = byId(id); if (v.home && v.home.startsWith('villa') && FM.MAP.PLOTS.find(p => p.id + '_in' === v.home).size === 'large') return v.home; }
@@ -1179,7 +1180,7 @@
     for (const v of st.villagers) if (['formal', 'groom', 'bride'].includes(v.outfit)) Sim.dressFor(v, null);
     // 합가 (Co-habitation)
     let home = homeFor(a, b);
-    if (!home) { const pl = Soc.freePlots('large')[0]; if (pl) { home = pl.id + '_in'; st.plots.granted = st.plots.granted || {}; st.plots.granted[pl.id] = [a, b]; } }
+    if (!home && !FM.Housing) { const pl = Soc.freePlots('large')[0]; if (pl) { home = pl.id + '_in'; st.plots.granted = st.plots.granted || {}; st.plots.granted[pl.id] = [a, b]; } }
     m.matrimonial_home_id = home || (a === P || b === P ? 'home_p_in' : byId(a).home);
     for (const id of [a, b]) {
       if (id === P) { st.player.spouse = a === P ? b : a; continue; }
@@ -1926,7 +1927,7 @@
       case 'marryYes': {
         clearBalloon();
         const pt = partnerOf(v.id);
-        if (!homeFor(v.id, pt)) {
+        if (!FM.Housing && !homeFor(v.id, pt)) {
           const free = Soc.freePlots('large');
           if (!free.length) return ret('신혼집으로 쓸 2단계 이상 집(대형 획지)이 없어요... 빌라 단지에 빈 부지가 생기면 다시 도와주세요.', true);
           Soc.grantPlot(free[0].id, [v.id, pt]);
@@ -2074,7 +2075,7 @@
     const item = itemId || (p.inv.ring ? 'ring' : p.inv.feather ? 'feather' : null);
     if (!item) return { text: '청혼 징표(약혼반지 또는 청혼의 깃털)가 필요해요.', options: Soc.talkOptions(v) };
     if (r.status !== 'DATING') return { text: L.sty(v, '에? 우린 아직 사귀지도 않잖아...'), options: Soc.talkOptions(v) };
-    const okHouse = (p.houseLevel || 1) >= D.MARRIAGE.houseLevel;
+    const okHouse = true;   // 결혼에 큰 집은 필요 없음
     const okDays = day() - r.since >= D.MARRIAGE.minDatingDays;
     const okAff = affection(v.id, P) >= D.MARRIAGE.affection;
     const okRom = F(v.id, P).romance >= D.MARRIAGE.romance;

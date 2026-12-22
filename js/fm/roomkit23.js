@@ -136,9 +136,14 @@
     cave_in: [f('k9_celestial_rug', 0, -1), f('k23_crystal_cluster', -5, -4.1), f('k23_crystal_cluster', 5, -4.2), f('k23_crystal_cluster', -5.3, -0.4), f('k23_crystal_cluster', 5.3, 3.6),
       f('k9_orb_lamp', -3.5, -4.1), f('k9_orb_lamp', 3.5, -4.1), f('k5_star_glow_lamp', -5, 1.6), f('k5_star_glow_lamp', 5, 1.4), f('k_lava_lamp', -1.5, -4.3), f('k_lava_lamp', 1.5, -4.3),
       f('k23_tide_pool', 3.0, 1.2), f('k20j_mushrooms', -5.3, 3.9), f('k20j_mushrooms', 4.6, -1.8), f('k5_moss_bed', -2.8, 3.6), f('k23_net_rope', 1.2, 4.0), f('bench_long', 0, 2.4)],
-    ug_lobby: [f('k22o_wash', -5.5, -3.3), f('k22o_wash', -4, -3.3), f('k13_lockers', -1.5, -3.6), f('k_neon_tube', 2, -4.2), f('arcade_cab', 4.5, -3.3), f('k_drink_shelf', 6, -3.3),
-      f('k23_mail_wall', -6.75, 0.2, 90), f('bench_long', -4.6, 1.5), f('k_rug_kilim', 1.6, 0.8), f('k_leather_sofa', 1.6, 2.6, 180), f('coffee_round', 1.6, 1.1), f('k22o_hang_lamp', 0, 0),
-      f('k20f_menu_board', 5.8, 2.6), f('k18s_board', 6.95, -0.6, -90), f('plant_monstera', -6.2, 3.4), f('k_yucca', 6.2, 3.7), f('k11_umbrella_stand', -4.8, 3.9)],
+    // 16×10: 세탁 코너 · 우편함 · 게시판 · 오락기와 주크박스 · 가운데 라운지 · 화분과 전구 줄
+    ug_lobby: [f('k22o_wash', -6.6, -4.0), f('k22o_wash', -5.1, -4.0), f('k20f_hang_plant', -7.4, -2.4, 90), f('k23_mail_wall', -7.75, 0.6, 90),
+      f('k13_lockers', -2.6, -4.4), f('k20f_menu_board', -0.8, -4.85), f('k18s_board', 0.9, -4.85),
+      f('arcade_cab', 3.6, -4.0), f('k10_jukebox', 5.2, -4.3), f('k_drink_shelf', 6.8, -4.0), f('k_neon_tube', 5.2, -4.95),
+      f('k_rug_kilim', 0, 0.9), f('k3_l_sofa', -0.6, -0.5), f('coffee_round', 0.2, 1.0), f('k_pouf', 1.9, 1.3), f('k9_pouf_pink', 0.6, 2.4),
+      f('k_patch_sofa', -6.6, 2.4, 90), f('k10_floor_lamp', -6.9, 0.9), f('k3_cream_bookshelf', 7.45, -1.2, -90), f('k9_plant_shelf', 7.45, 1.4, -90),
+      f('plant_monstera', -7.2, 4.3), f('k_plant_trio', 7.0, 4.3), f('k_yucca', -3.4, 4.4), f('k11_umbrella_stand', 2.4, 4.5),
+      f('k22o_hang_lamp', -3, 0), f('k22o_hang_lamp', 3, 0), f('k20f_fairy_lights', -3.2, -4.95)],
   };
   for (const [id, furn] of Object.entries(FILL)) if (INT[id]) {
     const ok = furn.filter(x => FM.FURN[x.type]);
