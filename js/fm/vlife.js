@@ -266,18 +266,15 @@
   }
 
   // ---------------------------------------------------------
-  // 6) 날씨 반응 — 비: 우산을 쓰거나(없으면 뛰어감) / 맑은 밤: 멈춰서 별 보기
+  // 6) 날씨 반응 — 비: 몇 명은 뛰어감 / 맑은 밤: 멈춰서 별 보기
   // ---------------------------------------------------------
-  const UMB = [0xff8fb1, 0x8fd3ff, 0xffd84a, 0xb69cff, 0x7fcf9a, 0xff9a6a];
   const hsh = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
   function weather(now) {
     const w = S().weather && S().weather.type, wet = w === 'rain' || w === 'storm' || w === 'snow';
     for (const v of S().villagers) {
-      if (v.child && v.child.stage === 'BABY') { v.umb = null; continue; }
-      const out = v.loc === 'island';
-      const has = hsh(v.id) % 5 !== 0;   // 다섯에 한 명은 우산이 없음
-      v.umb = wet && out && has ? UMB[hsh(v.id) % UMB.length] : null;
-      if (wet && out && !has && v.moving && !v.sceneId) { v.run = true; if (chance(0.01)) Sim.emote(v, '💦', 1.6); }
+      if (v.umb) v.umb = null;   // 예전 저장의 우산 지우기
+      if (v.child && v.child.stage === 'BABY') continue;
+      if (wet && v.loc === 'island' && hsh(v.id) % 5 === 0 && v.moving && !v.sceneId) { v.run = true; if (chance(0.01)) Sim.emote(v, '💦', 1.6); }
     }
     // 맑은 밤 별 보기
     const h = hour(), p = pl();

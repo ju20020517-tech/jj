@@ -17,10 +17,6 @@
   // ---------------------------------------------------------
   // 드레스코드 → look 변형
   // ---------------------------------------------------------
-  // 우산 (공유 지오메트리 · 색별 재질)
-  const UMB_G = { can: new THREE.SphereGeometry(0.66, 16, 8, 0, Math.PI * 2, 0, Math.PI / 3.2), stick: new THREE.CylinderGeometry(0.02, 0.02, 1.5, 6), tip: new THREE.SphereGeometry(0.035, 6, 4) };
-  const UMB_M = { stick: new THREE.MeshLambertMaterial({ color: 0x5b3b2b }) }, umbMs = {};
-  const umbMat = c => umbMs[c] || (umbMs[c] = new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide, transparent: true, opacity: 0.88 }));
   function outfitLook(e) {
     let base = ISLE.normalizeLook(e.look || {});
     // 동물 외형은 옷을 갈아입히기 전에 사람으로 한 번만 바꿈 → 옷차림이 바뀌어도 얼굴 · 머리는 그대로
@@ -256,18 +252,6 @@
       let prop = e.prop || null;
       if (!prop && e.status && e.status.mimicProp && e.child) prop = e.status.mimicProp === 'dumbbell' ? 'kid_dumbbell' : e.status.mimicProp;
       setProp(m, prop);
-      // 비 오는 날 우산 (머리 위로 받쳐 듦)
-      const uc = e.umb || null;
-      if (uc !== (m.umbC || null)) {
-        if (m.umbO) { r.remove(m.umbO); m.umbO = null; }
-        m.umbC = uc;
-        if (uc) { const u = new THREE.Group(), mt = umbMat(uc);
-          const can = new THREE.Mesh(UMB_G.can, mt); can.position.y = 2.05; u.add(can);
-          const stick = new THREE.Mesh(UMB_G.stick, UMB_M.stick); stick.position.y = 1.55; u.add(stick);
-          const tip = new THREE.Mesh(UMB_G.tip, UMB_M.stick); tip.position.y = 2.34; u.add(tip);
-          u.position.set(0.22, 0, 0.06); u.rotation.z = -0.1; r.add(u); m.umbO = u; }
-      }
-      if (m.umbO) { c.armR.rotation.x = -1.1; c.armR.rotation.z = 0.25; }
       // 손잡기
       if (e.hand) { c.armR.rotation.z = 0.4; c.armR.rotation.x = -0.3; }
       // 풍선
