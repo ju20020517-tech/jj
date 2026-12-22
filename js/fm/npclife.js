@@ -732,7 +732,7 @@
     d.hidden = false; d.dataset.npc = '1'; document.body.classList.add('vn-on');
     cur.opts = opts;
     { const t = TITLE[s.role] || '직원'; $('#vnName').innerHTML = `<b>${esc(s.name)}</b>${t === s.name ? '' : `<small>${esc(t)}</small>`}`; }   // 이름과 직책이 같으면 한 번만
-    $('#vnMeta').innerHTML = `<span class="tag">${esc(placeName(s.loc) || '')}</span><span class="tag">🪙 ${Math.floor(S().player.coins).toLocaleString()}</span>`;
+    $('#vnMeta').innerHTML = (opts || []).some(o => /🪙/.test(o.hint || '') || /🪙/.test(o.label || '')) ? `<span class="tag">🪙 ${Math.floor(S().player.coins).toLocaleString()}</span>` : '';   // 코인은 살 때만
     const e = emo || (FM.Portrait ? FM.Portrait.emotionOf(text, s) : 'calm');
     s.talkPose = FM.Portrait && (FM.Portrait.FACE[e] || FM.Portrait.FACE.calm).pose;
     const ok = FM.Portrait ? FM.Portrait.show($('#vnC'), s, e) : false;
@@ -763,19 +763,25 @@
   }
   NL.close = close;
   const bye = () => ({ label: '👋 안녕히 계세요', bye: true, fn: () => { Sim.say(cur.s, pick(['또 오세요~!', '좋은 하루 보내세요!', '감사합니다~']), 2.4); close(); } });
+  // 직원 대화: 그 직원이 실제로 해 줄 수 있는 것만 (주문 · 팔기 · 직업 일) + 짧은 이야기 + 인사
+  const GOSSIP_ROLES = ['barista', 'pub', 'pocha', 'stylist', 'onsen', 'tea', 'dj', 'conv', 'waiter', 'grocer'];
   function mainMenu(text) {
-    const s = cur.s, O = [];
+    const s = cur.s, O = [], p = S().player, med = s.role === 'doctor' || s.role === 'nurse';
     const menu = menuOf(s);
-    if (menu.length) O.push({ label: s.role === 'doctor' || s.role === 'nurse' ? '💊 약 처방받고 싶어요' : s.role === 'librarian' ? '📚 책을 사고 싶어요' : '🛍️ 주문할게요 / 뭐 파세요?', fn: () => shopTalk(0) });
-    const sell = ['fish_catch', 'bug_jar', 'dream_item', 'face_copy', 'rare_fruit'].filter(k => S().player.inv[k]);
-    if (menu.length && sell.length && ['grocer', 'conv', 'pocha', 'chef'].includes(s.role)) O.push({ label: '💰 물건 팔고 싶어요', fn: sellTalk });
-    O.push({ label: '💬 요즘 어때요?', fn: () => show(sty(s, pick(TALK[s.role] || ['열심히 일하고 있어요!'])), mainOpts()) });
-    O.push({ label: '👂 요즘 마을 소문 없어요?', fn: rumorTalk });
-    if (s.role === 'doctor' || s.role === 'nurse') O.push({ label: '🏥 입원한 환자들은 어때요?', fn: patientTalk });
-    if (s.role === 'doctor' || s.role === 'nurse') O.push({ label: '🩺 저도 진찰받고 싶어요', fn: () => { const p = S().player; p.stamina = Math.min(100, (p.stamina || 0) + 30); show('음~ 푹 쉬고 잘 먹으면 금방 괜찮아질 거예요! 비타민 한 알 드릴게요 💊 (스태미나 +30)', mainOpts(), 'happy'); } });
-    if (s.role === 'clerk' || s.role === 'judge') O.push({ label: '🏛️ 민원 창구 이용하기', fn: () => { close(); FM.UI.cityHall(); } });
-    if (s.role === 'stylist') O.push({ label: '👗 저한테 어울리는 옷 추천해 주세요', fn: () => show(pick(['손님은 파스텔 핑크 원피스가 찰떡이에요! 🌸', '오늘은 베레모에 트렌치코트 어때요?', '심플한 흰 셔츠에 진주 목걸이! 우아함 그 자체예요 ✨']), mainOpts(), 'happy') });
-    if (s.role === 'teacher') O.push({ label: '🧒 아이들 잘 지내요?', fn: () => { const kids = S().villagers.filter(v => v.child && v.child.stage !== 'BABY'); show(kids.length ? `${kids.slice(0, 3).map(k => k.name).join(', ')}... 다들 씩씩하게 잘 크고 있어요! 😊` : '아직 학교에 다니는 아이가 없어서 조금 심심해요~', mainOpts()); } });
+    if (menu.length) O.push({ label: s.role === 'pharmacist' ? '💊 약 사기' : s.role === 'librarian' ? '📚 책 사기' : ['barista', 'tea', 'pocha', 'chef'].includes(s.role) || /^y_/.test(s.role) ? '🍽️ 주문하기' : '🛍️ 물건 보기', fn: () => shopTalk(0) });
+    const sell = ['fish_catch', 'bug_jar', 'dream_item', 'face_copy', 'rare_fruit'].filter(k => p.inv[k]);
+    if (menu.length && sell.length && ['grocer', 'conv', 'pocha', 'chef'].includes(s.role)) O.push({ label: '💰 물건 팔기', fn: sellTalk });
+    if (s.role === 'boss') O.push({ label: '💼 아르바이트 하기', fn: () => { close(); FM.UI.partTime(); } });
+    if (s.role === 'clerk') O.push({ label: '🏛️ 민원 창구', fn: () => { close(); FM.UI.cityHall(); } });
+    if (s.role === 'captain' && FM.UI.ferryBook) O.push({ label: '📖 페리 방명록', fn: () => { close(); FM.UI.ferryBook(); } });
+    if (med) {
+      O.push({ label: '🏥 입원 환자 소식', fn: patientTalk });
+      const done = p.checkupDay === day();
+      O.push({ label: '🩺 진찰받기', hint: done ? '오늘은 받았어요' : '기운 +30', disabled: done, fn: () => { p.checkupDay = day(); p.stamina = Math.min(100, (p.stamina || 0) + 30); show('음~ 푹 쉬고 잘 먹으면 금방 괜찮아질 거예요! 비타민 한 알 드릴게요 💊', mainOpts(), 'happy'); } });
+    }
+    if (s.role === 'teacher') O.push({ label: '🧒 아이들 소식', fn: () => { const kids = S().villagers.filter(v => v.child && v.child.stage !== 'BABY'); show(kids.length ? `${kids.slice(0, 3).map(k => k.name).join(', ')}... 다들 씩씩하게 잘 크고 있어요! 😊` : '아직 학교에 다니는 아이가 없어요. 언젠가 교실이 북적이면 좋겠네요.', mainOpts()); } });
+    O.push({ label: '💬 이야기 나누기', fn: () => show(sty(s, pick(TALK[s.role] || s.lines || ['열심히 일하고 있어요!'])), mainOpts()) });
+    if (GOSSIP_ROLES.includes(s.role)) O.push({ label: '👂 요즘 소문', fn: rumorTalk });
     O.push(bye());
     show(text, O);
   }
@@ -786,7 +792,6 @@
     const intro = { barista: '오늘은 이런 메뉴가 있어요! 뭘로 드릴까요? ☕', conv: '찾으시는 거 있으세요? 이런 거 있어요~', stylist: '이번 시즌 추천 아이템이에요 🌹', grocer: '오늘 들어온 물건들이에요! 🍎', tea: '어떤 차로 드릴까요? 🍵', librarian: '(소곤) 판매용 도서는 이쪽이에요', doctor: '필요한 약을 말씀해 주세요.', nurse: '처방 없이 살 수 있는 약들이에요~', pocha: '뭐 먹을래? 다 맛있어!' }[s.role] || '뭘 드릴까요?';
     const O = list.map(([k, it]) => ({ label: `${it.icon} ${it.name}`, hint: `${it.price.toLocaleString()} 🪙${p.coins < it.price ? ' · 코인 부족' : ''}`, fn: () => confirmBuy(k, page) }));
     if (pages > 1) O.push({ label: `➡️ 다른 상품 보기 (${page + 1}/${pages})`, fn: () => shopTalk((page + 1) % pages) });
-    O.push({ label: '📋 메뉴판 전체 보기', fn: () => { const key = SHOP_OF[s.role]; close(); origShop(key); } });
     O.push({ label: '↩️ 괜찮아요', fn: () => mainMenu(sty(s, '천천히 둘러보세요~')) });
     show(page ? '이런 것도 있어요!' : intro, O);
   }
