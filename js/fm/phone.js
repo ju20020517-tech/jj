@@ -14,28 +14,37 @@
 
   // [id, 아이콘, 이름, 배경, 동작(tab 이름이면 폰 안에서 열림 / 함수면 실행 후 폰 닫음), 배지 버튼 id]
   const APPS = [
-    ['villagers', '👥', '주민', 'linear-gradient(135deg,#ffe6cf,#f5a77c)', 'villagers'],
-    ['clue', '🔑', '단서', 'linear-gradient(135deg,#dfe8fb,#7d9fd8)', () => FM.Note && FM.Note.openBook()],
-    ['love', '💞', '연애', 'linear-gradient(135deg,#ffdcd2,#f3876a)', 'love'],
-    ['quest', '📜', '퀘스트', 'linear-gradient(135deg,#fff0b8,#f0bf4c)', 'quest'],
-    ['bag', '🎒', '가방', 'linear-gradient(135deg,#e4f2c8,#6cc59c)', 'bag'],
-    ['map', '🗺️', '지도', 'linear-gradient(135deg,#dcf0e0,#79c49c)', () => UI.toggleMap()],
-    ['rel', '🕸️', '관계도', 'linear-gradient(135deg,#f6e8c8,#d4a463)', () => FM.Drama && FM.Drama.openMap(), 'rumorBadge'],
-    ['album', '📸', '앨범', 'linear-gradient(135deg,#fde8cc,#eeae6c)', () => FM.Photo && FM.Photo.album ? FM.Photo.album() : UI.toast('앨범이 아직 없어요')],
-    ['drama', '🎬', '장면', 'linear-gradient(135deg,#ffe2d2,#e27f62)', () => click('#btnCut'), 'btnCut'],
-    ['home', '🏠', '우리 집', 'linear-gradient(135deg,#fff0d8,#f8c27e)', () => click('#btnHome')],
-    ['observe', '🏢', '관찰', 'linear-gradient(135deg,#d8e8ff,#9ab8f0)', () => click('#btnObserve')],
-    ['god', '✨', '신의 툴', 'linear-gradient(135deg,#fff6c8,#ffe070)', 'god'],
+    ['villagers', '👥', '주민', '#ffd9c7', 'villagers'],
+    ['clue', '🔑', '단서', '#d9e4ff', () => FM.Note && FM.Note.openBook()],
+    ['love', '💞', '연애', '#ffd3df', 'love'],
+    ['quest', '📜', '퀘스트', '#fff0b3', 'quest'],
+    ['bag', '🎒', '가방', '#d6f1e6', 'bag'],
+    ['map', '🗺️', '지도', '#cfeaf8', () => UI.toggleMap()],
+    ['rel', '🕸️', '관계도', '#e6dcfb', () => FM.Drama && FM.Drama.openMap(), 'rumorBadge'],
+    ['album', '📸', '앨범', '#ffe6cc', () => FM.Photo && FM.Photo.album ? FM.Photo.album() : UI.toast('앨범이 아직 없어요')],
+    ['drama', '🎬', '장면', '#ffdcd6', () => click('#btnCut'), 'btnCut'],
+    ['home', '🏠', '우리 집', '#fff1c9', () => click('#btnHome')],
+    ['observe', '🏢', '관찰', '#d8e8ff', () => click('#btnObserve')],
+    ['god', '✨', '신의 툴', '#fff6c8', 'god'],
   ];
   const DOCK = [
-    ['settings', '⚙️', '설정', 'linear-gradient(135deg,#f4eddc,#cbb894)', 'settings'],
-    ['help', '❓', '도움말', 'linear-gradient(135deg,#e4eff0,#a6c7cd)', 'help'],
+    ['settings', '⚙️', '설정', '#e9e3f7', 'settings'],
+    ['help', '❓', '도움말', '#d7f0f2', 'help'],
   ];
-  const TITLE = { villagers: '👥 주민', love: '💞 연애', quest: '📜 퀘스트', news: '📰 소식', bag: '🎒 가방', god: '✨ 신의 툴', settings: '⚙️ 설정', help: '❓ 도움말' };
+  const TITLE = { villagers: '주민', love: '연애', quest: '퀘스트', bag: '가방', god: '신의 툴', settings: '설정', help: '도움말' };
   function click(sel) { const b = $(sel); if (b) b.click(); }
 
   // 📒 수첩용 그림 아이콘 (이모지 대신 한눈에 알아보게)
   const SVG = {
+    villagers: `<svg viewBox="0 0 48 48"><circle cx="17" cy="19" r="8" fill="#ffe2c4" stroke="#e88f6a" stroke-width="2.2"/><path d="M9.5 17c1-6 14-6 15 0-3-2.5-12-2.5-15 0z" fill="#b2774f"/><circle cx="31.5" cy="21" r="7.4" fill="#ffd9b8" stroke="#e88f6a" stroke-width="2.2"/><path d="M24.5 20c0-6 14-6 14 0-2-2-12-2-14 0z" fill="#f4c14e"/><path d="M5 40c1-7 6-10 12-10s11 3 12 10z" fill="#ffb59a" stroke="#e88f6a" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 41c1-6 5.5-9 11.5-9S42 35 43 41z" fill="#a9dcf2" stroke="#5fb2dc" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14.6" cy="20" r="1" fill="#6a523f"/><circle cx="19.4" cy="20" r="1" fill="#6a523f"/><circle cx="29.4" cy="22" r="1" fill="#6a523f"/><circle cx="33.6" cy="22" r="1" fill="#6a523f"/></svg>`,
+    clue: `<svg viewBox="0 0 48 48"><rect x="9" y="7" width="26" height="34" rx="4" fill="#fff" stroke="#7d9fd8" stroke-width="2.4"/><path d="M15 16h14M15 22h14M15 28h8" stroke="#c7d5f2" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="30" r="7.5" fill="#eaf1ff" stroke="#5a7fc4" stroke-width="2.8"/><path d="M35.5 35.5l5 5" stroke="#5a7fc4" stroke-width="3.4" stroke-linecap="round"/><path d="M27.5 28.5a3 3 0 0 1 3-2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>`,
+    love: `<svg viewBox="0 0 48 48"><path d="M24 40C12 32 6.5 26 6.5 19.2 6.5 14 10.4 10 15.4 10c3.6 0 6.6 2 8.6 5 2-3 5-5 8.6-5 5 0 8.9 4 8.9 9.2C41.5 26 36 32 24 40z" fill="#ff9fb8" stroke="#ec7196" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 18.5a4.4 4.4 0 0 1 4-4" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="36.5" cy="9.5" r="2" fill="#ffd35a"/><circle cx="41" cy="15" r="1.3" fill="#ffd35a"/></svg>`,
+    quest: `<svg viewBox="0 0 48 48"><rect x="10" y="9" width="28" height="33" rx="4" fill="#fffdf4" stroke="#e6ac3a" stroke-width="2.4"/><rect x="17" y="5.5" width="14" height="7" rx="3" fill="#ffd35a" stroke="#e6ac3a" stroke-width="2.2"/><path d="M16 21l3 3 5-6" fill="none" stroke="#63c3a0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 21h6" stroke="#f0d79a" stroke-width="2.6" stroke-linecap="round"/><rect x="16" y="29" width="6" height="6" rx="1.6" fill="none" stroke="#f0c56a" stroke-width="2.2"/><path d="M27 32h6" stroke="#f0d79a" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+    bag: `<svg viewBox="0 0 48 48"><path d="M17 15v-3a7 7 0 0 1 14 0v3" fill="none" stroke="#4aa985" stroke-width="2.6" stroke-linecap="round"/><path d="M9.5 18a4 4 0 0 1 4-4h21a4 4 0 0 1 4 4v18a6 6 0 0 1-6 6h-17a6 6 0 0 1-6-6z" fill="#8fdcbc" stroke="#4aa985" stroke-width="2.6"/><rect x="16" y="25" width="16" height="10" rx="3" fill="#d6f5e9" stroke="#4aa985" stroke-width="2.2"/><path d="M24 25v4" stroke="#4aa985" stroke-width="2.2" stroke-linecap="round"/><circle cx="35" cy="12" r="3" fill="#ffb3c6"/></svg>`,
+    map: `<svg viewBox="0 0 48 48"><path d="M6 12l11-4 14 4 11-4v28l-11 4-14-4-11 4z" fill="#bfe6f5" stroke="#4f9fc8" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 8v28M31 12v28" stroke="#4f9fc8" stroke-width="2"/><path d="M10 24c3-4 6-5 9-2" stroke="#8fd3a7" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M24 30c0-2 4-5 4-8a4 4 0 0 0-8 0c0 3 4 6 4 8z" fill="#ff8aa6" stroke="#fff" stroke-width="1.4"/></svg>`,
+    home: `<svg viewBox="0 0 48 48"><path d="M7 23L24 9l17 14" fill="none" stroke="#f08a6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 21v17a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3V21L24 11z" fill="#fff4d6" stroke="#e5a24f" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 23L24 10l16 13" fill="none" stroke="#ff9f86" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="28" width="8" height="13" rx="2" fill="#ffc890" stroke="#e5a24f" stroke-width="2"/><rect x="29.5" y="23" width="5" height="5" rx="1" fill="#a9dcf2"/><path d="M24 23c-1.2-.8-2-1.5-2-2.3 0-.6.5-1 1-1 .4 0 .8.2 1 .5.2-.3.6-.5 1-.5.5 0 1 .4 1 1 0 .8-.8 1.5-2 2.3z" fill="#ff7a9a"/></svg>`,
+    settings: `<svg viewBox="0 0 48 48"><g transform="translate(24 24)"><path d="M-3.5-17h7l1 5 4.4 1.8 4.2-2.9 5 5-2.9 4.2L17-3.5v7l-5 1-1.8 4.4 2.9 4.2-5 5-4.2-2.9L-3.5 17h-7" fill="none"/></g><circle cx="24" cy="24" r="13" fill="#d5c6f5" stroke="#9c84dc" stroke-width="2.4"/><g stroke="#9c84dc" stroke-width="5" stroke-linecap="round"><path d="M24 6.5v4M24 37.5v4M6.5 24h4M37.5 24h4M11.6 11.6l2.8 2.8M33.6 33.6l2.8 2.8M11.6 36.4l2.8-2.8M33.6 14.4l2.8-2.8"/></g><circle cx="24" cy="24" r="5" fill="#fff" stroke="#9c84dc" stroke-width="2.4"/></svg>`,
+    help: `<svg viewBox="0 0 48 48"><path d="M9 21c0-8 6.5-13 15-13s15 5 15 13-6.5 13-15 13c-1.6 0-3.1-.2-4.5-.6L12 37l1.6-6.4C10.6 28.3 9 24.9 9 21z" fill="#bdeaf0" stroke="#55b3c2" stroke-width="2.4" stroke-linejoin="round"/><path d="M19.5 17.5a4.6 4.6 0 1 1 6.4 4.2c-1.2.5-1.9 1.3-1.9 2.6" fill="none" stroke="#3f97a6" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="28.6" r="1.8" fill="#3f97a6"/></svg>`,
     // 관계도: 세 친구 얼굴이 선으로 이어지고 가운데 하트
     rel: `<svg viewBox="0 0 48 48"><g stroke="#8c6a4a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4.2"><line x1="24" y1="13" x2="12" y2="34"/><line x1="24" y1="13" x2="36" y2="34"/><line x1="12" y1="34" x2="36" y2="34"/></g>
       <path d="M24 30.5c-3.4-2.3-5.2-4.2-5.2-6.3 0-1.7 1.3-3 2.9-3 1 0 1.8.5 2.3 1.3.5-.8 1.3-1.3 2.3-1.3 1.6 0 2.9 1.3 2.9 3 0 2.1-1.8 4-5.2 6.3z" fill="#ff6f8f" stroke="#fff" stroke-width="1.4"/>
@@ -53,11 +62,11 @@
       <circle cx="24" cy="24" r="6" fill="#fff" stroke="#ff7a9a" stroke-width="1.6"/><path d="M22.2 21.2v5.6l4.6-2.8z" fill="#ff7a9a"/>
       <path d="M38.5 9.5c-2.3-1.6-3.6-2.8-3.6-4.3 0-1.1.9-2 2-2 .7 0 1.3.3 1.6.9.3-.6.9-.9 1.6-.9 1.1 0 2 .9 2 2 0 1.5-1.3 2.7-3.6 4.3z" fill="#ff6f8f" stroke="#fff" stroke-width="1"/></svg>`,
   };
-  const ico = a => SVG[a[0]] ? `<i class="svg" style="background:${a[3]}">${SVG[a[0]]}</i>` : `<i style="background:${a[3]}">${a[1]}</i>`;
+  const ico = a => SVG[a[0]] ? `<i class="svg" style="--tile:${a[3]}">${SVG[a[0]]}</i>` : `<i style="--tile:${a[3]}">${a[1]}</i>`;
   // 수첩에서 뺀 메뉴: 관찰 · 신의 툴(개발용)  (뉴스·소식 앱은 없앰 — 소문은 관계도의 🗞️ 소문 탭)
   const HIDE = new Set(['tv', 'news', 'observe', 'god']);
   // 오른쪽 가장자리 색 책갈피
-  const MARKS = [['today', '오늘', '#f7896b'], ['villagers', '주민', '#ff9ab5'], ['quest', '퀘스트', '#f2b43a'], ['bag', '가방', '#55b98d'], ['settings', '설정', '#9fb5d8']];
+  const MARKS = [['today', '오늘', '#ffab91'], ['villagers', '주민', '#ff9fbb'], ['quest', '퀘스트', '#ffd166'], ['bag', '가방', '#8fd8bd'], ['settings', '설정', '#b9a6ec']];
 
   let scr = null;
   function build() {
@@ -96,15 +105,18 @@
     try { build(); if (scr) { scr.dataset.mode = 'app'; $('#phTitle').textContent = TITLE[t] || ''; scr.querySelectorAll('.ph-app').forEach(b => b.classList.toggle('on', b.dataset.app === t)); } $('#side').classList.add('open'); } catch (e) { /* */ }
     return r;
   };
+  const GREET = [[6, '깊은 밤이에요', 'night'], [11, '좋은 아침!', 'sunny'], [17, '즐거운 오후!', 'sunny'], [21, '노을 지는 저녁', 'sunny'], [24, '별이 예쁜 밤', 'night']];
   function paint() {
     try {
       const st = S(); if (!st || !scr) return;
       const h = Math.floor((st.time % 1440) / 60), m = Math.floor(st.time % 60);
       $('#phClock').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-      const greet = h < 6 ? '🌙 깊은 밤이에요' : h < 11 ? '☀️ 좋은 아침!' : h < 17 ? '🌤️ 즐거운 오후!' : h < 21 ? '🌆 노을 지는 저녁' : '🌙 별이 예쁜 밤';
-      $('#phHello').textContent = greet;
-      $('#phSub').textContent = `${FM.Sim.time.day()}일차 · 🪙 ${Math.floor(st.player.coins).toLocaleString()}`;
-      if (scr.dataset.mode === 'home' && $('#side').classList.contains('open')) paintToday(st, greet);
+      const g = GREET.find(x => h < x[0]) || GREET[4];
+      const ic = FM.ICO && FM.ICO[g[2]] ? `<i class="nb-gi">${FM.ICO[g[2]]}</i>` : '';
+      const hh = `${ic}${g[1]}`; if ($('#phHello')._h !== hh) { $('#phHello')._h = hh; $('#phHello').innerHTML = hh; }
+      const dt = FM.HUD2 ? FM.HUD2.date() : null;
+      $('#phSub').textContent = dt ? `${dt.m}월 ${dt.dd}일 ${dt.wd}요일 · ${FM.Sim.time.day()}일째` : `${FM.Sim.time.day()}일째`;
+      if (scr.dataset.mode === 'home' && $('#side').classList.contains('open')) paintToday(st, g[1]);
       let total = 0;
       for (const a of APPS) {
         const el = scr.querySelector(`[data-app="${a[0]}"]`); if (!el) continue;
@@ -116,20 +128,62 @@
       const pb = $('#btnPhone'); if (pb) pb.dataset.badge = total ? String(total) : '';
     } catch (e) { /* */ }
   }
-  // 오른쪽 면: 오늘의 섬 (날씨 · 할 일)
+  // 오른쪽 면: 오늘 (날짜 카드 · 지금 할 일 · 다가오는 일 · 섬 친구)
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  function paintToday(st, greet) {
+  const SEASON = [['봄', '#ffc4d3'], ['여름', '#a9dcf2'], ['가을', '#ffc890'], ['겨울', '#d5c6f5']];
+  function upcoming(st, n) {
+    const P = 'P', day = FM.Sim.time.day(), out = [];
+    const bd = v => v.bday || ((h => (h % 28) + 1)([...(v.id + 'bd')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)));
+    const G = FM.Groups && st.groups ? st.groups.list || [] : [];
+    for (let i = 0; i < n; i++) {
+      const d = day + i, md = ((d - 1) % 28) + 1, wd = (d - 1) % 7, ev = [];
+      for (const v of st.villagers) if (!v.child && !v.gone && bd(v) === md) ev.push(['cake', `${v.name} 생일`]);
+      for (const g of G) { const K = FM.Groups.KIND[g.kind]; if (K && K[2] === wd) ev.push(['group', `${K[0]} ${K[3]}시`]); }
+      for (const k of st.villagers.filter(x => x.child && x.child.parents && x.child.parents.includes(P))) {
+        const age = d - (k.child.birthDay || d), DP = FM.D.PARENT || {};
+        if (age === DP.babyDays) ev.push(['kid', `${k.name} 걸음마`]);
+        if (age === DP.babyDays + DP.toddlerDays) ev.push(['kid', `${k.name} 입학`]);
+      }
+      if (i > 0 && d % 7 === 0) ev.push(['season', `${SEASON[Math.floor(d / 7) % 4][0]}이 와요`]);
+      if (ev.length) out.push({ i, wd, ev });
+    }
+    return out;
+  }
+  const EV_ICO = { cake: '🎂', group: '🫶', kid: '👣', season: '🌸' };
+  const WDN = ['월', '화', '수', '목', '금', '토', '일'];
+  function paintToday(st) {
     const el = $('#nbToday'); if (!el) return;
-    const w = ($('#hudWeather') || {}).textContent || '', t = ($('#hudTime') || {}).textContent || '';
+    const dt = FM.HUD2 ? FM.HUD2.date() : { m: 4, dd: 1, wd: '월' };
+    const sn = SEASON[Math.floor(FM.Sim.time.day() / 7) % 4];
+    const h = Math.floor((st.time % 1440) / 60), mi = Math.floor(st.time % 60);
+    const wx = st.weather ? st.weather.type : 'sunny', wxn = ((FM.Ev && FM.Ev.WEATHER[wx]) || '').replace(/^\S+\s/, '');
+    const wxi = FM.ICO ? FM.ICO[wx === 'sunny' && (h >= 20 || h < 5) ? 'night' : wx] || '' : '';
     const q = FM.Guide && FM.Guide.pinned ? FM.Guide.pinned() : null;
-    const html = `<h4>📅 오늘의 섬</h4><p>${esc(t)} · ${esc(w)}</p><p>${esc(greet)} 🪙 ${Math.floor(st.player.coins).toLocaleString()}</p>
-      <h4>📌 지금 할 일</h4><p>${q ? esc(q.title || q.name || '퀘스트') : '할 일이 없어요. 섬을 산책해 볼까요? 🌿'}</p>
-`;
-    if (el._h !== html) { el._h = html; el.innerHTML = html; }
+    const act = (st.quests || []).filter(x => x.state === 'active');
+    const P = 'P', fr = st.villagers.filter(v => !v.child && FM.Soc && FM.Soc.hasRel(v.id, P) && FM.Soc.stageAtLeast(v.id, P, 'FRIEND')).length;
+    const ups = upcoming(st, 7).slice(0, 4);
+    const step = q && FM.Guide.nextStep ? FM.Guide.nextStep(q) : null;
+    const html = `<div class="td-date" style="--sn:${sn[1]}"><div class="td-big"><b>${dt.m}월 ${dt.dd}일</b><span class="td-wd" data-d="${dt.wd}">${dt.wd}</span></div>
+        <div class="td-sub"><span class="td-sn">${sn[0]}</span><span>${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(mi).padStart(2, '0')}</span><span class="td-wx">${wxi}${esc(wxn)}</span></div></div>
+      <div class="td-card td-now"><div class="td-h"><i class="td-dot" style="background:#ffd166"></i>지금 할 일</div>
+        ${q ? `<div class="td-q"><b>${esc(FM.josa ? FM.josa(q.title) : q.title)}</b>${step ? `<small>${esc(step.text)}</small>` : ''}</div><div class="td-btns"><button data-td="walk">걸어서 가기</button><button data-td="quest">퀘스트 보기</button></div>`
+          : act.length ? `<div class="td-q"><b>진행 중인 퀘스트 ${act.length}개</b><small>하나를 골라 화면에 띄워 보세요</small></div><div class="td-btns"><button data-td="quest">퀘스트 보기</button></div>`
+          : `<div class="td-q"><b>오늘은 여유로운 날</b><small>섬을 걷다 보면 누군가 말을 걸어올지도 몰라요</small></div>`}</div>
+      <div class="td-card"><div class="td-h"><i class="td-dot" style="background:#a9dcf2"></i>다가오는 일</div>
+        ${ups.length ? `<ul class="td-ups">${ups.map(u => `<li><span class="td-when">${u.i === 0 ? '오늘' : u.i === 1 ? '내일' : `${WDN[u.wd]}요일`}</span><span>${u.ev.slice(0, 2).map(e => `${EV_ICO[e[0]]} ${esc(e[1])}`).join('<br>')}</span></li>`).join('')}</ul>` : '<p class="td-empty">이번 주는 조용해요</p>'}</div>
+      <div class="td-stats"><div><b>${st.villagers.filter(v => !v.child && !v.gone).length}</b><small>섬 주민</small></div><div><b>${fr}</b><small>친구</small></div><div><b>${act.length}</b><small>퀘스트</small></div></div>`;
+    if (el._h !== html) {
+      el._h = html; el.innerHTML = html;
+      el.querySelectorAll('[data-td]').forEach(b => b.onclick = () => {
+        const k = b.dataset.td;
+        if (k === 'quest') open('quest');
+        else if (k === 'walk' && q) { const d = FM.Guide.questDest(q); if (d) { close(); FM.Guide.walkTo(d); } else open('quest'); }
+      });
+    }
   }
   UI.phone = { show, close, toggle, home, open, APPS };
 
-  const NB_SVG = `<svg class="nb-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="nbCov" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86d6b0"/><stop offset="1" stop-color="#3a9670"/></linearGradient></defs><ellipse cx="33" cy="59" rx="20" ry="3" fill="rgba(70,45,20,.18)"/><path d="M37 50v11l3.2-2.6 3.2 2.6V50z" fill="#f2b43a" stroke="#6b4a2f" stroke-width="2" stroke-linejoin="round"/><rect x="15" y="9" width="38" height="45" rx="5" fill="#fffaf0" stroke="#6b4a2f" stroke-width="2.5"/><path d="M23 20h24M23 27h24M23 34h24M23 41h18" stroke="#ead8b0" stroke-width="2" stroke-linecap="round"/><g class="nb-cov"><rect x="10" y="7" width="38" height="47" rx="6" fill="url(#nbCov)" stroke="#6b4a2f" stroke-width="2.5"/><rect x="12.5" y="9.5" width="6" height="42" rx="2.5" fill="rgba(20,70,50,.22)"/><path d="M21.5 11v39" stroke="rgba(255,255,255,.6)" stroke-width="1.6" stroke-dasharray="3 3"/><rect x="24" y="17" width="16" height="12" rx="3" fill="#fff8e2" stroke="#6b4a2f" stroke-width="2"/><path d="M28 26c1-5 5-7 9-6-1 5-4 7-9 6z" fill="#55b98d"/><path d="M28 26l5-3.5" stroke="#2f7d5c" stroke-width="1.2" stroke-linecap="round"/><rect x="41" y="7" width="4.5" height="47" fill="#f58664" stroke="#6b4a2f" stroke-width="2"/><rect x="25" y="34" width="13" height="2.5" rx="1.2" fill="rgba(255,255,255,.45)"/></g></svg><span class="nb-tag">수첩</span>`;
+  const NB_SVG = `<svg class="nb-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="nbCov" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2b0"/><stop offset="1" stop-color="#f58f8f"/></linearGradient></defs><ellipse cx="33" cy="59" rx="20" ry="3" fill="rgba(70,45,20,.18)"/><path d="M37 50v11l3.2-2.6 3.2 2.6V50z" fill="#f2b43a" stroke="#7a5a48" stroke-width="2" stroke-linejoin="round"/><rect x="15" y="9" width="38" height="45" rx="5" fill="#fffaf0" stroke="#7a5a48" stroke-width="2.5"/><path d="M23 20h24M23 27h24M23 34h24M23 41h18" stroke="#ead8b0" stroke-width="2" stroke-linecap="round"/><g class="nb-cov"><rect x="10" y="7" width="38" height="47" rx="6" fill="url(#nbCov)" stroke="#7a5a48" stroke-width="2.5"/><rect x="12.5" y="9.5" width="6" height="42" rx="2.5" fill="rgba(160,60,60,.16)"/><path d="M21.5 11v39" stroke="rgba(255,255,255,.6)" stroke-width="1.6" stroke-dasharray="3 3"/><rect x="24" y="17" width="16" height="12" rx="3" fill="#fff8e2" stroke="#7a5a48" stroke-width="2"/><path d="M32 27c-2.2-1.5-3.4-2.6-3.4-3.9 0-1 .8-1.8 1.8-1.8.7 0 1.2.3 1.6.8.4-.5.9-.8 1.6-.8 1 0 1.8.8 1.8 1.8 0 1.3-1.2 2.4-3.4 3.9z" fill="#ff8aa6"/><rect x="41" y="7" width="4.5" height="47" fill="#ffd166" stroke="#7a5a48" stroke-width="2"/><rect x="25" y="34" width="13" height="2.5" rx="1.2" fill="rgba(255,255,255,.45)"/></g></svg><span class="nb-tag">수첩</span>`;
   const oInit = UI.init;
   UI.init = function () {
     oInit.apply(this, arguments);

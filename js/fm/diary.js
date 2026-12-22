@@ -220,7 +220,7 @@
     const d = S() && daily();
     el.dataset.badge = d && !d.seenGoals ? String(d.goals.filter(g => !g.done).length || '') : '';
   }
-  if (UI.phone && UI.phone.APPS) UI.phone.APPS.splice(4, 0, ['diary', '📔', '다이어리', 'linear-gradient(135deg,#ffe8c8,#ffb88a)', () => Di.open(), 'diaryBadge']);
+  if (false) UI.phone.APPS.splice(4, 0, ['diary', '📔', '다이어리', 'linear-gradient(135deg,#ffe8c8,#ffb88a)', () => Di.open(), 'diaryBadge']);
   setTimeout(() => { try { daily(); badge(); checkAch(); } catch (e) { /* */ } }, 3500);
 
   // =========================================================

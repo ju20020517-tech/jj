@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="glass.css" />
   <link rel="stylesheet" href="cozy.css" />
   <link rel="stylesheet" href="cine.css" />
+  <link rel="stylesheet" href="cute.css" />
 </head>
 <body data-view="island">
   <canvas id="game"></canvas>
@@ -25,20 +26,25 @@
 
   <div id="hud" hidden>
     <div class="hud-top">
-      <button class="chip title" id="hudTitle" title="시작 화면으로">🏝️ 찐구 모아 와르르 섬</button>
-      <div class="chip" id="hudTime">-</div>
-      <div class="chip" id="hudWeather">-</div>
-      <div class="chip speed"><button data-speed="0">⏸</button><button data-speed="1">×1</button><button data-speed="4">×4</button><button data-speed="15">×15</button><button data-speed="60">×60</button></div>
-      <div class="chip" id="hudCoins">🪙 0</div>
-      <div class="chip stam">⚡<div class="bar"><i id="hudStam"></i></div></div>
-      <div class="chip mail" id="hudMail"></div>
-      <div class="hud-btns">
-        <button id="btnObserve" title="아파트 관찰 모드 (O)">🏢</button>
-        <button id="btnMap" title="지도 (M)">🗺️</button>
-        <button id="btnRel" title="관계도 (R)">🕸️</button>
-        <button id="btnSound" title="소리">🔇</button>
-        <button id="btnPanel" title="패널">☰</button>
+      <!-- 시간 · 날씨 카드 -->
+      <div class="hc-card" id="hudClock" title="시간 · 날씨">
+        <div class="hc-row1"><i class="hc-ico" id="hcClock"></i><span class="hc-ap" id="hcAp">AM</span><b class="hc-hm" id="hcHm">7:00</b></div>
+        <div class="hc-row2"><span class="hc-date" id="hcDate">4월 1일</span><i class="hc-wd" id="hcWd">월</i><span class="hc-bar"></span><i class="hc-wx" id="hcWx"></i></div>
       </div>
+      <div class="hud-right">
+        <div class="hp-pill coin" id="hudCoinsBox"><i class="hp-ico coin"></i><span id="hudCoins">0</span></div>
+        <div class="hp-pill stam"><i class="hp-ico bolt"></i><div class="bar"><i id="hudStam"></i></div></div>
+        <div class="chip mail" id="hudMail"></div>
+        <div class="hud-btns">
+          <button id="btnMap" title="지도 (M)"></button>
+          <button id="btnSound" title="소리"></button>
+          <button id="btnObserve" title="관찰" hidden></button>
+          <button id="btnRel" title="관계도" hidden></button>
+          <button id="btnPanel" title="수첩" hidden></button>
+        </div>
+      </div>
+      <!-- 다른 코드가 아직 쓰는 옛 칸 (화면엔 안 보임) -->
+      <div class="hud-legacy" hidden><button class="chip title" id="hudTitle"></button><div id="hudTime"></div><div id="hudWeather"></div><div class="chip speed"><button data-speed="0"></button><button data-speed="1"></button><button data-speed="4"></button><button data-speed="15"></button><button data-speed="60"></button></div></div>
     </div>
     <div id="notif"></div>
     <div id="toasts"></div>
@@ -165,7 +171,6 @@
   <script src="js/fm/minigames.js"></script>
   <script src="js/fm/staff2.js"></script>
   <script src="js/fm/phone.js"></script>
-  <script src="js/fm/hudfold.js"></script>
   <script src="js/fm/phoneapps.js"></script>
   <script src="js/fm/castjobs.js"></script>
   <script src="js/fm/love2.js"></script>
@@ -232,6 +237,9 @@
   <script src="js/fm/main.js"></script>
   <script src="js/fm/prefs.js"></script>
   <script src="js/fm/native.js"></script>
+  <script src="js/fm/hud2.js"></script>
+  <script src="js/fm/legacyoff.js"></script>
+  <script src="js/fm/nb.js"></script>
   <script src="js/fm/firstday.js"></script>
 </body>
 </html>
