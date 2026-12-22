@@ -72,7 +72,7 @@
     furn: [f('k9_celestial_rug', 0, -1), f('k9_orb_lamp', -4.5, -3.8), f('k9_orb_lamp', 4.5, -3.8), f('k5_star_glow_lamp', -5, 1.5), f('k5_star_glow_lamp', 5, 1.5), f('k_lava_lamp', -2.5, -4.2), f('k_lava_lamp', 2.5, -4.2), f('bench_long', 0, 2.6)],
     zones: '빛나는 수정 · 소원 웅덩이' });
   // 숨겨진 지하 아파트 (집이 모자라면 열림): 로비 + 24호실
-  venue('ug_lobby', { name: '지하 아파트 로비 "B1 언더하우스"', place: 'underground', w: 9, d: 7, wallH: 3.4, atrium: true, floor: 'wood', floorColor: 0x8a5a3c, wall: 0xf3efe6, light: 'warm', door: { x: 0.4, z: 3.1 }, under: true,
+  venue('ug_lobby', { name: '지하 아파트 로비 "B1 언더하우스"', place: 'underground', w: 9, d: 7, wallH: 3.4, atrium: true, solids: [[-2.6, 2.88, 1.2, 1.25], [3.21, -3.08, 1.9, 0.8], [2.35, -1.85, 0.35, 0.35], [4.2, -2.2, 0.45, 0.45]], floor: 'wood', floorColor: 0x8a5a3c, wall: 0xf3efe6, light: 'warm', door: { x: 0.4, z: 3.1 }, under: true,
     furn: [f('k22o_wash', -5.5, -3.3), f('k22o_wash', -4, -3.3), f('k13_lockers', -1.5, -3.6), f('k_neon_tube', 2, -4.2), f('arcade_cab', 4.5, -3.3), f('k_drink_shelf', 6, -3.3),
       f('bench_long', -5, 1.5, 90), f('plant_monstera', -6.2, 3.4), f('k22o_hang_lamp', 0, 0), f('k20f_menu_board', 5.8, 2.6, -90), f('k_rug_kilim', 0, 0.5)],
     zones: '햇살 정원창 · 큰 화분 · 그림 · 붙박이 책장 · 복층 · 빨래 코너' });

@@ -280,19 +280,19 @@
     if (cur.loc === 'metro') return false;
     if (cur.loc !== 'island' && cur.loc !== dest.loc) {
       const dd = Sim.interiorDoor(cur.loc);
-      legs.push({ k: 'walk', pts: [[dd.x, dd.z]] });
+      legs.push({ k: 'walk', pts: indoorPts(cur.loc, cur.x, cur.z, dd.x, dd.z) });
       legs.push({ k: 'exit', from: cur.loc });
       const pd = placeDoor(INT[cur.loc].place);
       cur = { loc: 'island', x: pd.x, z: pd.z };
     }
     if (dest.loc === cur.loc) {
       if (cur.loc === 'island') legs.push(...islandLegs(cur.x, cur.z, dest.x, dest.z, opts));
-      else legs.push({ k: 'walk', pts: [[dest.x, dest.z]] });
+      else legs.push({ k: 'walk', pts: indoorPts(cur.loc, cur.x, cur.z, dest.x, dest.z) });
     } else if (dest.loc !== 'island') {
       const pd = placeDoor(INT[dest.loc].place);
       legs.push(...islandLegs(cur.x, cur.z, pd.x, pd.z, opts));
       legs.push({ k: 'enter', to: dest.loc });
-      legs.push({ k: 'walk', pts: [[dest.x, dest.z]] });
+      { const dd = Sim.interiorDoor(dest.loc); legs.push({ k: 'walk', pts: indoorPts(dest.loc, dd.x, dd.z - 0.3, dest.x, dest.z) }); }
     }
     v.route = legs;
     v.routeT = 0;
@@ -322,9 +322,12 @@
       const F = FM.FURN && FM.FURN[f.type]; if (!F || !F.w || !F.d) continue;
       if (F.layer === 'wall' || F.layer === 'light' || F.flat || F.ceiling || F.wall || /rug|mat|carpet|curtain|poster|frame|window|light|lamp_ceiling/.test(f.type)) continue;
       if (F.w * F.d < 0.12) continue;
+      if (F.walk || /stairs|mezzanine|_floor$|sunlight|compass_floor/.test(f.type)) continue;   // 걸어 올라가는 구조물 · 바닥 장식
       const a = (f.rot || 0) * Math.PI / 180;
-      boxes.push({ x: f.x, z: f.z, c: Math.cos(a), s: Math.sin(a), hw: F.w / 2, hd: F.d / 2 });
+      boxes.push({ x: f.x, z: f.z, c: Math.cos(a), s: Math.sin(a), hw: F.w / 2, hd: F.d / 2, y: f.y || 0 });
     }
+    // 가구가 아닌 고정 구조물(계단 옆 · 기둥 · 세탁기 등): INTERIORS[iid].solids = [[x, z, w, d, y], ...]
+    for (const q of (INT[iid] && INT[iid].solids) || []) boxes.push({ x: q[0], z: q[1], c: 1, s: 0, hw: q[2] / 2, hd: q[3] / 2, y: q[4] || 0 });
     roomBoxCache.set(iid, { key, ref: room.furn, boxes });
     return boxes;
   }
@@ -333,11 +336,14 @@
     const lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c;
     return Math.abs(lx) < b.hw + pad && Math.abs(lz) < b.hd + pad ? [lx, lz] : null;
   }
-  function roomPush(iid, x, z, pad = 0.22, skip) {
+  // 복층 높이: 같은 층(높이 차 0.6 미만)에 놓인 가구만 부딪힘
+  const lvY = (iid, x, z) => (FM.levelY ? FM.levelY(iid, x, z) : 0);
+  function roomPush(iid, x, z, pad = 0.22, skip, y) {
     const boxes = roomBoxes(iid); let moved = false;
+    if (y == null) y = lvY(iid, x, z);
     for (let it = 0; it < 3; it++) {
       let hit = null, L = null;
-      for (const b of boxes) { if (b === skip) continue; const l = inBox(b, x, z, pad); if (l) { hit = b; L = l; break; } }
+      for (const b of boxes) { if (b === skip || Math.abs((b.y || 0) - y) > 0.6) continue; const l = inBox(b, x, z, pad); if (l) { hit = b; L = l; break; } }
       if (!hit) break;
       let [lx, lz] = L; const ex = hit.hw + pad + 0.01 - Math.abs(lx), ez = hit.hd + pad + 0.01 - Math.abs(lz);
       if (ex < ez) lx += Math.sign(lx || 1) * ex; else lz += Math.sign(lz || 1) * ez;
@@ -345,8 +351,20 @@
     }
     return { x, z, moved };
   }
-  const boxAt = (iid, x, z) => roomBoxes(iid).find(b => inBox(b, x, z, 0.22));
+  const boxAt = (iid, x, z) => { const y = lvY(iid, x, z); return roomBoxes(iid).find(b => Math.abs((b.y || 0) - y) <= 0.6 && inBox(b, x, z, 0.22)); };
   Sim.roomPush = roomPush; Sim.roomBoxes = roomBoxes; Sim.roomBoxAt = (iid, x, z) => boxAt(iid, x, z);
+  // 낭떠러지: 한 걸음에 0.45m 넘게 높이가 바뀌면 못 감 (복층 가장자리 · 계단 옆면)
+  const cliff = (iid, x0, z0, x1, z1) => Math.abs(lvY(iid, x1, z1) - lvY(iid, x0, z0)) > 0.45;
+  Sim.levelCliff = cliff;
+  // 실내 길: 층이 다르면 계단 아래 → 계단 위를 거쳐 감
+  function indoorPts(iid, ax, az, bx, bz) {
+    const I = INT[iid], ramp = I && I.levels && I.levels.find(L => L.ramp);
+    if (!ramp || Math.abs(lvY(iid, ax, az) - lvY(iid, bx, bz)) < 0.45) return [[bx, bz]];
+    const cx = (ramp.x0 + ramp.x1) / 2, dir = Math.sign(ramp.z0 - ramp.z1) || -1;   // 올라가는 방향
+    const bottom = [cx, ramp.z1 - dir * 0.45], top = [cx, ramp.z0 + dir * 0.45];
+    return lvY(iid, ax, az) < lvY(iid, bx, bz) ? [bottom, top, [bx, bz]] : [top, bottom, [bx, bz]];
+  }
+  Sim.indoorPts = indoorPts;
 
   // 한 틱 이동
   function moveAlong(v, dtR) {
@@ -359,13 +377,15 @@
         const [tx, tz] = leg.pts[0];
         const dx = tx - v.x, dz = tz - v.z, d = Math.hypot(dx, dz);
         if (d < 0.05) { leg.pts.shift(); continue; }
-        const s = Math.min(d, budget);
+        const s = Math.min(d, budget, v.loc !== 'island' && INT[v.loc] && INT[v.loc].levels ? 0.3 : 1e9);   // 복층 있는 실내는 잘게 걸어 계단 높이를 따라감
+        const ox = v.x, oz = v.z;
         v.x += dx / d * s; v.z += dz / d * s;
+        if (v.loc !== 'island' && v.loc !== 'metro' && !leg.noPush && cliff(v.loc, ox, oz, v.x, v.z)) { v.x = ox; v.z = oz; leg.slow = (leg.slow || 0) + dtR; if (leg.slow > 3) leg.noPush = true; budget = 0; break; }
         // 사물(분수 · 나무 · 가로등 · 실내 가구) 통과 금지: 안으로 들어가면 가장자리로 밀려나 둘레를 따라 돌아감
         if (!leg.noPush) {
           if (leg.pk !== tx + ',' + tz) { leg.pk = tx + ',' + tz; leg.best = 1e9; leg.slow = 0; leg.skipBox = v.loc === 'island' ? null : boxAt(v.loc, tx, tz); leg.tgtIn = v.loc === 'island' && T.pushOut ? T.pushOut(tx, tz, 0.3).moved : false; }
           if (v.loc === 'island') { if (T.pushOut && !leg.tgtIn) { const o = T.pushOut(v.x, v.z, 0.3); if (o.moved) { v.x = o.x; v.z = o.z; } } }   // 목적지가 사물 옆(벤치 등)이면 그대로
-          else if (v.loc !== 'metro') { const o = roomPush(v.loc, v.x, v.z, 0.22, leg.skipBox); if (o.moved) { v.x = o.x; v.z = o.z; } }
+          else if (v.loc !== 'metro') { const o = roomPush(v.loc, v.x, v.z, 0.22, leg.skipBox, lvY(v.loc, ox, oz)); if (o.moved && !cliff(v.loc, ox, oz, o.x, o.z)) { v.x = o.x; v.z = o.z; } }
           // 막혀서 3초 넘게 가까워지지 못하면 이번 구간만 충돌을 끔 (끼임 방지)
           const nd = Math.hypot(tx - v.x, tz - v.z);
           if (nd < leg.best - 0.05) { leg.best = nd; leg.slow = 0; } else if ((leg.slow += dtR) > 3) leg.noPush = true;

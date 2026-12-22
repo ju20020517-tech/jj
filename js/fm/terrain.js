@@ -185,6 +185,10 @@
     for (let it = 0; it < 3; it++) {
       let s = null;
       for (const c of SOLIDS) if (c.circle && Math.hypot(x - c.x, z - c.z) < c.r + pad) { s = c; break; }
+      // 건물(사각형): 가장 가까운 벽 밖으로
+      if (!s) { let R = null; for (const c of SOLIDS) if (!c.circle && x > c.x0 - pad && x < c.x1 + pad && z > c.z0 - pad && z < c.z1 + pad) { R = c; break; }
+        if (R) { const e = [[x - (R.x0 - pad - 0.01), 'x0'], [(R.x1 + pad + 0.01) - x, 'x1'], [z - (R.z0 - pad - 0.01), 'z0'], [(R.z1 + pad + 0.01) - z, 'z1']].sort((a, b) => a[0] - b[0])[0][1];
+          if (e === 'x0') x = R.x0 - pad - 0.01; else if (e === 'x1') x = R.x1 + pad + 0.01; else if (e === 'z0') z = R.z0 - pad - 0.01; else z = R.z1 + pad + 0.01; continue; } }
       if (!s) for (const c of extraSolid) if (Math.hypot(x - c.x, z - c.z) < c.r + pad) { s = c; break; }
       if (!s) s = smallSolidAt(x, z, pad);
       if (!s) return { x, z, moved: it > 0 };

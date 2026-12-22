@@ -359,6 +359,8 @@
       const s = Math.sin(camYaw), c = Math.cos(camYaw);
       dx = ix * c + iz * s; dz = -ix * s + iz * c;
     } else if (G.target) {
+      // 실내에서 다른 층을 누르면 계단을 거쳐 감
+      if (p.loc !== 'island' && !G.autoPath && Sim.indoorPts) { const pts = Sim.indoorPts(p.loc, p.x, p.z, G.target.x, G.target.z); if (pts.length > 1) { G.target = { x: pts[0][0], z: pts[0][1] }; G.autoPath = pts.slice(1).map(q => ({ x: q[0], z: q[1] })); } }
       const tx = G.target.x - p.x, tz = G.target.z - p.z, d = Math.hypot(tx, tz);
       if (d < (G.autoPath ? 0.6 : 0.25)) {
         G.target = null;
@@ -387,7 +389,10 @@
       const { w, d } = Sim.interiorSize(p.loc);
       let qx = Math.max(-w / 2 + 0.35, Math.min(w / 2 - 0.35, nx)), qz = Math.max(-d / 2 + 0.35, Math.min(d / 2 - 0.2, nz));
       // 가구 통과 금지 (가구 안으로 들어가면 바깥으로 밀어내 미끄러지듯 비켜 감)
-      if (Sim.roomPush) { const skip = G.target && Sim.roomBoxAt ? Sim.roomBoxAt(p.loc, G.target.x, G.target.z) : null; const o = Sim.roomPush(p.loc, qx, qz, 0.2, skip); if (o.moved) { const w2 = Sim.roomPush(p.loc, p.x, p.z, 0.2, skip); if (!w2.moved) { qx = o.x; qz = o.z; } } }   // 걸어가는 목적지(앉을 자리)의 가구는 통과 허용
+      const y0 = FM.levelY ? FM.levelY(p.loc, p.x, p.z) : 0;
+      if (Sim.roomPush) { const skip = G.target && Sim.roomBoxAt ? Sim.roomBoxAt(p.loc, G.target.x, G.target.z) : null; const o = Sim.roomPush(p.loc, qx, qz, 0.2, skip, y0); if (o.moved) { const w2 = Sim.roomPush(p.loc, p.x, p.z, 0.2, skip, y0); if (!w2.moved) { qx = o.x; qz = o.z; } } }
+      // 복층 가장자리 · 계단 옆면에서는 못 내려가고 못 올라감 (계단으로만). 막히면 한 축으로 미끄러지듯
+      if (Sim.levelCliff && Sim.levelCliff(p.loc, p.x, p.z, qx, qz)) { if (!Sim.levelCliff(p.loc, p.x, p.z, qx, p.z)) qz = p.z; else if (!Sim.levelCliff(p.loc, p.x, p.z, p.x, qz)) qx = p.x; else { qx = p.x; qz = p.z; } }   // 걸어가는 목적지(앉을 자리)의 가구는 통과 허용
       p.x = qx; p.z = qz;
     }
     p.ry = Math.atan2(dx, dz);
