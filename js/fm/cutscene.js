@@ -847,6 +847,7 @@
     const nameColor = v => { if (!v) return '#c9b49a'; if (v.id === P) return '#f0a070'; const k = String(v.castId || v.id); let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return NAME_PAL[h % NAME_PAL.length]; };
     const talkBox = (name, faceHtml, text, hot, pitch, speaker) => {
       full = noEmo(J(text));
+      if (box.classList.contains('b-thought')) full = full.replace(/^\(\s*/, '').replace(/\s*\)$/, '');
       box.hidden = false; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
       box.classList.toggle('hot', !!hot); box.classList.toggle('narr', !name);
       el.querySelector('.cs-face').innerHTML = '';
@@ -856,7 +857,7 @@
       if (Cut._tw) { clearInterval(Cut._tw); Cut._tw = null; }
       if (name && !box.classList.contains('b-thought')) {   // 대사: 한 자씩
         let q = 0; tEl.textContent = '';
-        Cut._tw = setInterval(() => { q += 1; tEl.textContent = full.slice(0, q); if (q >= full.length) { clearInterval(Cut._tw); Cut._tw = null; } }, 34);
+        Cut._tw = setInterval(() => { if (box.classList.contains('narr') || box.hidden) { clearInterval(Cut._tw); Cut._tw = null; return; } q += 1; tEl.textContent = full.slice(0, q); if (q >= full.length) { clearInterval(Cut._tw); Cut._tw = null; } }, 34);
       } else tEl.textContent = full;
       // 목소리는 첫 몇 음절만 작게 (자막은 한 번에)
       if (speaker && FM.Voice) { const n = Math.min(6, full.length); let k = 0; typing = setInterval(() => { if (k >= n) { clearInterval(typing); typing = null; if (stage) stage.talk(null, false); return; } if (full[k] !== ' ') FM.Voice.blip(speaker, full[k], pitch || 1); k++; }, 70); }
