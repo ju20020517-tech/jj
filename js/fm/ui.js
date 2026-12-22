@@ -291,6 +291,8 @@
   function choose(v, id, arg) {
     const r = Soc.playerChoose(v, id, arg);
     if (id === 'gift' && arg) { FM.Audio.sfx('heart'); }
+    // '잘 가'는 바로 대화를 끝내고, 작별 인사는 주민 머리 위 말풍선으로
+    if (id === 'bye') { closeDialog(); if (r && r.text) { try { FM.Sim.say(v, r.text, 2.4); } catch (e) { /* */ } } UI.paint(); return; }
     if (r.close) { if (r.text) { showDialog(v, { text: r.text, options: [{ id: 'bye', label: '👋 (대화 마치기)' }] }); } else closeDialog(); return; }
     showDialog(v, r);
     UI.paint();
