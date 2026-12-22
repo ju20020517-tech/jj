@@ -38,7 +38,7 @@
       scene.add(c.root);
       c.root.updateMatrixWorld(true);
       const h = new THREE.Vector3(); c.head.getWorldPosition(h);
-      if (mode === 'photo') { cam.position.set(h.x + 0.55, h.y + 0.05, h.z + 4.6); cam.lookAt(h.x, h.y - 0.22, h.z); }
+      if (mode === 'photo') { cam.position.set(h.x + 0.38, h.y + 0.16, h.z + 3.05); cam.lookAt(h.x, h.y - 0.1, h.z); }   // 증명사진: 얼굴과 어깨가 크게
       else { cam.position.set(h.x + 0.4, h.y + 0.14, h.z + 3.6); cam.lookAt(h.x, h.y - 0.02, h.z); }
       R.render(scene, cam);
       const url = cv.toDataURL('image/png');
@@ -51,7 +51,7 @@
   // <img> 태그 (크기 px)
   Face.img = function (v, px = 40, cls = '', emo, mode) {
     const need = px * Math.max(1, window.devicePixelRatio || 1);
-    const res = need > 260 ? 512 : need > 136 ? 256 : SIZE;   // 크게 보이는 얼굴은 고해상도로
+    const res = need > 120 ? 512 : need > 60 ? 256 : SIZE;   // 두 배로 그려서 줄이면 더 또렷해요
     const u = Face.url(v, emo, res, mode);
     if (!u) { const ic = v && v.look && ISLE.SPECIES[v.look.species] ? ISLE.SPECIES[v.look.species].icon : '🙂'; return `<span class="face-emo ${cls}" style="font-size:${px * 0.7}px">${ic}</span>`; }
     return `<img class="face ${cls}" src="${u}" width="${px}" height="${px}" alt="" draggable="false">`;

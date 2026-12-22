@@ -56,6 +56,8 @@
     const ch = chainOf(A, B);
     if (ch && FM.Note && FM.Note.chainState && FM.Note.chainState(ch.id).done) return 'key';
     if (r.bond === 'RIVAL' || r.bond === 'RIVAL_FRIEND') return 'rival';
+    if (r.bond === 'MENTOR') return 'mentor';
+    if (r.bond === 'GUARD') return 'guard';
     const s = r.friendship_stage;
     return s === 'FOE' ? 'foe' : s === 'AWKWARD' ? 'awk' : s === 'BEST_FRIEND' ? 'best' : s === 'FRIEND' || s === 'GOOD_FRIEND' ? 'friend' : 'plain';
   }
@@ -66,6 +68,8 @@
     foe: { name: '앙숙', c: '#d9483b', w: 3, dash: '' },
     awk: { name: '껄끄러움', c: '#d9483b', w: 2, dash: '5 4' },
     rival: { name: '라이벌', c: '#e7b416', w: 2.6, dash: '', mid: '⚡' },
+    mentor: { name: '사제', c: '#5b8fc9', w: 2.6, dash: '', mid: '📖' },
+    guard: { name: '보호자', c: '#8a7a5c', w: 2.6, dash: '', mid: '☂️' },
     love: { name: '연애', c: '#ef6f9a', w: 3.4, dash: '' },
     key: { name: '비밀 연쇄', c: '#b08a3e', w: 2.6, dash: '', mid: '🔑' },
     plain: { name: '아는 사이', c: '#a7a196', w: 1.4, dash: '' },

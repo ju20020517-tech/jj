@@ -108,7 +108,7 @@
     const ep = def.eps[k]; if (!ep) return false;
     const c = ep.make(ch); if (!c) return false;
     c.dkind = 'chain'; c.theme = c.theme || 'chain';
-    c.key = 'chain|' + id + '|' + k; c.sub = c.sub || ep.title; c.epLabel = `${def.title} · 제 ${k + 1}화`;
+    c.key = 'chain|' + id + '|' + k; c.sub = c.sub || ep.title; c.epLabel = def.small ? `작은 엇갈림 「${def.title}」 · ${k + 1}/3` : `${def.title} · 제 ${k + 1}화`;
     if (direct) c.byPlayer = true;
     const done = c.resolve;
     c.resolve = res => {
@@ -118,7 +118,7 @@
       Object.assign(s2.picks, res || {});
       if (s2.ep <= k) { s2.ep = k + 1; s2.at = day(); s2.atH = Sim.time.hour(); }
       s2.queued = -1;
-      if (s2.ep >= def.eps.length) { s2.done = true; toast(`🔓 비밀 연쇄 「${def.title}」 — 진실이 밝혀졌어요`); }
+      if (s2.ep >= def.eps.length) { s2.done = true; toast(def.small ? `🧩 작은 엇갈림 「${def.title}」 — 진실을 알아냈어요` : `🔓 비밀 연쇄 「${def.title}」 — 진실이 밝혀졌어요`); }
     };
     ch.queued = k;
     return FM.Cut.enqueue(c, !!direct);
@@ -234,7 +234,7 @@
   const cardHtml = c => { const ok = st().cards[c.id] && st().cards[c.id].ok; return `<div class="nt-card ${c.rumor && !ok ? 'rumor' : ''} ${c.key ? 'key' : ''}"><b>${c.rumor && !ok ? '❓' : c.key ? '🗝️' : '🔑'} ${esc(c.title)}</b><p>${esc(c.text)}</p></div>`; };
   N.openBook = function () {
     const n = st(); if (!n) return;
-    const chains = Object.values(CHAINS).map(def => {
+    const chains = Object.values(CHAINS).filter(def => !def.small || N.chainState(def.id).ep > 0).map(def => {
       const ch = N.chainState(def.id), tot = def.eps.length;
       const who = (def.cast || []).map(id => (DATA[id] || {}).n).filter(Boolean).join(' · ');
       return `<div class="nt-chain ${ch.done ? 'done' : ''}"><b>${esc(def.title)}</b><small>${esc(who)}</small>

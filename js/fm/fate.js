@@ -46,8 +46,7 @@
   // ---------------------------------------------------------
   // 🔒 잠금
   // ---------------------------------------------------------
-  const LOCK_OPEN = { B: () => !!(FM.Note && FM.Note.chainState && FM.Note.chainState('B').done) };
-  const lockOpen = L => !L || !!(LOCK_OPEN[L] && LOCK_OPEN[L]());
+  const lockOpen = L => !L || !!(FM.Note && FM.Note.CHAINS && FM.Note.CHAINS[L] && FM.Note.chainState(L) && FM.Note.chainState(L).done);
   FA.lockOpen = lockOpen;
 
   // 스토리 인연의 세기 (후보표): 0 = 후보 아님, -1 = 잠김
