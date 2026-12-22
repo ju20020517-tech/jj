@@ -673,7 +673,7 @@
   // 주민 추가 / 캐릭터 만들기에서 데려오기
   // =========================================================
   UI.addVillager = function (look, name) {
-    if (st().villagers.filter(v => !v.child).length >= Sim.MAX_VILLAGERS || !Sim.freeHome()) return UI.toast(`섬이 가득 찼어요! (최대 ${Sim.MAX_VILLAGERS}명)`);
+    if (st().villagers.filter(v => !v.child).length >= Sim.MAX_VILLAGERS || !(Sim.hasFreeHome ? Sim.hasFreeHome() : Sim.freeHome())) return UI.toast(`섬이 가득 찼어요! (최대 ${Sim.MAX_VILLAGERS}명)`);
     const sel = (i, id) => `<select data-l="${id}"><option value="">🎲 무작위</option>${Object.entries(D.LAYERS[i]).map(([k, x]) => `<option value="${k}">${x.icon || ''} ${x.name}</option>`).join('')}</select>`;
     modal('➕ 새 주민 이주', `<label class="field">이름 <input id="avName" maxlength="8" value="${esc(name || '')}" placeholder="비우면 자동"></label>
       <div class="field">4-Layer 성격 (비우면 무작위 조합)${['L1', 'L2', 'L3', 'L4'].map((id, i) => `<div><small>${D.LAYER_NAMES[i]}</small> ${sel(i, id)}</div>`).join('')}

@@ -263,7 +263,7 @@
     const arrived = [];
     for (const c of (window.ISLE && ISLE.CAST) || []) {
       if (ids.has(c.id)) continue;
-      if (st.villagers.filter(o => !o.child).length >= Sim.MAX_VILLAGERS || !Sim.freeHome()) break;
+      if (st.villagers.filter(o => !o.child).length >= Sim.MAX_VILLAGERS || !(Sim.hasFreeHome ? Sim.hasFreeHome() : Sim.freeHome())) break;   // 새 이웃은 지하를 열지 않음
       const v = Sim.makeVillager({ id: c.id, name: c.name, keys: Object.assign({}, c.keys), look: JSON.parse(JSON.stringify(c.look)), phrase: c.phrase });
       v.castId = c.id; v.gender = c.gender; v.age = c.age; v.concept = c.concept; v.castJob = c.job; v.signature = c.signature; v.castRev = CAST_REV;
       if (Sim.castHome) Sim.castHome(v, c);

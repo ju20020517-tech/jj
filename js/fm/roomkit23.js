@@ -136,14 +136,16 @@
     cave_in: [f('k9_celestial_rug', 0, -1), f('k23_crystal_cluster', -5, -4.1), f('k23_crystal_cluster', 5, -4.2), f('k23_crystal_cluster', -5.3, -0.4), f('k23_crystal_cluster', 5.3, 3.6),
       f('k9_orb_lamp', -3.5, -4.1), f('k9_orb_lamp', 3.5, -4.1), f('k5_star_glow_lamp', -5, 1.6), f('k5_star_glow_lamp', 5, 1.4), f('k_lava_lamp', -1.5, -4.3), f('k_lava_lamp', 1.5, -4.3),
       f('k23_tide_pool', 3.0, 1.2), f('k20j_mushrooms', -5.3, 3.9), f('k20j_mushrooms', 4.6, -1.8), f('k5_moss_bed', -2.8, 3.6), f('k23_net_rope', 1.2, 4.0), f('bench_long', 0, 2.4)],
-    // 16×10: 세탁 코너 · 우편함 · 게시판 · 오락기와 주크박스 · 가운데 라운지 · 화분과 전구 줄
-    ug_lobby: [f('k22o_wash', -6.6, -4.0), f('k22o_wash', -5.1, -4.0), f('k20f_hang_plant', -7.4, -2.4, 90), f('k23_mail_wall', -7.75, 0.6, 90),
-      f('k13_lockers', -2.6, -4.4), f('k20f_menu_board', -0.8, -4.85), f('k18s_board', 0.9, -4.85),
-      f('arcade_cab', 3.6, -4.0), f('k10_jukebox', 5.2, -4.3), f('k_drink_shelf', 6.8, -4.0), f('k_neon_tube', 5.2, -4.95),
-      f('k_rug_kilim', 0, 0.9), f('k3_l_sofa', -0.6, -0.5), f('coffee_round', 0.2, 1.0), f('k_pouf', 1.9, 1.3), f('k9_pouf_pink', 0.6, 2.4),
-      f('k_patch_sofa', -6.6, 2.4, 90), f('k10_floor_lamp', -6.9, 0.9), f('k3_cream_bookshelf', 7.45, -1.2, -90), f('k9_plant_shelf', 7.45, 1.4, -90),
-      f('plant_monstera', -7.2, 4.3), f('k_plant_trio', 7.0, 4.3), f('k_yucca', -3.4, 4.4), f('k11_umbrella_stand', 2.4, 4.5),
-      f('k22o_hang_lamp', -3, 0), f('k22o_hang_lamp', 3, 0), f('k20f_fairy_lights', -3.2, -4.95)],
+    // 13×9 아늑한 로비: 왼쪽 빨래방 · 가운데 소파 라운지 · 오른쪽 오락 코너 · 앞쪽 작은 카페와 책 읽는 자리
+    ug_lobby: [
+      f('k23_mail_wall', -4.4, -4.38), f('k20f_menu_board', -2.3, -4.38), f('k_moon_clock', 0, -4.4), f('k20f_fairy_lights', 0.2, -4.4), f('k_field_frame', 2.2, -4.4), f('k_neon_wave', 4.6, -4.42),
+      f('k22o_wash', -5.95, -3.3, 90), f('k22o_wash', -5.95, -2.0, 90), f('k_pink_stool_clothes', -5.7, -0.7), f('k20f_hang_plant', -5.2, -3.9), f('k18s_board', -6.44, 1.3, 90),
+      f('k_rug_kilim', 0, -1.3), f('k3_l_sofa', -0.5, -2.9), f('coffee_round', 0.1, -1.3), f('k_pouf', 1.7, -0.8), f('k9_pouf_pink', -1.5, -0.4), f('k_cat_plush', 0.9, 0.0), f('k22o_hang_lamp', 0, -1.3),
+      f('arcade_cab', 4.2, -3.7), f('k10_jukebox', 5.7, -3.9), f('k_drink_shelf', 6.05, -1.9, -90), f('k_round_stool', 4.3, -2.4), f('k_wall_planter', 6.44, 0.2, -90),
+      f('k10_bistro_table', -4.0, 2.1), f('k10_bistro_chair', -4.8, 2.1, 90), f('k10_bistro_chair', -3.2, 2.1, -90), f('k22o_hang_lamp', -4.0, 2.1), f('plant_monstera', -5.9, 3.6),
+      f('k3_cream_bookshelf', 6.05, 1.8, -90), f('k10_rocking_chair', 4.6, 2.5, -120), f('k10_floor_lamp', 5.9, 3.6), f('k_plant_trio', 3.0, 3.7),
+      f('k_rug_beige', 1.6, 2.1), f('k10_book_table_low', 1.6, 2.1), f('k_cushion_ottoman', 0.5, 2.5), f('k15_rose_pouf', 2.7, 1.5), f('k4_puppy_beanbag', -1.6, 1.6),
+      f('k_side_table_plant', -2.7, 0.6), f('k_yucca', -2.1, 3.75), f('k11_umbrella_stand', 1.4, 3.9), f('k_floor_vase', -6.0, 0.6)],
   };
   for (const [id, furn] of Object.entries(FILL)) if (INT[id]) {
     const ok = furn.filter(x => FM.FURN[x.type]);

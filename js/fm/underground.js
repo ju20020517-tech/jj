@@ -1,7 +1,7 @@
 /* =========================================================
  *  숨겨진 지하 아파트 "B1 언더하우스"
- *   · 섬에 빈 집(아파트 · 빌라)이 하나도 없을 때 처음으로 발견됨
- *     (아이 독립 · 이혼 · 새 이웃 이사 등으로 집이 필요해지는 순간)
+ *   · 섬에 빈 집(아파트 · 빌라)이 하나도 없는데 누군가 꼭 집이 필요할 때만 발견됨
+ *     (아이 독립 · 이혼 · 사이가 틀어져 나가야 할 때). 새 이웃 초대는 지하를 열지 않음
  *   · 발견되면 시티 타워 옆에 지하 계단 입구가 생기고, 지도에도 표시됨
  *   · 로비(세탁실 · 우편함 · 오락기 · 라운지) + 지하 3개 층 24호실, 집세는 아파트의 절반
  *   · 섬 최대 인구가 지하 호실 수만큼 늘어남
@@ -40,6 +40,8 @@
     if (!isOpen()) unlock('full');
     return freeUg();
   };
+  // 빈 집이 있는지만 확인 (지하를 열지 않음) — 새 이웃 초대처럼 '꼭 필요한' 게 아닐 때 씀
+  Sim.hasFreeHome = function () { return !!baseFree.apply(this, arguments) || (isOpen() && !!freeUg()); };
   const baseOpts = Sim.homeOptions;
   Sim.homeOptions = function () {
     const out = baseOpts.apply(this, arguments);
@@ -98,13 +100,58 @@
   // 입구 메뉴 (로비 / 호실 방문)
   // ---------------------------------------------------------
   const UI = FM.UI;
+  // 입구 메뉴: 땅 아래로 내려가는 단면도 — 맨 위 간판과 계단, 로비, 층마다 문 8개
+  const CSS = `
+  .ugm{--ink:#5b4636;margin:-4px -2px 0}
+  .ugm-top{position:relative;border-radius:18px 18px 0 0;padding:14px 16px 12px;background:linear-gradient(#bfe6ff 0 58%,#9fd88a 58% 72%,#8a6a52 72%);overflow:hidden}
+  .-top:before{content:'';position:absolute;left:58%;top:8px;width:46px;height:14px;border-radius:9px;background:#fff;box-shadow:22px -6px 0 2px #fff,40px 2px 0 -2px #fff;opacity:.9}
+  .ugm-sign{position:relative;display:inline-flex;align-items:center;gap:8px;margin-left:auto;float:right;background:#2a2036;color:#ffd2ea;border:3px solid #ff7eb6;border-radius:12px;padding:6px 12px;font-weight:800;letter-spacing:.06em;box-shadow:0 0 12px #ff7eb688}
+  .ugm-sign i{width:8px;height:8px;border-radius:50%;background:#ffd890;box-shadow:0 0 8px #ffd890}
+  .ugm-hi{position:relative;display:inline-block;color:#3d4f6a;font-weight:800;font-size:15px;margin-top:2px;background:#ffffffcc;border-radius:12px;padding:6px 10px}
+  .ugm-hi small{display:block;font-weight:600;opacity:.95;margin-top:2px}
+  .ugm-stat{position:relative;clear:both;display:flex;gap:6px;margin-top:22px}
+  .ugm-stat span{background:#fffaf2;color:var(--ink);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;box-shadow:0 2px 0 #0002}
+  .ugm-lobby{display:flex;align-items:center;gap:12px;width:100%;border:0;cursor:pointer;text-align:left;padding:12px 14px;background:repeating-linear-gradient(90deg,#f8e2d4 0 22px,#f3d6c4 22px 44px);color:var(--ink);border-bottom:4px solid #e0b898;font:inherit}
+  .ugm-lobby:hover{filter:brightness(1.04)}
+  .ugm-lobby .ic{flex:none;width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:24px;box-shadow:0 3px 0 #e0b898}
+  .ugm-lobby b{display:block;font-size:15px}.ugm-lobby small{opacity:.8}
+  .ugm-lobby .go{margin-left:auto;background:#ff9b7a;color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;box-shadow:0 3px 0 #d87a5a}
+  .ugm-fl{position:relative;padding:10px 12px 12px}
+  .ugm-fl h5{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:13px}
+  .ugm-fl h5 em{font-style:normal;margin-left:auto;font-size:11px;opacity:.8}
+  .ugm-fl.sun{background:linear-gradient(#fff3dc,#ffe7c4);color:#6a4a2a}
+  .ugm-fl.brick{background:#f2ddd0 repeating-linear-gradient(0deg,transparent 0 13px,#e6c4b2 13px 15px);color:#6a3a2a}
+  .ugm-fl.neon{background:linear-gradient(#2c2848,#221d38);color:#ffe0f2;border-radius:0 0 18px 18px}
+  .ugm-doors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .ugm-door{position:relative;border:0;padding:0;cursor:pointer;font:inherit;background:none;color:inherit}
+  .ugm-door .dr{position:relative;height:64px;border-radius:16px 16px 6px 6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;box-shadow:inset 0 -6px 0 #0001,0 3px 0 #0002;transition:transform .12s}
+  .ugm-door:hover .dr{transform:translateY(-2px)}
+  .sun .ugm-door .dr{background:#ffd9a8}.brick .ugm-door .dr{background:#c97a5e}.neon .ugm-door .dr{background:#4a3f78;box-shadow:inset 0 -6px 0 #0003,0 0 0 2px #ff7eb655}
+  .ugm-door .dr:before{content:'';position:absolute;right:9px;top:34px;width:6px;height:6px;border-radius:50%;background:#ffd36a}
+  .ugm-door .no{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#fffaf2;color:#5b4636;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px}
+  .ugm-door .faces{display:flex}.ugm-door .faces img{width:26px;height:26px;border-radius:50%;border:2px solid #fff;margin-left:-8px;background:#fff}.ugm-door .faces img:first-child{margin-left:0}
+  .ugm-door .nm{display:block;margin-top:4px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ugm-door.empty{cursor:default}.ugm-door.empty .dr{opacity:.45}.ugm-door.empty .nm{opacity:.6}
+  .ugm-door.empty .dr:after{content:'🪴';position:absolute;bottom:6px;font-size:18px}
+  @media (max-width:520px){.ugm-doors{grid-template-columns:repeat(4,1fr);gap:6px}.ugm-door .dr{height:56px}}`;
+  let cssOn = false;
   if (UI) UI.undergroundMenu = function () {
     const st = S();
-    const rooms = ROOMS.map(id => ({ id, v: st.villagers.find(v => v.home === id) }));
+    if (!cssOn) { const el = document.createElement('style'); el.textContent = CSS; document.head.appendChild(el); cssOn = true; }
     const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    UI.modal('🕳️ 지하 아파트 "B1 언더하우스"', `<p class="muted">시티 타워 아래 숨겨져 있던 지하 주거 공간이에요. 입주 ${rooms.filter(r => r.v).length}/${rooms.length}호</p>
-      <button class="btn" id="ugLobby">🚪 로비로 내려가기 (세탁실 · 오락기 · 라운지)</button>
-      ${[1, 2, 3].map(fl => `<h4>${['', '☀️ B1 햇살 반지하', '🧱 B2 아늑한 벽돌층', '🌃 B3 네온 로프트'][fl]}</h4><div class="grid-btn">${rooms.filter(r => FM.INTERIORS[r.id].floor === -fl).map(r => { const occ = st.villagers.filter(v => v.home === r.id); return `<button data-r="${r.id}" ${occ.length ? '' : 'disabled'}>${esc(FM.INTERIORS[r.id].name)}<small>${occ.length ? esc(occ.map(o => o.name).join(' · ')) : '빈 방'}</small></button>`; }).join('')}</div>`).join('')}`, b => {
+    const occ = id => st.villagers.filter(v => v.home === id);
+    const face = v => (FM.Face && FM.Face.img ? FM.Face.img(v, 26) : '🙂');
+    const lived = ROOMS.filter(id => occ(id).length).length, people = st.villagers.filter(v => v.home && v.home.startsWith('ug-')).length;
+    const rent = Math.round(((FM.D && FM.D.ECON && FM.D.ECON.rent) || 60) / 2);
+    const FL = [null, ['sun', '☀️', 'B1 햇살 반지하', '창으로 꽃밭이 보여요'], ['brick', '🧱', 'B2 벽돌층', '따뜻한 붉은 벽돌'], ['neon', '🌃', 'B3 네온 로프트', '밤이 제일 예뻐요']];
+    const floor = fl => { const [cls, ic, nm, sub] = FL[fl]; const rs = ROOMS.filter(id => FM.INTERIORS[id].floor === -fl);
+      return `<section class="ugm-fl ${cls}"><h5>${ic} ${nm}<em>${sub} · ${rs.filter(id => occ(id).length).length}/${rs.length}</em></h5><div class="ugm-doors">${rs.map(id => { const o = occ(id), no = id.slice(4);
+        return `<button class="ugm-door ${o.length ? '' : 'empty'}" ${o.length ? `data-r="${id}"` : 'disabled'}><div class="dr"><span class="no">${no}</span>${o.length ? `<span class="faces">${o.slice(0, 3).map(face).join('')}</span>` : ''}</div><span class="nm">${o.length ? esc(o.map(v => v.name).join(' · ')) : '빈 방'}</span></button>`; }).join('')}</div></section>`; };
+    UI.modal('🕳️ 지하 아파트', `<div class="ugm">
+      <div class="ugm-top"><span class="ugm-sign"><i></i>B1 UNDERHOUSE<i></i></span><div class="ugm-hi">시티 타워 아래 숨은 우리 동네<small>계단을 내려가면 아늑한 방들이 모여 있어요</small></div>
+        <div class="ugm-stat"><span>🚪 ${lived}/${ROOMS.length}호 입주</span><span>🧑‍🤝‍🧑 ${people}명</span><span>🪙 집세 ${rent}/일</span></div></div>
+      <button class="ugm-lobby" id="ugLobby"><span class="ic">🛋️</span><span><b>로비로 내려가기</b><small>빨래방 · 오락기 · 주크박스 · 라운지</small></span><span class="go">내려가기</span></button>
+      ${[1, 2, 3].map(floor).join('')}</div>`, b => {
       b.querySelector('#ugLobby').onclick = () => { UI.closeModal(); FM.G.enterInterior('ug_lobby'); };
       b.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { UI.closeModal(); FM.G.enterInterior(x.dataset.r); });
     });
