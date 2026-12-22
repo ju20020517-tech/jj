@@ -78,7 +78,7 @@
     return a;
   };
   const rainy = () => { const t = S().weather && S().weather.type; return t === 'rain' || t === 'storm' || t === 'snow'; };
-  function score(v, c, t, used) {
+  function score(v, c, t, used, org) {
     if (!inWin(t, c.o, c.c) || !inWin(t + 0.8, c.o, c.c + 0.01)) return 0;
     if (t >= 22 && !NIGHT.has(c.id)) return 0;
     if (c.id === 'office' && v.job === 'office') return 0;
@@ -96,9 +96,10 @@
     if (Sim.time.weekend() && ['mall', 'arcade', 'beach', 'park', 'club'].includes(c.id)) s *= 1.4;
     if (used[c.id]) s *= 0.03;                                                      // 같은 곳 두 번은 아주 드물게
     if (v.lastOuting === c.id) s *= 0.5;
-    const p = MAP.P[c.id], hx = v.x || 0, hz = v.z || 0;                           // 너무 먼 곳은 살짝 덜
+    const p = MAP.P[c.id], hx = org ? org[0] : v.x || 0, hz = org ? org[1] : v.z || 0;   // 바로 앞 일정 장소에서 얼마나 먼지
     if (p && v.stats && v.stats.range === 'HOME') s *= Math.hypot(p.x - hx, p.z - hz) > 70 ? 0.4 : 1;
-    if (p) s /= 1 + Math.hypot(p.x - hx, p.z - hz) / 160;                         // 가까운 곳을 조금 더
+    if (p) { const d = Math.hypot(p.x - hx, p.z - hz); s /= 1 + d / (t >= 17 ? 45 : 70) + (d > 110 ? 1.5 : 0); }
+    if (p && t >= 19) { const hp = homePos(v); if (hp) s /= 1 + Math.hypot(p.x - hp[0], p.z - hp[1]) / 60; }   // 밤 나들이는 집 가까운 곳 (귀갓길 짧게)   // 가까운 곳 위주 (저녁엔 더) · 섬 반대편은 드물게
     return s * rnd(0.6, 1.4);
   }
   const pickW = list => { const tot = list.reduce((a, x) => a + x[1], 0); if (!tot) return null; let r = Math.random() * tot; for (const x of list) if ((r -= x[1]) < 0) return x[0]; return list[0][0]; };
@@ -124,15 +125,18 @@
     const day = Sim.time.day(), wake = v.wake !== undefined ? v.wake : 7;
     let end = v.sleepAt !== undefined ? v.sleepAt : 23; if (end < 12) end += 24; end = Math.min(end - 0.4, 26);
     const list = cands(), slots = [], used = {}, N = slotCount(v);
-    let t = Math.max(fromH, wake + rnd(0.3, 1.4)), guard = 0;
+    let t = Math.max(fromH, wake + rnd(0.3, 1.4)), guard = 0, org = null;
+    try { org = posOf(v); } catch (e) { org = null; }
     while (slots.length < N && t < end - 0.8 && guard++ < 40) {
       if (busy(v, t)) { t += 0.5; continue; }
-      const scored = list.map(c => [c, score(v, c, t, used)]).filter(x => x[1] > 0);
+      const scored = list.map(c => [c, score(v, c, t, used, org)]).filter(x => x[1] > 0);
       const c = pickW(scored); if (!c) { t += 0.75; continue; }
-      let dur = c.inside ? rnd(1.4, 2.8) : rnd(1.1, 2.2); dur = Math.min(dur, end - t, (c.c > 24 ? c.c : Math.min(c.c, 24)) - t);
+      let dur = LEISURE.has(c.id) && t >= 17 ? rnd(2, 3.4) : c.inside ? rnd(1.4, 2.8) : rnd(1.1, 2.2);   // 저녁 나들이는 느긋하게 오래 dur = Math.min(dur, end - t, (c.c > 24 ? c.c : Math.min(c.c, 24)) - t);
       let tt = t; while (tt < t + dur && !busy(v, tt)) tt += 0.25; dur = tt - t;
-      if (dur >= 0.6) { slots.push({ from: t, to: t + dur, place: c.id, name: c.name, inside: c.inside, acts: c.acts }); used[c.id] = 1; }
-      t += Math.max(dur, 0.5) + rnd(0.2, 1.4) * (N > 3 ? 0.7 : 1);
+      if (dur >= 0.6) { slots.push({ from: t, to: t + dur, place: c.id, name: c.name, inside: c.inside, acts: c.acts }); used[c.id] = 1; const q = MAP.P[c.id]; if (q) org = q.door || [q.x, q.z]; }
+      // 다음 일정까지 빈 시간은 짧게 — 이동 시간만큼은 남겨 둠 (빈 시간엔 목적 없이 걷게 됨)
+      const nq = 0.15 + rnd(0, 0.45) * (N > 3 ? 0.7 : 1);
+      t += Math.max(dur, 0.5) + nq;
     }
     v.sched = { day, slots };
     return v.sched;
@@ -140,6 +144,7 @@
   const posOf = v => { if (v.loc === 'island' || v.loc === 'metro') return [v.x || 0, v.z || 0]; const I = FM.INTERIORS[v.loc], p = I && I.place && MAP.P[I.place]; if (p) return p.door || [p.x, p.z]; const ap = MAP.P.apartment; return ap ? [ap.x, ap.z] : [0, 0]; };
   function travelH(v, place) { const p = MAP.P[place]; if (!p) return 0; const [x, z] = posOf(v), tx = p.door ? p.door[0] : p.x, tz = p.door ? p.door[1] : p.z; const d = Math.hypot(tx - x, tz - z); if (d < 12) return 0; const walkMin = d * 1.3 / ((FM.D.BASE_WALK * 0.84) / (FM.Sim.CLOCK || 1)); return Math.min(walkMin, d > 45 ? 14 + d * 0.03 : walkMin) / 60; }
   Sch.travelH = travelH;
+  const homePos = v => { const I = FM.INTERIORS[v.home], q = I && I.place && MAP.P[I.place]; if (q) return q.door || [q.x, q.z]; const q2 = Object.values(MAP.P).find(x => x.interior === v.home); return q2 ? (q2.door || [q2.x, q2.z]) : null; };
   const fmtT = x => { const m = Math.round(x * 60); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`; };
   const curHour = () => { const h = Sim.time.hour(); return h < 5 ? h + 24 : h; };
   Sch.current = function (v) {

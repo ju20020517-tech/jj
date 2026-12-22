@@ -1269,7 +1269,7 @@
     else startAct(v, 'sleep', { state: 'HOME_LIFE', pose: 'sleep', dur: 30, name: '바닥에서 수면' });
   }
   function goHome(v, acts) {
-    if (v.loc !== v.home) { planRoute(v, { loc: v.home, x: 0, z: 0.5 }); v.state = 'WALK'; v.pendingAct = null; return; }
+    if (v.loc !== v.home) { const hh = hour(); planRoute(v, { loc: v.home, x: 0, z: 0.5 }, hh >= 19 || hh < 5 ? { taxi: true } : undefined); v.state = 'WALK'; v.pendingAct = null; return; }   // 밤에 먼 집은 택시로
     const room = S.rooms[v.home];
     if (room && !room.lightOn && !asleep(v, hour())) room.lightOn = true;
     if (acts && acts.includes('work_home') && chance(0.6)) {
