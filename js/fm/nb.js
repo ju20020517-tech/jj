@@ -131,7 +131,77 @@
     body.innerHTML = `<div class="nb-pg">${HELP.map(([c, t, list]) => `<section class="nb-help" style="--sc:${c}"><h4>${t}</h4><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div>`;
   }
 
-  const VIEW = { quest: paintQuests, bag: paintBag, settings: paintSettings, help: paintHelp };
+
+  // ---------------------------------------------------------
+  // 주민 — 위: 고른 주민 카드 · 아래: 얼굴 도감
+  // ---------------------------------------------------------
+  const STG = { FOE: ['#ffd6d6', '#e06a6a'], AWKWARD: ['#ece6f2', '#a596b8'], ACQUAINTANCE: ['#fff1d6', '#d9a86a'], FRIEND: ['#d9f2df', '#4fae7c'], GOOD_FRIEND: ['#d8eef9', '#4f9fc8'], BEST_FRIEND: ['#ffe0ea', '#e0708f'] };
+  const VF = { f: 'all', q: '', sel: null };
+  const fpOf = v => { const r = Soc.hasRel(v.id, P) ? Soc.rel(v.id, P) : null; return r ? r.friendship_point || 0 : 0; };
+  const stageOf = v => (Soc.hasRel(v.id, P) ? Soc.rel(v.id, P).friendship_stage : 'ACQUAINTANCE') || 'ACQUAINTANCE';
+  const stageName = id => (Soc.stageName(id) || '').replace(/\s*\(.*\)/, '');
+  const heartRow = n => { const f = Math.round(Math.max(0, Math.min(100, n)) / 20); return `<span class="nv-hearts">${'<i class="on">♥</i>'.repeat(f)}${'<i>♥</i>'.repeat(5 - f)}</span>`; };
+  function vList() {
+    const st = S(), p = st.player;
+    let vs = st.villagers.filter(v => !v.visitor && !v.gone && !v.staff);
+    if (VF.q) vs = vs.filter(v => v.name.includes(VF.q));
+    if (VF.f === 'close') vs = vs.filter(v => fpOf(v) >= 30 || Soc.partnerOf(v.id) === P).sort((a, b) => fpOf(b) - fpOf(a));
+    else if (VF.f === 'near') vs = vs.filter(v => v.loc === p.loc && Math.hypot(v.x - p.x, v.z - p.z) < 40).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z));
+    else vs = vs.slice().sort((a, b) => (b.balloon ? 1 : 0) - (a.balloon ? 1 : 0) || fpOf(b) - fpOf(a));
+    return vs;
+  }
+  function vSel(v) {
+    if (!v) return `<div class="nb-empty"><b>${VF.f === 'near' ? '근처에 주민이 없어요' : VF.q ? '그런 이름의 주민이 없어요' : '아직 친한 주민이 없어요'}</b><span>${VF.f === 'close' ? '말을 걸고 부탁을 들어주면 가까워져요' : ''}</span></div>`;
+    const sg = stageOf(v), [bg, ink] = STG[sg] || STG.ACQUAINTANCE, w = FM.Guide && FM.Guide.whereIs ? FM.Guide.whereIs(v) : null;
+    const act = v.act ? v.act.name : v.moving ? '걷는 중' : ((D.STATES || {})[v.state] || {}).ko || '쉬는 중';
+    const md = v.mood == null ? 50 : v.mood, mood = md >= 70 ? '기분 좋음' : md >= 40 ? '평온' : '시무룩';
+    const lover = Soc.partnerOf(v.id) === P;
+    return `<div class="nv-card" style="--sb:${bg};--si:${ink}" data-vid="${v.id}">
+      <div class="nv-face">${face(v, 96)}${v.balloon ? '<em>!</em>' : ''}</div>
+      <div class="nv-info"><div class="nv-nm"><b>${esc(v.name)}</b>${lover ? '<span class="nv-love">♥ 연인</span>' : ''}</div>
+        ${v.title ? `<div class="nv-tt">${esc(v.title)}</div>` : ''}
+        <div class="nv-rel">${heartRow(fpOf(v))}<span>${esc(stageName(sg))}</span></div>
+        <div class="nv-chips"><span>📍 ${esc(w ? w.label : '섬 어딘가')}</span><span>${esc(act)}</span><span>${mood}</span></div>
+        <div class="nv-acts"><button class="main" data-va="talk">말 걸기</button><button data-va="go">걸어서 가기</button><button data-va="prof">프로필</button></div></div></div>`;
+  }
+  function vGrid(vs, cur) {
+    return vs.map(v => { const [bg, ink] = STG[stageOf(v)] || STG.ACQUAINTANCE; return `<button class="nv-it ${cur && cur.id === v.id ? 'on' : ''}" data-vi="${v.id}" style="--sb:${bg};--si:${ink}"><span class="nv-f">${face(v, 52)}${v.balloon ? '<em>!</em>' : ''}${Soc.partnerOf(v.id) === P ? '<i class="nv-lv">♥</i>' : ''}</span><b>${esc(v.name)}</b><span class="nv-mini"><i style="width:${Math.max(0, Math.min(100, fpOf(v)))}%"></i></span></button>`; }).join('');
+  }
+  function paintVillagers(body, soft) {
+    if (!soft || !body.querySelector('.nv-pg')) {
+      const st = S();
+      const all = st.villagers.filter(v => !v.visitor && !v.gone && !v.staff);
+      const fr = all.filter(v => fpOf(v) >= 30).length;
+      body.innerHTML = `<div class="nb-pg nv-pg">
+        <div class="nv-top"><div class="nv-count"><b>${all.length}</b><small>섬 주민</small></div><div class="nv-count"><b>${fr}</b><small>친구</small></div>
+          <label class="nv-q"><input id="nvQ" placeholder="이름 찾기" value="${esc(VF.q)}" maxlength="8"></label></div>
+        <div class="nb-seg">${[['all', '전체'], ['close', '친한 주민'], ['near', '근처']].map(([k, t]) => `<button data-vf="${k}" class="${VF.f === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+        <div id="nvSel"></div><div class="nv-grid" id="nvGrid"></div></div>`;
+      body.querySelectorAll('[data-vf]').forEach(b => b.onclick = () => { VF.f = b.dataset.vf; VF.sel = null; paintVillagers(body); });
+      const q = body.querySelector('#nvQ'); q.oninput = () => { VF.q = q.value.trim(); VF.sel = null; paintVillagers(body, true); };
+      body.querySelector('#nvGrid').onclick = e => { const b = e.target.closest('[data-vi]'); if (!b) return; VF.sel = b.dataset.vi; paintVillagers(body, true); const c = body.querySelector('#nvSel'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+      body.querySelector('#nvSel').onclick = e => {
+        const b = e.target.closest('[data-va]'); if (!b) return;
+        const v = Sim.byId(VF.sel || (body.querySelector('[data-vid]') || {}).dataset.vid); if (!v) return;
+        const a = b.dataset.va, p = S().player;
+        if (a === 'prof') return UI.showProfile(v);
+        UI.phone && UI.phone.close();
+        if (a === 'talk' && v.loc === p.loc && Math.hypot(v.x - p.x, v.z - p.z) < 4) UI.talk(v);
+        else { FM.Guide && FM.Guide.walkTo ? FM.Guide.walkTo({ villager: v.id }) : UI.goTo(v); if (a === 'talk') UI.toast(`${v.name}에게 가는 중… 가까이 가면 말을 걸어요`); }
+      };
+    }
+    const vs = vList(); let cur = VF.sel ? Sim.byId(VF.sel) : null;
+    if (!cur || !vs.includes(cur)) cur = vs[0] || null;
+    if (cur) VF.sel = cur.id;
+    const a = vSel(cur), g = vGrid(vs, cur), sb = body.querySelector('#nvSel'), gb = body.querySelector('#nvGrid');
+    if (sb._h !== a) { sb._h = a; sb.innerHTML = a; }
+    if (gb._h !== g) { gb._h = g; gb.innerHTML = g; }
+  }
+  // 수첩이 열려 있는 동안 주기적으로 새로고침 (ui.js → UI.pv)
+  const oPv = UI.pv;
+  UI.pv = function (body) { if (body && body.id === 'sideBody') { try { return paintVillagers(body, true); } catch (e) { console.error('nb pv', e); } } return oPv && oPv.apply(this, arguments); };
+
+  const VIEW = { villagers: b => paintVillagers(b), quest: paintQuests, bag: paintBag, settings: paintSettings, help: paintHelp };
   const oTab = UI.tab;
   UI.tab = function (t) {
     const r = oTab.apply(this, arguments);

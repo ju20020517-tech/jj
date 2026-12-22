@@ -291,53 +291,52 @@
     if (!(p.inv.ring || p.inv.feather)) need.push('약혼반지');
     return need.length ? `💍 청혼까지: ${need.join(' · ')}` : '💍 지금 청혼할 수 있어요! 반지를 들고 말을 걸어 보세요';
   }
+  const meter = (lbl, n, col) => `<div class="lv-m"><span>${lbl}</span><div class="lv-bar"><i style="width:${clamp(n || 0, 0, 100)}%;background:${col}"></i></div></div>`;
+  const doki = n => n >= 40 ? '눈이 자꾸 마주쳐요' : n >= 20 ? '말할 때 조금 달라졌어요' : '가끔 이쪽을 봐요';
   function viewMe() {
     const Lv = myLove(), L = L2();
     if (!Lv) {
-      const crushes = S().villagers.filter(v => !v.child && Soc.canRomance(v.id, P)).map(v => [v, Soc.F(v.id, P).romance]).filter(x => x[1] > 5).sort((a, b) => b[1] - a[1]).slice(0, 5);
-      return `<div class="pa-card pa-empty"><div style="font-size:44px">💌</div><b>아직 연인이 없어요</b><div class="pa-sub">친해진 주민에게 💗 설레는 말을 하고, 친구 단계가 되면 💌 고백해 보세요</div></div>
-        <div class="pa-sub" style="margin:10px 4px 4px">💘 나에게 설레는 주민</div>
-        ${crushes.length ? crushes.map(([v, n]) => `<button class="pa-todo" data-lgo="${v.id}">${face(v, 36)}<span style="flex:1">${esc(v.name)} <small>${esc(v.castJob || '')}</small>${bar(n)}</span><small>${Math.round(n)}</small></button>`).join('') : '<div class="pa-todo"><span>아직 없어요 — 말을 많이 걸어 보세요</span></div>'}`;
+      const crushes = S().villagers.filter(v => !v.child && !v.gone && Soc.canRomance(v.id, P)).map(v => [v, Soc.F(v.id, P).romance]).filter(x => x[1] > 10).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      return `<div class="lv-empty"><div class="lv-env">💌</div><b>아직 연인이 없어요</b><span>마음이 통하는 주민과 천천히 가까워지다 보면, 어느 날 이야기가 시작돼요</span></div>
+        <div class="lv-h">나를 보는 눈빛이 달라진 주민</div>
+        ${crushes.length ? `<div class="lv-list">${crushes.map(([v, n]) => `<button class="lv-row" data-lgo="${v.id}"><span class="lv-f">${face(v, 40)}</span><span class="lv-t"><b>${esc(v.name)}</b><small>${doki(n)}</small></span><span class="lv-go">만나러 가기</span></button>`).join('')}</div>` : '<p class="lv-none">아직은 아무도… 먼저 말을 걸어 보세요</p>'}`;
     }
     const v = Lv.v, r = Lv.r, f = Soc.F(v.id, P), af = Soc.affection(v.id, P);
     const bs = Soc.boredomStage ? Soc.boredomStage(r) : 'STABLE';
-    const bsKo = { STABLE: '😊 안정', MILD_BOREDOM: '😐 시들', DANGER: '😟 위기', CRITICAL: '💔 이별 직전' }[bs];
+    const bsKo = { STABLE: '포근해요', MILD_BOREDOM: '조금 심심해해요', DANGER: '서운한 게 쌓였어요', CRITICAL: '마음이 멀어지는 중' }[bs];
     const w = FM.Guide && FM.Guide.whereIs ? FM.Guide.whereIs(v) : null;
     const j = FM.CastJobs && FM.CastJobs.jobOf(v), work = j && FM.CastJobs.working(v);
     const a = annivToday();
     const nextA = (Lv.married ? ANNIV_M : ANNIV_D).find(n => n > dPlus(Lv));
     const msgs = L.msgs.slice(0, 4);
-    return `<div class="pa-card">
-        <div><span class="pa-tag">${STAGE_KO[r.status] || (Lv.married ? STAGE_KO.MARRIED : '')}</span></div>
-        <div class="pa-ring" style="margin-top:8px">${face(v, 104)}</div>
-        <div class="pa-name">${esc(v.name)} 💕 ${esc(pl().name)}</div>
-        <div class="pa-sub" style="font-size:20px;color:#f69578">${Lv.married ? '결혼' : '사귄 지'} D+${dPlus(Lv)}</div>
-        <div class="pa-sub">${a ? `🎉 오늘 ${a.label} 기념일!` : nextA ? `다음 기념일: ${Lv.married ? '결혼' : ''} ${nextA}일 (D-${nextA - dPlus(Lv)})` : ''}</div>
-        <div class="pa-sub" style="text-align:left;margin-top:8px">💗 설렘 ${Math.round(f.romance)}</div>${bar(f.romance)}
-        <div class="pa-sub" style="text-align:left">🤝 호감 ${Math.round(af)}</div>${bar(af, 'linear-gradient(90deg,#7ad8f0,#9ab8f0)')}
-        <div class="pa-sub" style="text-align:left">🥱 권태 ${Math.round(r.boredom || 0)} · ${bsKo}</div>${bar(r.boredom, 'linear-gradient(90deg,#91bf7d,#bea086)')}
-        <div class="pa-sub">📍 ${esc(w ? w.label : '')}${work ? ` · 💼 ${esc(j.where)} 근무 중` : j ? ` · 💼 ${esc(j.where)} (${Math.floor(j.from)}시~${Math.floor(j.to) % 24}시)` : ''}</div>
-        <div class="pa-sub">💑 데이트 ${r.dates || 0}회</div>
-        <div class="pa-todo" style="margin-top:8px"><span>${esc(nextGoal(Lv))}</span></div>
-        <div class="pa-acts"><button class="on" data-la="talk">💬 만나기</button><button data-la="date">💑 데이트</button><button data-la="prof">👤</button></div>
+    const st = r.status === 'MARRIED' || Lv.married ? '결혼' : r.status === 'ENGAGED' ? '약혼' : '연애 중';
+    return `<div class="lv-hero">
+        <div class="lv-pair"><span class="lv-big">${face(v, 92)}</span><i class="lv-heart">♥</i><span class="lv-big me">${FM.Face && FM.Face.img ? FM.Face.img(S().player, 92) : ''}</span></div>
+        <div class="lv-names"><span class="lv-st">${st}</span><b>${esc(v.name)}</b></div>
+        <div class="lv-d">${Lv.married ? '결혼' : '사귄 지'} <b>D+${dPlus(Lv)}</b></div>
+        <div class="lv-ann">${a ? `오늘은 ${a.label} 기념일!` : nextA ? `다음 기념일까지 ${nextA - dPlus(Lv)}일` : ''}</div>
+        <div class="lv-ms">${meter('설렘', f.romance, '#ff9fb8')}${meter('믿음', af, '#a9dcf2')}</div>
+        <div class="lv-mood">요즘 둘 사이: <b>${bsKo}</b> · 데이트 ${r.dates || 0}번</div>
+        <div class="lv-where">📍 ${esc(w ? w.label : '')}${work ? ` · ${esc(j.where)}에서 일하는 중` : ''}</div>
+        <div class="lv-next">${esc(nextGoal(Lv).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, ''))}</div>
+        <div class="lv-acts"><button class="main" data-la="talk">만나러 가기</button><button data-la="date">데이트 신청</button><button data-la="prof">프로필</button></div>
       </div>
-      <div class="pa-sub" style="margin:10px 4px 4px">💌 받은 문자</div>
-      ${msgs.length ? msgs.map((m, i) => { const mv = byId(m.v); return `<div class="pa-todo" style="flex-wrap:wrap">${face(mv, 30)}<span style="flex:1">${esc(m.text)}<br><small>${m.day}일차 ${esc(m.hm || '')}</small></span>${m.replied ? `<small>↪ ${esc(m.replied)}</small>` : `<div style="display:flex;gap:4px;flex-wrap:wrap;width:100%">${REPLY.map((x, k) => `<button class="pa-mini" style="flex:1;font-size:12px" data-rep="${i}:${k}">${x[0]}</button>`).join('')}</div>`}</div>`; }).join('') : '<div class="pa-todo"><span>아직 문자가 없어요</span></div>'}
-      ${L.dates.length ? `<div class="pa-sub" style="margin:10px 4px 4px">⭐ 데이트 기록</div>${L.dates.slice(0, 5).map(d => `<div class="pa-todo"><span style="flex:1">${d.day}일차 · ${esc(d.place)}${d.liked ? ' 💖' : ''}</span><small style="color:#ffb000">${'★'.repeat(d.stars)}${'☆'.repeat(5 - d.stars)}</small></div>`).join('')}` : ''}`;
+      <div class="lv-h">받은 문자</div>
+      ${msgs.length ? `<div class="lv-list">${msgs.map((m, i) => { const mv = byId(m.v); return `<div class="lv-msg"><span class="lv-f">${face(mv, 34)}</span><div class="lv-bub"><p>${esc(m.text)}</p><small>${m.day}일째 ${esc(m.hm || '')}</small>${m.replied ? `<div class="lv-rep">↪ ${esc(m.replied)}</div>` : `<div class="lv-reps">${REPLY.map((x, k) => `<button data-rep="${i}:${k}">${x[0]}</button>`).join('')}</div>`}</div></div>`; }).join('')}</div>` : '<p class="lv-none">아직 문자가 없어요</p>'}
+      ${L.dates.length ? `<div class="lv-h">데이트 기록</div><div class="lv-list">${L.dates.slice(0, 5).map(d => `<div class="lv-row"><span class="lv-t"><b>${esc(d.place)}${d.liked ? ' ♥' : ''}</b><small>${d.day}일째</small></span><span class="lv-star">${'★'.repeat(d.stars)}<i>${'★'.repeat(5 - d.stars)}</i></span></div>`).join('')}</div>` : ''}`;
   }
+  const KID_N = { BABY: '아기', TODDLER: '아장아장', CHILD: '어린이' };
   function viewFamily() {
     const kids = myKids(), L = L2();
-    const k = kids.length ? kids.map(c => {
+    const k = kids.length ? `<div class="lv-list">${kids.map(c => {
       const age = kidAge(c), indep = FM.Life ? FM.Life.INDEP_DAY : 15;
       const sat = c.child ? c.child.parenting_satisfaction || 0 : 100;
       const cw = FM.CastJobs && FM.CastJobs.jobOf(c);
-      return `<div class="pa-card" style="margin-bottom:8px;text-align:left;display:flex;gap:12px;align-items:center">${face(c, 64)}<div style="flex:1">
-        <b>${esc(c.name)}</b> <small>${c.child ? KID_KO[c.child.stage] || '' : '🎓 독립'}</small>
-        <div class="pa-sub">${c.child ? `${age + 1}일째 · 독립까지 ${Math.max(0, indep - age)}일` : cw ? `💼 ${esc(cw.title || '')} · ${esc(cw.where)}` : '어른이 되었어요'}</div>
-        ${c.child ? `<div class="pa-sub">🥰 육아 만족도 ${Math.round(sat)}</div>${bar(sat, 'linear-gradient(90deg,#ffe070,#ffb07a)')}` : ''}
-        <div class="pa-acts" style="margin-top:4px"><button data-lgo="${c.id}">📍 가기</button></div></div></div>`;
-    }).join('') : `<div class="pa-card pa-empty"><div style="font-size:44px">🍼</div><b>아직 아이가 없어요</b><div class="pa-sub">결혼 후 배우자에게 👶 "우리 아기 갖자"라고 말해 보세요</div></div>`;
-    return k + `<div class="pa-sub" style="margin:10px 4px 4px">📔 가족 일기</div>${L.diary.length ? L.diary.slice(0, 8).map(d => `<div class="pa-todo"><span style="flex:1">${esc(J(d.text))}</span><small>${d.day}일차</small></div>`).join('') : '<div class="pa-todo"><span>아직 기록이 없어요</span></div>'}`;
+      return `<div class="lv-kid"><span class="lv-f big">${face(c, 60)}</span><div class="lv-t"><b>${esc(c.name)} <span class="lv-st">${c.child ? KID_N[c.child.stage] || '' : '어른'}</span></b>
+        <small>${c.child ? `태어난 지 ${age + 1}일 · 독립까지 ${Math.max(0, indep - age)}일` : cw ? `${esc(cw.where)}에서 일해요` : '어른이 되었어요'}</small>
+        ${c.child ? meter('행복', sat, '#ffd166') : ''}</div><button class="lv-go" data-lgo="${c.id}">가기</button></div>`;
+    }).join('')}</div>` : `<div class="lv-empty"><div class="lv-env">🍼</div><b>아직 아이가 없어요</b><span>결혼한 뒤 둘이 마음이 맞으면 가족이 늘어날지도 몰라요</span></div>`;
+    return k + `<div class="lv-h">가족 일기</div>${L.diary.length ? `<div class="lv-diary">${L.diary.slice(0, 8).map(d => `<p><small>${d.day}일째</small>${esc(J(d.text))}</p>`).join('')}</div>` : '<p class="lv-none">아직 적힌 이야기가 없어요</p>'}`;
   }
   function viewIsland() {
     const st = S(), seenK = new Set(), out = [];
@@ -345,17 +344,15 @@
       if (!['DATING', 'ENGAGED', 'MARRIED'].includes(r.status) || r.subject_id === P || r.target_id === P) continue;
       const k = [r.subject_id, r.target_id].sort().join(); if (seenK.has(k)) continue; seenK.add(k);
       const a = byId(r.subject_id), b = byId(r.target_id); if (!a || !b) continue;
-      out.push(`<div class="pa-todo">${face(a, 32)}<b style="color:#f69578">♥</b>${face(b, 32)}<span style="flex:1">${esc(a.name)} · ${esc(b.name)}<br><small>${STAGE_KO[r.status]} · D+${day() - (r.since || day()) + 1}</small></span></div>`);
+      out.push(`<div class="lv-cp"><span class="lv-f">${face(a, 40)}</span><i class="lv-heart sm">♥</i><span class="lv-f">${face(b, 40)}</span><span class="lv-t"><b>${esc(a.name)} · ${esc(b.name)}</b><small>${{ DATING: '연애 중', ENGAGED: '약혼', MARRIED: '결혼' }[r.status]} · D+${day() - (r.since || day()) + 1}</small></span></div>`);
     }
-    const crushes = st.villagers.filter(v => v.crush && v.crush.target && v.crush.target !== P).slice(0, 6).map(v => `<div class="pa-todo">${face(v, 30)}<span style="flex:1">${esc(v.name)} → ${esc(Sim.nameOf(v.crush.target))} <small>짝사랑 중</small></span></div>`);
-    return `<div class="pa-sub" style="margin:4px">💑 섬의 커플 (${out.length})</div>${out.join('') || '<div class="pa-todo"><span>아직 커플이 없어요 — 🤝 관계 만들어주기로 이어 주세요</span></div>'}
-      <div class="pa-sub" style="margin:10px 4px 4px">💘 짝사랑 중</div>${crushes.join('') || '<div class="pa-todo"><span>조용하네요…</span></div>'}`;
+    return `<div class="lv-h">섬의 커플 ${out.length ? out.length + '쌍' : ''}</div>${out.length ? `<div class="lv-list">${out.join('')}</div>` : '<p class="lv-none">아직 섬에 커플이 없어요</p>'}`;
   }
   function render() {
     const body = document.querySelector('#sideBody'); if (!body) return;
-    const seg = `<div class="pa-seg">${[['me', '💕 우리'], ['family', '👨‍👩‍👧 가족'], ['island', '🏝️ 섬 커플']].map(([k, t]) => `<button data-lt="${k}" class="${lv.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+    const seg = `<div class="nb-seg">${[['me', '우리'], ['family', '가족'], ['island', '섬 커플']].map(([k, t]) => `<button data-lt="${k}" class="${lv.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
     const html = ({ me: viewMe, family: viewFamily, island: viewIsland })[lv.tab]();
-    body.innerHTML = `<div class="pa">${seg}${html}</div>`;
+    body.innerHTML = `<div class="nb-pg lv-pg">${seg}${html}</div>`;
     body.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { lv.tab = b.dataset.lt; render(); });
     body.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const [i, k] = b.dataset.rep.split(':').map(Number); replyMsg(i, k); render(); });
     body.querySelectorAll('[data-lgo]').forEach(b => b.onclick = () => { const v = byId(b.dataset.lgo); if (!v) return; UI.phone && UI.phone.close(); if (FM.Guide && FM.Guide.walkTo) FM.Guide.walkTo({ villager: v.id }); else UI.goTo(v); });

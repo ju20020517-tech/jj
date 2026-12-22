@@ -317,3 +317,85 @@ body:has(#notif:not(:empty)) #qtrack { top: 150px !important; }
   #qtrack .qt-btns { gap: 4px !important; flex-wrap: nowrap !important; }
   #qtrack .qt-btns button { white-space: nowrap; padding: 4px 9px !important; font-size: 12.5px !important; }
 }
+
+/* =========================================================
+ *  주민 탭
+ * ========================================================= */
+.nv-top { display: flex; gap: 8px; align-items: stretch; }
+.nv-count { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; padding: 6px 10px; background: #fff; border-radius: 16px; box-shadow: 0 0 0 2px #f6e6d6 inset; }
+.nv-count b { font: 19px 'Jua', sans-serif; color: #7a5d48; } .nv-count small { font-size: 11.5px; color: var(--k-mut); }
+.nv-q { flex: 1; display: flex; }
+.nv-q input { width: 100%; border: 0; border-radius: 16px; padding: 0 14px 0 34px; font: 14px 'Jua', sans-serif; color: var(--k-ink); outline: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6' fill='none' stroke='%23e8a58f' stroke-width='2.6'/%3E%3Cpath d='M15 15l5 5' stroke='%23e8a58f' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") 11px 50% / 17px no-repeat; box-shadow: 0 0 0 2px #f6e6d6 inset; }
+.nv-q input:focus { box-shadow: 0 0 0 2px #ffab91 inset; }
+.nv-card { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 24px; background: linear-gradient(135deg, #fff 40%, var(--sb)); box-shadow: 0 0 0 2.5px var(--sb) inset, 0 4px 0 rgba(0, 0, 0, .03); }
+.nv-face { position: relative; flex: none; width: 104px; height: 104px; border-radius: 50%; background: #fff; display: grid; place-items: center; overflow: hidden; box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--si); }
+.nv-face img { width: 100%; height: 100%; object-fit: cover; }
+.nv-face em, .nv-f em { position: absolute; top: 2px; right: 6px; width: 22px; height: 22px; border-radius: 50%; background: #ff7f9e; color: #fff; font: 14px/22px 'Jua', sans-serif; text-align: center; font-style: normal; border: 2px solid #fff; }
+.nv-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.nv-nm { display: flex; align-items: center; gap: 6px; } .nv-nm b { font: 22px 'Jua', sans-serif; color: #6a523f; font-weight: normal; }
+.nv-love { font: 12px 'Jua', sans-serif; color: #fff; background: #ff8fa8; padding: 1px 8px; border-radius: 99px; }
+.nv-tt { font-size: 13px; color: #8a6e58; }
+.nv-rel { display: flex; align-items: center; gap: 6px; font: 13px 'Jua', sans-serif; color: var(--si); }
+.nv-hearts i { font-style: normal; color: #f1e3d6; font-size: 15px; } .nv-hearts i.on { color: #ff8fa8; }
+.nv-chips { display: flex; flex-wrap: wrap; gap: 4px; } .nv-chips span { font-size: 12px; color: #8a6e58; background: rgba(255, 255, 255, .85); padding: 2px 9px; border-radius: 99px; }
+.nv-acts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.nv-acts button, .lv-acts button { font: 13.5px 'Jua', sans-serif; padding: 6px 13px; border-radius: 99px; border: 0; cursor: pointer; background: #fff; color: #8a6e58; box-shadow: 0 0 0 2px #f3dccd inset, 0 2px 0 #f0cdbd; }
+.nv-acts .main, .lv-acts .main { background: #ffab91; color: #fff; box-shadow: 0 2px 0 #e88a70; }
+.nv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.nv-it { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px 7px; border: 0; border-radius: 18px; background: #fff; cursor: pointer; box-shadow: 0 0 0 2px #f6e6d6 inset; transition: transform .15s; }
+.nv-it:hover { transform: translateY(-2px); }
+.nv-it.on { box-shadow: 0 0 0 3px var(--si) inset; background: var(--sb); }
+.nv-f { position: relative; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: var(--sb); display: grid; place-items: center; box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--si); }
+.nv-f img { width: 100%; height: 100%; object-fit: cover; }
+.nv-f em { top: -1px; right: -1px; width: 18px; height: 18px; font-size: 11px; line-height: 18px; }
+.nv-lv { position: absolute; bottom: -2px; right: -2px; color: #ff7f9e; font-style: normal; font-size: 15px; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
+.nv-it b { font: 13px 'Jua', sans-serif; color: var(--k-ink); font-weight: normal; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-mini { width: 44px; height: 5px; border-radius: 99px; background: #f4e7d6; overflow: hidden; } .nv-mini i { display: block; height: 100%; background: #ff9fb8; border-radius: 99px; }
+@media (max-width: 700px) { .nv-card { flex-direction: column; text-align: center; } .nv-nm, .nv-rel, .nv-chips, .nv-acts { justify-content: center; } }
+
+/* =========================================================
+ *  연애 탭
+ * ========================================================= */
+.lv-h { font: 15px 'Jua', sans-serif; color: #e0708f; margin: 4px 4px -2px; display: flex; align-items: center; gap: 6px; }
+.lv-h::before { content: '♥'; font-size: 12px; color: #ffb3c6; }
+.lv-none { margin: 0; padding: 12px 14px; background: #fff; border-radius: 16px; color: var(--k-mut); font-size: 13.5px; box-shadow: 0 0 0 2px #f6e6d6 inset; }
+.lv-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 22px 16px; border-radius: 24px; background: linear-gradient(180deg, #fff, #ffe9f0); box-shadow: 0 0 0 2.5px #ffd3df inset; }
+.lv-env { width: 64px; height: 64px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 32px; box-shadow: 0 0 0 3px #ffd3df; margin-bottom: 4px; }
+.lv-empty b { font: 18px 'Jua', sans-serif; color: #7a5d48; } .lv-empty span { font-size: 13.5px; color: #a8927c; line-height: 1.5; }
+.lv-list { display: flex; flex-direction: column; gap: 6px; }
+.lv-row, .lv-cp, .lv-kid { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 0; border-radius: 18px; background: #fff; text-align: left; box-shadow: 0 0 0 2px #f6e6d6 inset; font: inherit; width: 100%; }
+button.lv-row { cursor: pointer; } button.lv-row:hover { box-shadow: 0 0 0 2px #ffb3c6 inset; }
+.lv-f { flex: none; width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: #ffe9f0; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #ffd3df; }
+.lv-f.big { width: 62px; height: 62px; } .lv-f img { width: 100%; height: 100%; object-fit: cover; }
+.lv-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lv-t b { font: 15px 'Jua', sans-serif; color: var(--k-ink); font-weight: normal; } .lv-t small { color: var(--k-mut); font-size: 12.5px; }
+.lv-go { flex: none; font: 12.5px 'Jua', sans-serif; color: #fff; background: #ff9fb8; padding: 5px 11px; border-radius: 99px; border: 0; cursor: pointer; box-shadow: 0 2px 0 #e9809c; }
+.lv-st { font: 11.5px 'Jua', sans-serif; color: #e0708f; background: #ffe9f0; padding: 1px 8px; border-radius: 99px; vertical-align: 2px; }
+.lv-hero { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 16px 14px 14px; border-radius: 26px; text-align: center;
+  background: radial-gradient(circle at 20% 10%, #fff 0 30%, transparent 31%), linear-gradient(180deg, #fff3f6, #ffe0ea); box-shadow: 0 0 0 2.5px #ffd3df inset, 0 4px 0 rgba(0, 0, 0, .03); }
+.lv-pair { display: flex; align-items: center; gap: 6px; }
+.lv-big { width: 92px; height: 92px; border-radius: 50%; overflow: hidden; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 4px #fff, 0 0 0 7px #ffb3c6; }
+.lv-big img { width: 100%; height: 100%; object-fit: cover; } .lv-big.me { box-shadow: 0 0 0 4px #fff, 0 0 0 7px #a9dcf2; }
+.lv-heart { font-style: normal; color: #ff7f9e; font-size: 28px; animation: lvBeat 1.6s ease-in-out infinite; } .lv-heart.sm { font-size: 16px; animation: none; }
+@keyframes lvBeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }
+.lv-names { display: flex; align-items: center; gap: 6px; margin-top: 4px; } .lv-names b { font: 22px 'Jua', sans-serif; color: #6a523f; font-weight: normal; }
+.lv-d { font: 15px 'Jua', sans-serif; color: #a8927c; } .lv-d b { font-size: 24px; color: #ff7f9e; font-weight: normal; }
+.lv-ann { font-size: 12.5px; color: #e0708f; }
+.lv-ms { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 2px; }
+.lv-m { display: flex; flex-direction: column; gap: 3px; text-align: left; } .lv-m span { font: 12.5px 'Jua', sans-serif; color: #8a6e58; }
+.lv-bar { height: 9px; border-radius: 99px; background: rgba(255, 255, 255, .9); overflow: hidden; box-shadow: inset 0 1px 2px rgba(200, 120, 140, .15); } .lv-bar i { display: block; height: 100%; border-radius: 99px; }
+.lv-kid .lv-m { margin-top: 3px; } .lv-kid .lv-bar { background: #f6ede2; }
+.lv-mood, .lv-where { font-size: 13px; color: #8a6e58; } .lv-mood b { color: #e0708f; font-weight: normal; font-family: 'Jua', sans-serif; }
+.lv-next { width: 100%; margin-top: 4px; padding: 8px 12px; border-radius: 16px; background: rgba(255, 255, 255, .85); font-size: 13px; color: #8a6e58; }
+.lv-acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; }
+.lv-msg { display: flex; gap: 8px; align-items: flex-start; }
+.lv-bub { flex: 1; position: relative; padding: 9px 12px; border-radius: 4px 18px 18px 18px; background: #fff; box-shadow: 0 0 0 2px #ffe0ea inset; }
+.lv-bub p { margin: 0; font-size: 14px; color: var(--k-ink); line-height: 1.45; } .lv-bub small { color: var(--k-mut); font-size: 11.5px; }
+.lv-reps { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.lv-reps button { border: 0; cursor: pointer; padding: 4px 10px; border-radius: 99px; font: 12.5px 'Jua', sans-serif; background: #fff0f4; color: #e0708f; box-shadow: 0 0 0 1.5px #ffd3df inset; }
+.lv-rep { margin-top: 5px; font-size: 12.5px; color: #e0708f; }
+.lv-star { color: #ffc93c; letter-spacing: 1px; } .lv-star i { font-style: normal; color: #f1e3d6; }
+.lv-diary { padding: 6px 14px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 2px #f6e6d6 inset;
+  background-image: repeating-linear-gradient(180deg, transparent 0 31px, #f6e6d6 31px 32px); }
+.lv-diary p { margin: 0; min-height: 32px; line-height: 32px; font-size: 13.5px; color: var(--k-ink); } .lv-diary small { color: #e0708f; margin-right: 8px; font-family: 'Jua', sans-serif; }
