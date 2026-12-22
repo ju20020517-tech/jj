@@ -219,13 +219,13 @@
   function showOpts() {
     const r = vnR, v = talkV, box = $('#vnOpts'); if (!r || !v || !box) return;
     const opts = r.options || [];
-    const btn = (o, i, cls = '') => `<button data-i="${i}" class="${o.id === 'bye' ? 'bye' : ''} ${cls}" ${o.disabled ? 'disabled title="' + esc(o.hint || '') + '"' : ''} style="animation-delay:${i * 0.03}s">${esc(o.label)}${o.disabled && o.hint ? `<small>${esc(o.hint)}</small>` : ''}</button>`;
+    const btn = (o, i, cls = '') => `<button data-i="${i}" class="${o.id === 'bye' ? 'bye' : ''} ${cls}" ${o.disabled ? 'disabled title="' + esc(o.hint || '') + '"' : ''} style="animation-delay:${i * 0.03}s">${esc(o.label)}${o.disabled && o.hint ? `<small>${esc(o.hint)}</small>` : o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`;
     box.classList.remove('many', 'many3');
     const grouped = opts.filter(o => vgOf(o)).length;
     if (opts.length <= 6 || grouped < 4) {
       // 짧은 선택지(대답 · 하위 메뉴)는 그대로, 한 줄에 하나
       vgOpen = null;
-      box.innerHTML = `<div class="vg-list ${opts.length <= 3 ? 'one' : ''}">${opts.map((o, i) => btn(o, i)).join('')}</div>`;
+      box.innerHTML = `<div class="vg-list ${opts.length <= 3 ? 'one' : ''} ${opts.length > 8 ? 'dense' : ''}">${opts.map((o, i) => btn(o, i)).join('')}</div>`;
     } else if (vgOpen) {
       const g = VG.find(x => x[0] === vgOpen);
       const list = opts.map((o, i) => [o, i]).filter(([o]) => vgOf(o) === vgOpen);
