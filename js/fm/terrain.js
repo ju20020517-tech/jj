@@ -169,6 +169,12 @@
     for (let i = Math.floor((x - m) / CELL); i <= Math.floor((x + m) / CELL); i++) for (let j = Math.floor((z - m) / CELL); j <= Math.floor((z + m) / CELL); j++) { const k = gk(i, j); let a = GRID.get(k); if (!a) GRID.set(k, (a = [])); a.push(s); }
     return s;
   }
+  // 길을 막던 소품을 치운 자리의 작은 충돌 상자 지우기
+  function dropSolids(x, z, r) {
+    let n = 0;
+    for (let i = SMALL.length - 1; i >= 0; i--) { const s = SMALL[i]; if (Math.hypot(s.x - x, s.z - z) < r) { SMALL.splice(i, 1); n++; for (const a of GRID.values()) { const k = a.indexOf(s); if (k >= 0) a.splice(k, 1); } } }
+    return n;
+  }
   function smallSolidAt(x, z, pad = 0.3) {
     const a = GRID.get(gk(Math.floor(x / CELL), Math.floor(z / CELL))); if (!a) return null;
     for (const s of a) if (Math.hypot(x - s.x, z - s.z) < s.r + pad) return s;
@@ -233,6 +239,6 @@
     return 'grass';
   }
 
-  FM.T = { height, groundY, canWalk, inWater, onBridge, onStairs, bridgeY, district, surface, blockedByBuilding, coastVal, addSolid, smallSolidAt, pushOut, SMALL,
+  FM.T = { height, groundY, canWalk, inWater, onBridge, onStairs, bridgeY, district, surface, blockedByBuilding, coastVal, addSolid, dropSolids, smallSolidAt, pushOut, SMALL,
     WATERS, FOOTBRIDGES, BRIDGE, SOLIDS, extraSolid, PADS, clamp, smooth, lerp };
 })();
