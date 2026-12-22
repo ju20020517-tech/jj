@@ -144,7 +144,7 @@
       const actors = /♥/.test(sc.title) ? '' : Object.values(sc.actors).filter(a => !a.staff).map(a => a.name).slice(0, 2).join(' & ');
       b.innerHTML = `<b>${esc(sc.title)}</b> <span>${esc(J(actors))}</span> <button id="bnGo">👀 장면 보러가기</button> <button id="bnX">✕</button>`;
       b.hidden = false;
-      $('#bnGo').onclick = () => { b.hidden = true; let c = null; try { c = FM.Cut && FM.Cut.fromScene && FM.Cut.fromScene(sc); } catch (e) { c = null; } if (c && FM.Cut.play) FM.Cut.play(c); else { const a = Object.values(sc.actors)[0]; if (a) UI.goTo(a, true); } };
+      $('#bnGo').onclick = () => { b.hidden = true; { const a = Object.values(sc.actors)[0]; if (a) UI.goTo(a, true); } };
       $('#bnX').onclick = () => { b.hidden = true; };
       if (st().speed > 1) { st().speed = 1; UI.toast('⏯️ 중요한 장면이라 속도를 1배로 바꿨어요'); }
     } else if (ended && bannerScene === ended) { b.hidden = true; bannerScene = null; }

@@ -369,7 +369,7 @@
     } catch (e) { console.error('sunset event', e); }
   }
   G.roll = roll;
-  FM.bus.on('hour', h => { if (h >= 16 && h <= 22 && chance(0.45)) roll(h); });
+  // 옛 노을 정원 드라마(데이트 · 자물쇠 · 등불 · 공연 · 위로 · 고백)는 새 스토리 드라마로 대체되어 꺼 둠
   // 디버그 · 테스트용
   G.trigger = kind => { const vs = adults().filter(free); const [a, b, c, d] = vs; if (kind === 'date') return Cut.enqueue(date(a, b), true); if (kind === 'lock') return Cut.enqueue(lock(a, b), true); if (kind === 'lantern') return Cut.enqueue(lanternNight(a, [b, c, d].filter(Boolean)), true); if (kind === 'comfort') return Cut.enqueue(comfort(a, b), true); if (kind === 'concert') return concert(a); };
 

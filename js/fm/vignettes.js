@@ -389,5 +389,6 @@
     if (kind === 'divorce' && FM.Ev && FM.Ev.queue) { const [a, b] = pk(2); const m = { marriage_id: 'mdiv', spouse_a_id: a.id, spouse_b_id: b.id, marriage_stage: 'MARRIED', wedding_day: 1, family_tree_id: 'fdiv', marital_satisfaction: 5 }; S().marriages.push(m); Soc.rel(a.id, b.id).status = 'MARRIED'; FM.Ev.queue('divorce', m); return; }
     if (c) Cut.enqueue(c, true);
   };
-  Vig.KINDS = { confess: '💘 고백 난입 & 4각 관계', affair: '💔 밀회 적발', brawl: '👊 먼지 구름 육탄전', scam: '🕵️ 위조품 사기 적발', cult: '🔮 괴기 신흥 교단', fashion: '👗 패션 테러', runaway: '🏃 비 내리는 정거장 가출', wedding: '💍 광란의 결혼식', stork: '👶 황새 택배 출산', divorce: '⚖️ 소파 재산 분할 소송' };
+  // 옛 사건 드라마 목록은 신의 툴에서 뺌 (새 드라마만 남김)
+  Vig.KINDS = {};
 })();

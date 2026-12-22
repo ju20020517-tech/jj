@@ -262,8 +262,78 @@
       ],
     },
   };
+
+  // 역전 · 멀어짐 · 삼각관계 (바이블 「관계 변화 드라마」 나머지 셋)
+  Object.assign(DR, {
+    misread: {
+      title: '오해', bgm: 'piano', place: ['plaza', 'stairs', 'bridge'],
+      beats: (A, B) => [
+        { narr: '소문은 하루 만에 섬을 한 바퀴 돌았다.', who: '', shot: ['wide'] },
+        { say: 'A', text: '…그 얘기, 들었어?', bubble: 'small' },
+        { say: 'B', text: '응. 나도 오늘 처음 들었어.' },
+        { silence: 1800 },
+        { say: 'A', text: by(A, { 까칠: '왜 다들 나한테 와서 물어보는 건데.', 허세: '하, 내가 그런 걸로 흔들릴 사람으로 보이나.', 활발: '다들 나한테만 물어봐. 웃기지?', _: '근데 왜 다들 나한테 물어보는 걸까.' }) },
+        { say: 'B', text: '…나한테도.', bubble: 'small' },
+        { silence: 2400 },
+        { say: 'A', text: '우리, 당분간 좀 떨어져 있자. 괜히 말 나오니까.' },
+        { say: 'B', text: by(B, { 까칠: '…그러든가.', 다정: '…응. 근데 너 잘못 아닌 거 알아.', _: '…그래.' }) },
+        { zoomOut: 'A', t: 2800 },
+        { outcome: 'next', endText: ['오해', `${A.name}와(과) ${B.name} 사이가 소문 때문에 어색해졌어요.`] },
+      ],
+    },
+    reverse: {
+      title: '원수가 제일 잘 안다', bgm: 'piano', place: ['breakwater', 'beach', 'park'],
+      beats: (A, B) => [
+        { weather: 'storm' },
+        { narr: '바람이 거세진 오후. 누군가 발을 헛디뎠다.', who: '', shot: ['wide'] },
+        { say: 'B', text: '…윽.', bubble: 'small' },
+        { slow: true },
+        { narr: '가장 먼저 달려온 건, 제일 싫어하던 사람이었다.', who: '' },
+        { slow: false },
+        { say: 'A', text: by(A, { 까칠: '바보야. 거기 미끄럽다고 했잖아.', 허세: '내가 아니었으면 어쩔 뻔했어.', 다정: '괜찮아? 어디 다쳤어?', _: '…괜찮아? 일어나 봐.' }) },
+        { say: 'B', text: '…왜 네가 와.' },
+        { silence: 2200 },
+        { say: 'A', text: '너 어디가 약한지, 내가 제일 잘 알잖아. 맨날 싸웠으니까.' },
+        { say: 'B', text: by(B, { 까칠: '…짜증 나. 근데 고마워.', 엉뚱: '원수가 구해 주는 거, 이거 완전 드라마잖아.', _: '……고마워. 진짜로.' }) },
+        { weather: null },
+        { zoomOut: 'A', t: 2600 },
+        { outcome: 'next', endText: ['원수가 제일 잘 안다', `${A.name}와(과) ${B.name}, 이제 절친이에요.`] },
+      ],
+    },
+    drift: {
+      title: '요즘 왜 연락 안 해?', bgm: 'piano', place: ['cafe', 'plaza', 'pavilion'],
+      beats: (A, B) => [
+        { narr: '늘 둘이 앉던 자리. 오늘은 한 사람만 앉아 있다.', who: '', shot: ['wide'] },
+        { say: 'A', text: '…', bubble: 'small' },
+        { narr: '한참 뒤. 다른 한 사람이 바쁜 걸음으로 지나가다 멈춘다.', who: '' },
+        { say: 'B', text: '어? 여기 있었어?' },
+        { say: 'A', text: '요즘 왜 연락 안 해?' },
+        { say: 'B', text: by(B, { 허세: '아, 요즘 좀 바빠서. 알잖아.', 다정: '미안해… 요즘 정신이 없었어.', 까칠: '…바빴어. 변명은 안 할게.', _: '아… 미안. 요즘 좀 그랬지.' }) },
+        { silence: 2400 },
+        { say: 'A', text: by(A, { 까칠: '됐어. 그냥, 의자가 하나 비어 있길래.', 활발: '괜찮아! …아니, 사실 좀 서운했어.', 조용: '…괜찮아. 그냥 보고 싶었어.', _: '괜찮아. 그냥… 가끔은 와 줘.' }) },
+        { say: 'B', text: '…응. 이번 주에 꼭.' },
+        { zoomOut: 'A', t: 2600 },
+        { outcome: 'next', endText: ['요즘 왜 연락 안 해?', `${A.name}와(과) ${B.name} 사이에 빈 의자가 생겼어요.`] },
+      ],
+    },
+    triangle: {
+      title: '둘 다 내 친구야', bgm: 'calm', place: ['plaza', 'cafe'],
+      beats: (A, B, C) => [
+        { narr: '약속 장소에 도착한 두 사람이 서로를 보고 굳는다.', who: '', shot: ['wide'] },
+        { say: 'A', text: '…쟤도 불렀어?' },
+        { say: 'B', text: '나 간다.' },
+        { say: 'C', text: '잠깐만. 둘 다 앉아.' },
+        { silence: 2000 },
+        { say: 'C', text: by(C, { 다정: '둘 다 내 친구야. 둘 중에 고르라고 하지 마.', 까칠: '나 중간에서 피곤해. 오늘은 그냥 셋이 밥 먹어.', 엉뚱: '오늘 메뉴는 화해 정식입니다. 거부권 없음.', _: '둘 다 내 친구야. 오늘 한 끼만, 같이 먹자.' }) },
+        { say: 'A', text: '…밥만 먹는 거다.', bubble: 'small' },
+        { say: 'B', text: '…나도. 밥만.', bubble: 'small' },
+        { zoomOut: 'C', t: 2600 },
+        { outcome: 'next', endText: ['둘 다 내 친구야', `${C ? C.name : '친구'}이(가) 두 앙숙 사이에 섰어요.`] },
+      ],
+    },
+  });
   RX.DRAMAS = DR;
-  function queueDrama(kind, a, b, force) {
+  function queueDrama(kind, a, b, force, c3) {
     const x = st(); if (!x || !FM.Cut) return false;
     const def = DR[kind]; if (!def || !a || !b) return false;
     const k = key(a.id, b.id);
@@ -274,8 +344,9 @@
       if (!awake(a) || !awake(b)) return false;
     }
     const bom = kind === 'foe' ? S().villagers.find(v => v.castId === 'c31' && v.id !== a.id && v.id !== b.id) : null;
-    const cast = { A: a, B: b }; if (bom) cast.C = bom;
-    const c = { cast, beats: def.beats(a, b, bom), place: def.place ? pick(def.place) : undefined, dkind: 'relation', theme: 'chain', sub: def.title, epLabel: `관계 변화 · ${def.title}`, bgm: def.bgm,
+    const third = c3 || bom; if (kind === 'triangle' && !third) return false;
+    const cast = { A: a, B: b }; if (third) cast.C = third;
+    const c = { cast, beats: def.beats(a, b, third), place: def.place ? pick(def.place) : undefined, dkind: 'relation', theme: 'chain', sub: def.title, epLabel: `관계 변화 · ${def.title}`, bgm: def.bgm,
       resolve: () => { FM.bus.emit('rxDramaSeen', { a: a.id, b: b.id, kind }); } };
     const ok = force ? FM.Cut.manual(() => FM.Cut.enqueue(c, true)) : FM.Cut.enqueue(c);
     if (ok !== false) { seen[kind] = day(); x.dr.n++; }
@@ -289,16 +360,51 @@
       const r = relRO(a.id, b.id); if (!r) return;
       const O = ['FOE', 'AWKWARD', 'ACQUAINTANCE', 'FRIEND', 'GOOD_FRIEND', 'BEST_FRIEND'];
       const up = O.indexOf(e.st) > O.indexOf(e.prev);
-      if (e.st === 'FOE') { r.wasFoe = day(); queueDrama('foe', a, b); }
+      if (e.st === 'FOE') { r.wasFoe = day(); r.everFoe = day(); queueDrama('foe', a, b); }
+      else if (up && e.st === 'BEST_FRIEND' && r.everFoe) { r.everFoe = 0; queueDrama('reverse', a, b); }
       else if (up && (e.prev === 'FOE' || (e.prev === 'AWKWARD' && r.wasFoe)) && O.indexOf(e.st) >= 2) { r.wasFoe = 0; queueDrama('makeup', a, b); }
       else if (up && e.st === 'FRIEND' && e.prev === 'ACQUAINTANCE') queueDrama('friend', a, b);
       else if (up && e.st === 'BEST_FRIEND') queueDrama('best', a, b);
     } catch (err) { console.error('relStage', err); }
   });
 
+  // 매일: 절친이 멀어짐 (한쪽이 연애·육아로 바빠지고 사흘 넘게 안 만남) · 삼각관계 (앙숙 둘 다와 친한 사람)
+  FM.bus.on('day', () => {
+    try {
+      const x = st(); if (!x) return;
+      const vs = V();
+      const busyLife = v => !!Soc.partnerOf(v.id) || S().villagers.some(c => c.child && c.child.parents && c.child.parents.includes(v.id));
+      let n = 0;
+      for (let i = 0; i < vs.length && n < 1; i++) for (let j = i + 1; j < vs.length && n < 1; j++) {
+        const a = vs[i], b = vs[j], r = relRO(a.id, b.id); if (!r || r.friendship_stage !== 'BEST_FRIEND') continue;
+        if (day() - (r.lastDay || day()) < 3) continue;
+        const ba = busyLife(a), bb = busyLife(b); if (ba === bb) continue;
+        if (chance(0.35) && queueDrama('drift', ba ? b : a, ba ? a : b)) { Soc.addFriend(a.id, b.id, -4, -2, '멀어짐'); n++; }
+      }
+      if (!chance(0.4)) return;
+      for (const c of vs) {
+        const fr = vs.filter(o => o !== c && (relRO(c.id, o.id) || {}).friendship_point >= 50);
+        for (let i = 0; i < fr.length; i++) for (let j = i + 1; j < fr.length; j++) {
+          const r = relRO(fr[i].id, fr[j].id);
+          if (r && r.friendship_stage === 'FOE' && !r.triDay && queueDrama('triangle', fr[i], fr[j], false, c)) { r.triDay = day(); Soc.addFriend(fr[i].id, fr[j].id, 12, 6, '셋이 밥'); return; }
+        }
+      }
+    } catch (err) { console.error('rel day', err); }
+  });
+
+  // 헛소문이 퍼지면 소문 속 두 사람이 함께 어색해짐 → 「오해」
+  FM.bus.on('rumorFake', r => {
+    try {
+      const [a, b] = (r && r.who || []).map(id => Sim.byId(id));
+      if (!a || !b || a.child || b.child || !TAGS[a.castId] || !TAGS[b.castId]) return;
+      Soc.addFriend(a.id, b.id, -6, -4, '헛소문');
+      queueDrama('misread', a, b);
+    } catch (err) { console.error('rumor misread', err); }
+  });
+
   // 신의 툴: 관계 변화 드라마 바로 보기 (아무 두 주민)
   if (FM.Vig && FM.Vig.KINDS) {
-    const T = { rxFriend: ['friend', '🌇 관계 변화 「그럼 내일도?」'], rxBest: ['best', '🎞️ 관계 변화 「너한테만 말하는 건데」'], rxFight: ['fight', '⚡ 관계 변화 「그 말은 좀 아니지」'], rxFoe: ['foe', '💢 관계 변화 「다신 말 걸지 마」'], rxMakeup: ['makeup', '☔ 관계 변화 「비 오는 날 우산 하나」'] };
+    const T = { rxFriend: ['friend', '🌇 관계 변화 「그럼 내일도?」'], rxBest: ['best', '🎞️ 관계 변화 「너한테만 말하는 건데」'], rxFight: ['fight', '⚡ 관계 변화 「그 말은 좀 아니지」'], rxFoe: ['foe', '💢 관계 변화 「다신 말 걸지 마」'], rxMisread: ['misread', '관계 변화 「오해」'], rxReverse: ['reverse', '관계 변화 「원수가 제일 잘 안다」'], rxDrift: ['drift', '관계 변화 「요즘 왜 연락 안 해?」'], rxMakeup: ['makeup', '☔ 관계 변화 「비 오는 날 우산 하나」'] };
     for (const k in T) FM.Vig.KINDS[k] = T[k][1];
     const oRun = FM.Vig.run;
     FM.Vig.run = function (kind) {

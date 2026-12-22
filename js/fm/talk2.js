@@ -822,10 +822,20 @@
     const ok = rel(v.id, P).status === 'DATING';
     const p = pl();
     const pLine = pick(['저기… 할 말이 있어. 나, 너 좋아해. 나랑 사귀어 줄래?', '계속 말하고 싶었어. …너를 좋아해.', '장난 아니야. 진심으로 좋아해. 내 옆에 있어 줄래?']);
-    const beats = [{ emo: 'A', e: '💓' }, { say: 'A', text: pLine }, { emo: 'B', e: ok ? '😳' : '😮' }, { say: 'B', text: String(res.text || '').replace(/ 💕$/, '') }];
-    if (ok) beats.push({ fx: 'hearts', at: 'B' }, { emo: 'B', e: '❤️' }, { pose: 'A', p: 'cheer' }, { pose: 'B', p: 'cute' });
-    else beats.push({ fx: 'brokenHeart', at: 'A' }, { emo: 'A', e: '💔' }, { pose: 'A', p: 'cry' });
-    setTimeout(() => { try { Cut.play({ theme: 'confess', title: '💌 고백 씬', place: null, venue: p.loc === 'island' ? { loc: 'island', x: p.x, z: p.z } : { loc: p.loc }, cast: { A: p, B: v }, beats, outcome: ok ? 'happy' : 'sad', key: [P, v.id].sort().join('|') }); } catch (e) { console.error('confess cut', e); } }, 60);
+    const reply = String(res.text || '').replace(/\s*[💕❤️✨!]+$/u, '');
+    const beats = [
+      { narr: '몇 번이나 삼켰던 말. 오늘은 삼키지 않기로 했다.', who: '', shot: ['wide'] },
+      { say: 'A', text: '저기…', bubble: 'small' },
+      { say: 'B', text: '…응?', bubble: 'small' },
+      { silence: 1600 },
+      { say: 'A', text: pLine },
+      { silence: 2200 },
+      { say: 'B', text: reply },
+    ];
+    if (ok) beats.push({ silence: 1400 }, { narr: '바람이 한 번 지나가고, 두 사람 사이의 거리가 반 걸음 줄었다.', who: '' });
+    else beats.push({ silence: 2000 }, { say: 'A', text: '…응. 말해서 다행이야.', bubble: 'small' }, { narr: '돌아가는 길이 조금 길게 느껴졌다.', who: '' });
+    beats.push({ zoomOut: 'B', t: 2800 }, { outcome: 'next', endText: ['고백', ok ? `${v.name}와(과) 연인이 됐어요` : `${v.name}의 대답은 아직이에요`] });
+    setTimeout(() => { try { Cut.play({ theme: 'chain', dkind: 'confess', sub: '고백', epLabel: `고백 · ${v.name}`, bgm: ok ? 'calm' : 'piano', place: null, venue: p.loc === 'island' ? { loc: 'island', x: p.x, z: p.z } : { loc: p.loc }, cast: { A: p, B: v }, beats, key: [P, v.id].sort().join('|') }); } catch (e) { console.error('confess cut', e); } }, 60);
     return { text: res.text, close: true, options: [] };
   }
   function babyTalk(v) {

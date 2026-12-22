@@ -1027,8 +1027,7 @@
     if (hb && !$('#btnCut')) { const b = document.createElement('button'); b.id = 'btnCut'; b.title = '장면 다시 보기'; b.textContent = '🎬'; hb.insertBefore(b, hb.firstChild); b.onclick = () => { if (queue.length) Cut.playNext(); else FM.UI.toast('🎬 아직 새 드라마가 없어요. 고백 · 이별 · 결혼 같은 사건이 생기면 여기에 쌓여요!'); }; }
     if (!$('#cutTeaser')) { const d = document.createElement('div'); d.id = 'cutTeaser'; d.hidden = true; $('#hud').appendChild(d); }
     if (FM.Vig && FM.Vig.run && !FM.Vig.run._manual) { const r0 = FM.Vig.run; FM.Vig.run = function () { const a = arguments; return Cut.manual(() => r0.apply(this, a)); }; FM.Vig.run._manual = true; }
-    FM.bus.on('majorScene', sc => { try { const c = Cut.fromScene(sc); if (c) enqueue(c, c.force); } catch (e) { console.error('cut', e); } });
-    FM.bus.on('log', e => { try { const c = Cut.fromLog(e); if (c) enqueue(c, c.force); } catch (er) { console.error('cutlog', er); } });
+    // 옛 자동 변환(섬 장면 → 드라마, 기록 → 드라마)은 끊음. 드라마는 새 스토리 시스템에서만 나옴
     badge();
   };
   // 대화 중 ESC 등이 컷신을 뚫고 가지 않도록

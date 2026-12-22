@@ -187,16 +187,18 @@
     const p = ME();
     const cast = { A: pt, B: p, C: other };
     const beats = [
-      { filter: 'thriller' }, { narr: `(${witness && witness !== pt ? `${witness.name}의 제보를 받고 달려온` : '모든 걸 목격한'} ${pt.name}…)`, who: '해설', icon: '⚡', shot: ['wide'] },
-      { show: 'A' }, { move: ['A', 0, 0.9], run: true, t: 1100 }, { fx: 'shock' },
-      { say: 'A', text: sty(pt, `${p.name}…! 지금 뭐 하는 거야? ${other.name}(이)랑?!`), hot: true, shot: 'close' },
-      { pose: 'C', p: 'surprise', t: 900 }, { say: 'C', text: sty(other, '나, 나는 몰랐어! 둘이 사귀는 줄…!') },
-      { pose: 'A', p: 'cry', t: 1400 }, { say: 'A', text: sty(pt, '…믿었는데. 너만은 다를 줄 알았는데.') },
-      { split: ['A', 'B', 'C'], caps: ['💔', '😰', '😳'], t: 2000 },
-      { say: 'A', text: sty(pt, '…당분간 연락하지 마.'), hot: true }, { move: ['A', 0, 3], t: 1400 },
-      { filter: '' }, { outcome: 'sad', endText: ['⚡ 바람 들통', '섬 전체가 이 소식을 알게 되는 건 시간문제…'] },
+      { narr: witness && witness !== pt ? `${witness.name}에게 이야기를 듣고 온 길이었다.` : '우연히 지나가던 길이었다.', who: '', shot: ['wide'] },
+      { say: 'A', text: `${p.name}…`, bubble: 'small' },
+      { silence: 2000 },
+      { say: 'C', text: '…나는, 둘이 그런 사이인 줄 몰랐어.', bubble: 'small' },
+      { say: 'A', text: sty(pt, '…믿었는데.') },
+      { silence: 2600 },
+      { say: 'A', text: sty(pt, '당분간, 연락하지 마.') },
+      { zoomOut: 'A', t: 3000 },
+      { narr: '아무도 붙잡지 않았다.', who: '' },
+      { outcome: 'next', endText: ['보면 안 되는 장면', `${pt.name}이(가) 모든 걸 알게 됐어요`] },
     ];
-    const c = mk('affair', cast, beats, { slots: { A: [0, 3], B: [-0.7, 0], C: [0.7, 0] }, hidden: ['A'], sub: '바람 들통', force: true });
+    const c = mk('affair', cast, beats, { sub: '보면 안 되는 장면', force: true }); c.theme = 'chain'; c.dkind = 'affair'; c.epLabel = '바람 · 들킴'; c.bgm = 'piano';
     c.resolve = () => { addRep(-6, '바람이 소문남'); Sim.log('breakup', `💔 ${pt.name}이(가) ${p.name}의 바람을 알아버렸어요`, [pt.id, P], 3, { newsKind: 'drama' }); };
     return c;
   }
@@ -269,11 +271,7 @@
     const before = v && Soc.rel(v.id, P).friendship_stage;
     const r = oChoose2.apply(this, arguments);
     try {
-      if (v && !v.child && id === 'gift' && arg) { const m = v.firstGiftFromP; if (!m) { v.firstGiftFromP = day(); const it = FM.D.ITEMS && FM.D.ITEMS[arg]; if (Cut && chance(0.6)) Cut.enqueue(pvFirstGift(v, it ? `${it.icon} ${it.name}` : ''), true); } }
-      const after = v && Soc.rel(v.id, P).friendship_stage;
-      if (v && before !== after && after === 'BEST_FRIEND' && !v.bestieDrama) { v.bestieDrama = day(); Cut && Cut.enqueue(pvBestie(v), true); }
-      // 화해 사과: 사이가 틀어진 주민(바람 상대 · 호감 낮음)에게 꽃 선물
-      if (v && id === 'gift' && arg && /flower|bouquet|꽃/.test(String(arg)) && (Soc.rel(v.id, P).friendship_point || 0) < 30 && !v.apologyDay) { v.apologyDay = day(); Cut && Cut.enqueue(pvApology(v), true); }
+      // 옛 첫 선물 · 절친 · 꽃 사과 드라마는 새 공통 상호작용(daily2)으로 대체
     } catch (e) { console.error('interact pv', e); }
     return r;
   };
@@ -281,8 +279,7 @@
     try {
       const vs = S().villagers.filter(v => !v.child && v.loc === 'island' && !v.sceneId).sort(() => Math.random() - 0.5).slice(0, 3);
       if (vs.length < 2 || !Cut) return;
-      if (to[0] === 0) Cut.enqueue(pvShame(vs), true);
-      if (to[0] === 75) Cut.enqueue(pvFanMeet(vs), true);
+      // 옛 평판 망신 · 팬미팅 드라마는 꺼 둠
     } catch (e) { /* */ }
   });
   // 평판은 시간이 지나면 천천히 50 쪽으로 회복
