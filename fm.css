@@ -124,7 +124,7 @@ h5 { margin: 8px 0 3px; }
 body.vn-on #side, body.vn-on #hint, body.vn-on #hintBtn, body.vn-on #emotes, body.vn-on #qtrack, body.vn-on .mbtns, body.vn-on #stick { opacity: 0; pointer-events: none; }
 body.vn-on #bubbles { opacity: 0.35; }
 @keyframes vnIn { from { opacity: 0; } to { opacity: 1; } }
-.vn-stage { position: absolute; left: max(2vw, calc(50% - 560px)); bottom: 150px; width: min(400px, 40vw); height: min(520px, 66vh); pointer-events: none !important; animation: vnSlide .45s cubic-bezier(.2, .9, .3, 1.2); }
+.vn-stage { position: absolute; left: max(0vw, calc(50% - 600px)); bottom: 60px; width: min(560px, 52vw); height: min(640px, 80vh);   /* 주민을 상반신이 대화창 위로 올라오는 크기로 */ pointer-events: none !important; animation: vnSlide .45s cubic-bezier(.2, .9, .3, 1.2); }
 @keyframes vnSlide { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 #vnC { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 18px rgba(80, 40, 20, 0.35)); }
 .vn-fallback { position: absolute; inset: 0; display: grid; place-items: center; font-size: 160px; }
