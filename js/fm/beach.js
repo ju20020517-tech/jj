@@ -90,7 +90,7 @@
     const lg = put(lifeguard(), -46, 90.6, 0);
     put(volleyCourt(), -17, 91, 0);
     const bf = put(bonfire(), -54, 91.6);
-    put(surfShack(), -66, 85, 0.15);
+    { const S = FM.SURF_SHACK || { x: -66, z: 85 }; put(surfShack(), S.x, S.z, 0.15); }
     [['#4fc1e9', 32], ['#ff8fb1', 38], ['#ffd84a', 44]].forEach(([c, x]) => put(cabana(c), x, 92.2));
     [['#ff6a5a', '#ffffff', -37, 87.6], ['#4fc1e9', '#ffffff', -31, 87.6], ['#ffd84a', '#ff8fb1', -25, 87.6]].forEach(([a, b, x, z]) => put(parasol(a, b), x, z));
     put(sandcastle(), -8, 95.2, 0.3);
@@ -209,7 +209,7 @@
           const vs = near(22, 90, 10); for (const v of vs.slice(0, 3)) { Soc.addFriend(v.id, P, 2, 1, '비치 바'); Sim.emote(v, '🍹', 3); }
           toast(`🍹 시원한 코코넛 칵테일! 스태미나 +20${vs.length ? ` · ${vs.slice(0, 3).map(v => v.name).join(', ')}와(과) 건배!` : ''}`);
         });
-        if (d(-66, 86) < 7) addOpt(2.2, '🏄 서핑하기 (15🪙)', () => { if (p.coins < 15) return toast('코인이 부족해요'); p.coins -= 15; p.stamina = Math.max(0, (p.stamina || 0) - 10); p.x = -62; p.z = 94; toast(pick(['🏄 큰 파도를 멋지게 탔어요! 🌊', '🏄 몇 번 넘어졌지만 결국 일어섰어요! 💦', '🏄 바닷바람이 상쾌해요~'])); sfx('splash'); });
+        if ((FM.SURF_SHACK ? d(FM.SURF_SHACK.x, FM.SURF_SHACK.z + 1) : d(-66, 86)) < 7) addOpt(2.2, '🏄 서핑하기 (15🪙)', () => { if (p.coins < 15) return toast('코인이 부족해요'); p.coins -= 15; p.stamina = Math.max(0, (p.stamina || 0) - 10); p.x = -62; p.z = 94; toast(pick(['🏄 큰 파도를 멋지게 탔어요! 🌊', '🏄 몇 번 넘어졌지만 결국 일어섰어요! 💦', '🏄 바닷바람이 상쾌해요~'])); sfx('splash'); });
         if (d(-54, 91.6) < 7 && (hour() >= 18 || hour() < 2)) addOpt(2.0, '🔥 모닥불 피우고 둘러앉기', () => {
           p.x = -54; p.z = 93.2; p.ry = Math.PI; const vs = near(-54, 91, 25).slice(0, 3);
           vs.forEach((v, i) => { Sim.planRoute && Sim.planRoute(v, { loc: 'island', x: [-56.6, -51.4, -54][i], z: [91.6, 91.6, 89.0][i] }); Soc.addFriend(v.id, P, 3, 2, '모닥불'); });

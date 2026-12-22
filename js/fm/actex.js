@@ -81,6 +81,12 @@
     for (let i = 0; i < 90; i++) { const x = 30 + rnd() * (w - 60), y = rnd() * h, r = 1.5 + rnd() * 3.5; wrap(0, h, x, y, (a, b) => { blob(g, a, b + 1, r, 'rgba(120,90,60,0.35)'); blob(g, a, b, r, rnd() < 0.5 ? '#f2e2c4' : '#cdb08a'); }); }
     g.restore();
   });
+  // 흙길 (사방 이음새 없는 반복 무늬 — 길 메시가 땅 좌표로 입힘)
+  AC.dirtTile = () => tex('dirtTile', 256, (g, w, h) => {
+    g.fillStyle = '#d8b47e'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 46; i++) { const x = rnd() * w, y = rnd() * h, r = 10 + rnd() * 18; wrap(w, h, x, y, (a, b) => blob(g, a, b, r, rnd() < 0.5 ? 'rgba(204,168,118,0.32)' : 'rgba(226,196,148,0.3)')); }
+    for (let i = 0; i < 110; i++) { const x = rnd() * w, y = rnd() * h, r = 1.4 + rnd() * 3.2, c = rnd() < 0.5 ? '#f2e2c2' : '#c9a476'; wrap(w, h, x, y, (a, b) => { blob(g, a, b + 1, r, 'rgba(120,90,60,0.3)'); blob(g, a, b, r, c); }); }
+  });
   // 광장 / 대로 벽돌 포장
   AC.brickPath = () => tex('brickPath', 256, (g, w, h) => {
     g.fillStyle = '#d9d0c0'; g.fillRect(0, 0, w, h);

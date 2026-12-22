@@ -107,7 +107,10 @@
   // 초상화 표시 / 표정 갱신
   Pt.show = function (cv, v, emo) {
     try {
-      if (!renderer || canvas !== cv) init(cv);
+      // 대화창이 열릴 때마다 새 캔버스가 생기는데, 그때마다 WebGL을 새로 만들면 몇 번 뒤 브라우저가
+      // 가장 오래된 WebGL(= 게임 화면)을 꺼 버려 화면이 하얘짐 → 처음 만든 캔버스 하나를 계속 옮겨 끼워 씀
+      if (!renderer) init(cv);
+      else if (canvas !== cv && cv && cv.parentNode) { canvas.id = cv.id; canvas.className = cv.className; cv.replaceWith(canvas); }
       resize();
       build(v, emo);
       const np = (FACE[emo] || FACE.calm).pose;

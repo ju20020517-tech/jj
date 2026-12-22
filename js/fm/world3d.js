@@ -249,54 +249,45 @@
   // 도로 (도로 그래프 간선 → 리본 메시)
   function makeRoads() {
     const g = new THREE.Group();
-    // 흙길: 가장자리에 풀이 삐죽 (투명) · 대로: 아스팔트 무늬
-    const dirtM = new THREE.MeshLambertMaterial({ map: FM.AC.dirt(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-    const asphalt = H.soften(new THREE.MeshLambertMaterial({ map: FM.AC.asphalt(), color: 0x7a7e8a }), 0.1);
-    const MAIN = new Set(['c_s|s_n', 's_n|s_mid', 's_mid|s_deck']);
-    const acc = { dirt: { pos: [], uv: [], idx: [] }, main: { pos: [], uv: [], idx: [] } };
-    const joinPts = new Map();
-    const push = (A, pos, uv, idx) => { const base = A.pos.length / 3; A.pos.push(...pos); A.uv.push(...uv); A.idx.push(...idx.map(i => i + base)); };
+    // 흙길 한 장: 땅 좌표로 무늬를 입혀서 길이 겹치거나 갈라지는 곳도 이음새 없이 한 길처럼 보임
+    //  · 가장자리는 풀 쪽으로 부드럽게 흐려짐 · 모래밭(해변)에서는 길이 스르르 사라짐 (모래 위는 그냥 걸어 다님)
+    const dirtM = new THREE.MeshLambertMaterial({ map: FM.AC.dirtTile(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    const W = 2.7, F = 0.45, R = 1.5, UV = 4.2;
+    const A = { pos: [], col: [], uv: [], idx: [] };
+    const fade = (x, z) => (T.surface(x, z) === 'sand' ? 0 : 1);
+    const yAt = (x, z) => (T.inWater(x, z) && !T.onBridge(x, z) ? T.groundY(x, z) + 0.35 : Math.max(T.height(x, z), 0.2) + 0.06);
+    const vtx = (x, z, a) => { A.pos.push(x, yAt(x, z), z); A.col.push(1, 1, 1, a * fade(x, z)); A.uv.push(x / UV, z / UV); return A.pos.length / 3 - 1; };
+    const joins = new Map();
     for (const [a, b] of MAP.E) {
-      const A = MAP.N[a], Bn = MAP.N[b];
+      const P0 = MAP.N[a], P1 = MAP.N[b];
+      if (!P0 || !P1) continue;
       if ((a.startsWith('c_n') && b === 'c_nt') || (a === 'c_nt' && b === 'n_b')) continue; // 계단 / 다리
-      const main = MAIN.has(a + '|' + b) || MAIN.has(b + '|' + a);
-      const width = main ? 8 : 2.6;
-      const len = Math.hypot(Bn[0] - A[0], Bn[1] - A[1]);
-      const seg = Math.max(2, Math.ceil(len / 1.5));
-      const dx = (Bn[0] - A[0]) / len, dz = (Bn[1] - A[1]) / len;
-      const nx = -dz * width / 2, nz = dx * width / 2;
-      const pos = [], idx = [], uv = [];
+      const len = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]); if (len < 0.01) continue;
+      const seg = Math.max(2, Math.ceil(len / 1.2));
+      const nx = -(P1[1] - P0[1]) / len, nz = (P1[0] - P0[0]) / len;
+      const offs = [[-W / 2 - F, 0], [-W / 2, 1], [W / 2, 1], [W / 2 + F, 0]];
+      let prev = null;
       for (let i = 0; i <= seg; i++) {
-        const t = i / seg, x = A[0] + (Bn[0] - A[0]) * t, z = A[1] + (Bn[1] - A[1]) * t;
-        for (const s of [-1, 1]) {
-          const px = x + nx * s, pz = z + nz * s;
-          if (T.inWater(px, pz) && !T.onBridge(px, pz)) { pos.push(px, T.groundY(px, pz) + 0.35, pz); }
-          else pos.push(px, Math.max(T.height(px, pz), 0.2) + (main ? 0.07 : 0.06), pz);
-          uv.push(s < 0 ? 0 : 1, t * len / 3);
-        }
-        if (i < seg) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+        const t = i / seg, x = P0[0] + (P1[0] - P0[0]) * t, z = P0[1] + (P1[1] - P0[1]) * t;
+        const row = offs.map(([o, al]) => vtx(x + nx * o, z + nz * o, al));
+        if (prev) for (let c = 0; c < 3; c++) A.idx.push(prev[c], prev[c + 1], row[c], prev[c + 1], row[c + 1], row[c]);
+        prev = row;
       }
-      push(main ? acc.main : acc.dirt, pos, uv, idx);
-      if (!main) { joinPts.set(a, A); joinPts.set(b, Bn); }
-      if (main) {
-        // 왕복 4차선 차선 표시
-        for (let i = 0; i < seg; i += 2) { const t = (i + 0.5) / seg; const x = A[0] + (Bn[0] - A[0]) * t, z = A[1] + (Bn[1] - A[1]) * t; for (const o of [-2, 0, 2]) { const ux = nx / (width / 2), uz = nz / (width / 2); const l = mesh(box(o === 0 ? 0.25 : 0.15, 0.02, 1.2, 0.01), mat(o === 0 ? 0xffd84a : 0xffffff), x + ux * o, T.height(x + ux * o, z + uz * o) + 0.1, z + uz * o); l.rotation.y = Math.atan2(dx, dz); l.castShadow = false; g.add(l); } }
-      }
+      joins.set(a, P0); joins.set(b, P1);
     }
-    // 갈림길은 둥글게
-    for (const [, P] of joinPts) {
-      if (T.inWater(P[0], P[1])) continue;
-      const r = 1.45, n = 16, pos = [P[0], Math.max(T.height(P[0], P[1]), 0.2) + 0.065, P[1]], uv = [0.5, P[1] / 3], idx = [];
-      for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, x = P[0] + Math.cos(a) * r, z = P[1] + Math.sin(a) * r; pos.push(x, Math.max(T.height(x, z), 0.2) + 0.065, z); uv.push(0.5 + Math.cos(a) * 0.36, z / 3); if (i < n) idx.push(0, i + 2, i + 1); }
-      push(acc.dirt, pos, uv, idx);
+    // 갈림길 · 길 끝은 둥글게 (가장자리 흐림 포함)
+    for (const [, P] of joins) {
+      const n = 20, c = vtx(P[0], P[1], 1), inner = [], outer = [];
+      for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2, cx = Math.cos(t), cz = Math.sin(t); inner.push(vtx(P[0] + cx * R, P[1] + cz * R, 1)); outer.push(vtx(P[0] + cx * (R + F), P[1] + cz * (R + F), 0)); }
+      for (let i = 0; i < n; i++) { const k = (i + 1) % n; A.idx.push(c, inner[k], inner[i], inner[i], inner[k], outer[i], outer[i], inner[k], outer[k]); }
     }
-    for (const [k, A] of Object.entries(acc)) {
+    {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(A.pos, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(A.col, 4));
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(A.uv, 2));
       geo.setIndex(A.idx); geo.computeVertexNormals();
-      const m = new THREE.Mesh(geo, k === 'main' ? asphalt : dirtM); m.receiveShadow = true; m.renderOrder = 1;
-      if (k === 'dirt') m.userData.noBake = true;
+      const m = new THREE.Mesh(geo, dirtM); m.receiveShadow = true; m.renderOrder = 1; m.userData.noBake = true;
       g.add(m);
     }
     // 광장 대리석 바닥
@@ -516,7 +507,7 @@
   // 3D 풀 (바람에 살랑살랑)
   function roadSegs() {
     const segs = [];
-    const MAIN = new Set(['c_s|s_n', 's_n|s_mid', 's_mid|s_deck']);
+    const MAIN = new Set();   // 차도(아스팔트 · 차선) 없음 — 모두 흙길
     for (const [a, b] of MAP.E) { const A = MAP.N[a], B2 = MAP.N[b]; segs.push([A[0], A[1], B2[0], B2[1], MAIN.has(a + '|' + b) || MAIN.has(b + '|' + a) ? 4.6 : 1.9]); }
     return segs;
   }
@@ -643,8 +634,6 @@
     // 주요 장소 표지판
     const labels = [['plaza', 0, 24, '⛲ 중앙 분수대 & 커뮤니티 광장'], ['park', -80, 6, '🌳 센트럴 파크 & 비밀의 숲'], ['beach', -30, 80, '🏖️ 에메랄드 해수욕장'], ['cliff', -60.5, -88.5, '🌅 노을 정원 & 맹세의 가제보'], ['playground', -81, 44.5, '🛝 마을 놀이터'], ['beachbar', 12, 83, '🏐 비치 스포츠 & 코코넛 비치 바'], ['villa9', 50, 64, '🏡 해변 코티지 마을'], ['villa16', -36, 72, '🏡 해안 주택가'], ['alley', 69, 40, '🏮 미식 골목'], ['villa', -52, -12, '🏡 커스텀 빌라 & 신혼집 단지']];
     for (const [, x, z, t] of labels) { const s = PM.sign(t, 4.6, 0.8, '#ffffff', '#3b2b20'); const post = mesh(cyl(0.06, 0.06, 2.2), mat(0x8a5a3b), 0, 1.1, 0); const g = new THREE.Group(); g.add(post); s.position.y = 2.4; g.add(s); place(g, x, z, 0); }
-    // 차량 (왕복 4차선)
-    for (let i = 0; i < 4; i++) { const car = PM.decor('car', [0xff6f61, 0x4fc1e9, 0xffd84a, 0x8ee07a][i]); car.userData.lane = i % 2 ? 1.8 : -1.8; car.userData.t = Math.random(); car.userData.dir = i % 2 ? 1 : -1; scene.add(car); dyn.cars.push(car); }
     // 결혼식 장식 (웨딩 아치, 꽃길, 의자)
     const wg = new THREE.Group();
     // 상설 야외 웨딩 가든(roomkit12)이 있으면 아치 · 의자는 가든 것을 쓰고, 결혼식 때는 꽃잎 길과 꽃만 덧깖

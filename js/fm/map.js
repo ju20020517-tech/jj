@@ -171,7 +171,7 @@
       [-20.5, 91, ['beachball', 'volley'], { face: Math.PI / 2 }], [-13.5, 91, ['volley'], { face: -Math.PI / 2 }],
       // 라이프가드 타워 · 모닥불 · 서핑 렌탈 · 카바나
       [-46, 88.4, ['lifeguard', 'sea']], [-56.6, 91.6, ['campfire', 'bench'], { seat: true, face: Math.PI / 2 }], [-51.4, 91.6, ['campfire', 'bench'], { seat: true, face: -Math.PI / 2 }],
-      [-54, 89.0, ['campfire', 'bench'], { seat: true, face: 0 }], [-66, 87.5, ['surf', 'sea']], [32, 92.2, ['sunbed', 'cabana'], { seat: true, lie: true, face: Math.PI }],
+      [-54, 89.0, ['campfire', 'bench'], { seat: true, face: 0 }], [-70.5, 93.2, ['surf', 'sea']], [32, 92.2, ['sunbed', 'cabana'], { seat: true, lie: true, face: Math.PI }],
       [38, 92.2, ['sunbed', 'cabana'], { seat: true, lie: true, face: Math.PI }], [44, 92.2, ['sunbed', 'cabana'], { seat: true, lie: true, face: Math.PI }], [-8, 95, ['sand', 'castle']]],
     desc: '하얀 모래사장과 에메랄드빛 바다가 펼쳐진 휴양 스폿 — 비치발리볼 코트, 라이프가드 타워, 모닥불, 서핑 렌탈, 카바나' });
   place('beachbar', { name: '코코넛 비치 바', district: 'SOUTH', x: 22, z: 88, bld: { type: 'beachbar', w: 7, d: 4, h: 4 }, door: [22, 90.6], tags: ['beach', 'sea', 'food', 'cafe'],

@@ -243,12 +243,8 @@
     const legs = [];
     const walk = graphPath(ax, az, bx, bz);
     // 일정 약속에 늦지 않게: 먼 길은 마을 택시 (길가에서 타고, 목적지 몇 걸음 앞에서 내림)
-    if (opts.taxi && walk.len > 60 && walk.pts.length > 1) {
-      const pts = walk.pts; let k = pts.length - 1; while (k > 0 && Math.hypot(pts[k][0] - bx, pts[k][1] - bz) < 7) k--;
-      legs.push({ k: 'walk', pts: [pts[0]] }, { k: 'taxi', x: pts[k][0], z: pts[k][1], t: Math.min(14, 3 + walk.len / 45) }, { k: 'walk', pts: pts.slice(k + 1) });
-      return legs;
-    }
-    let useMetro = !!opts.viaMetro;
+    // 차가 없는 섬: 늦을까 봐 서두르는 먼 길은 택시 대신 기차
+    let useMetro = !!opts.viaMetro || !!(opts.taxi && walk.len > 60);
     let sa, sb;
     if (!opts.noMetro) {
       sa = nearestStation(ax, az); sb = nearestStation(bx, bz);

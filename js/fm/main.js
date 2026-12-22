@@ -18,6 +18,9 @@
   function initRenderer() {
     const canvas = $('#game');
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    // 혹시 그래픽 메모리 부족 등으로 WebGL이 끊겨도 브라우저가 되살릴 수 있게 (안 막으면 화면이 하얗게 멈춤)
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); console.warn('WebGL context lost — 복구 대기'); }, false);
+    canvas.addEventListener('webglcontextrestored', () => { try { renderer.shadowMap.needsUpdate = true; } catch (e) { /* 무시 */ } }, false);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 1.35 : 1.75));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -114,8 +117,15 @@
     FM.UI && FM.UI.onView && FM.UI.onView(v);
   }
   G.setView = setView;
+  // 실내를 떠날 때 그 방 메시 버퍼를 그래픽 메모리에서 비움 (안 비우면 건물을 드나들수록 쌓여 결국 화면이 하얘짐)
+  //  · 같이 쓰는 모양(캐시)도 다음에 그릴 때 자동으로 다시 올라가므로 비워도 안전 · 텍스처는 그대로 둠
+  function dropInt(it) {
+    if (!it || !it.group) return;
+    intScene.remove(it.group);
+    try { it.group.traverse(o => { if (o.geometry && !(o.userData && (o.userData.entity || o.userData.char))) o.geometry.dispose(); }); } catch (e) { /* 무시 */ }
+  }
   function buildInterior(iid) {
-    if (G.interior) intScene.remove(G.interior.group);
+    if (G.interior) dropInt(G.interior);
     G.interior = FM.Int3D.build(iid);
     intScene.add(G.interior.group);
     const room = Sim.get().rooms[iid];
@@ -167,7 +177,7 @@
     const dx = d.x - pl.x, dz = d.z - pl.z, l = Math.hypot(dx, dz) || 1;
     const wasHome = p.loc === 'home_p_in';
     p.loc = 'island'; p.x = d.x + dx / l * 1.4; p.z = d.z + dz / l * 1.4; p.ry = Math.atan2(dx, dz);
-    if (G.interior) { intScene.remove(G.interior.group); G.interior = null; }
+    if (G.interior) { dropInt(G.interior); G.interior = null; }
     setView('island');
     camDist = 16; camPitch = 0.62;
     fade();
@@ -187,7 +197,7 @@
     G.prevView = G.view === 'observe' ? G.prevView : G.view;
     G.obs = roomId || null;
     if (!roomId) {
-      if (G.interior && G.view === 'observe') { intScene.remove(G.interior.group); G.interior = null; }
+      if (G.interior && G.view === 'observe') { dropInt(G.interior); G.interior = null; }
       setView('observe');
       G.camMode = 'facade';
       return;
@@ -204,7 +214,7 @@
     fade(0.3);
   }
   G.endObserve = function () {
-    if (G.interior && G.view === 'observe') { intScene.remove(G.interior.group); G.interior = null; }
+    if (G.interior && G.view === 'observe') { dropInt(G.interior); G.interior = null; }
     G.obs = null;
     const p = Sim.get().player;
     if (p.loc !== 'island') { buildInterior(p.loc); setView('interior'); } else setView('island');
@@ -721,7 +731,7 @@
   G.startCine = function (c) { G.cine = c; };
   G.endCine = function () {
     const c = G.cine; G.cine = null; if (!c) return;
-    if (c.int) { intScene.remove(c.int.group); G.interior = null; }
+    if (c.int) { dropInt(c.int); G.interior = null; }
     FM.Chars.hidden = null;
   };
   function cineFrame(dt, st, ents, h) {
@@ -734,7 +744,7 @@
       ISLE.M.rimU.value = 1; renderer.render(islandScene, C.cam);
     } else {
       if (!C.int) {
-        if (G.interior) { intScene.remove(G.interior.group); G.interior = null; }
+        if (G.interior) { dropInt(G.interior); G.interior = null; }
         buildInterior(C.loc); C.int = G.interior; G.interior = null;
         if (C.onBuilt) C.onBuilt(C.int);
       }
