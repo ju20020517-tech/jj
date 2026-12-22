@@ -576,3 +576,16 @@ button.sc-ep { cursor: pointer; } button.sc-ep:hover { box-shadow: 0 0 0 2px #f5
 .pfbook .pf-card h5 { font: 15px 'Jua', sans-serif !important; font-weight: normal !important; color: #e0806a !important; border-color: #f6e6d6 !important; }
 .pfbook .pf-card { border-color: #f6e6d6 !important; }
 .pfbook .pb-marks button { box-shadow: 2px 3px 0 rgba(0, 0, 0, .06) !important; }
+
+/* 지도 — 오늘 일정 표시 */
+.im-ev { position: absolute; transform: translate(-50%, -100%) scale(var(--inv, 1)); transform-origin: 50% 100%; margin-top: -22px; display: flex; align-items: center; gap: 4px; padding: 3px 9px 3px 4px; border: 0; border-radius: 99px; background: #fff; cursor: pointer; white-space: nowrap; z-index: 4;
+  box-shadow: 0 0 0 2px var(--ec, #ffb3c6), 0 3px 0 rgba(0, 0, 0, .08); animation: imEv 2.4s ease-in-out infinite; }
+.im-ev::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--ec, #ffb3c6); border-bottom: 0; }
+.im-ev i { width: 20px; height: 20px; border-radius: 50%; background: var(--ec, #ffb3c6); }
+.im-ev b { font: 12px 'Jua', sans-serif; color: #6a523f; font-weight: normal; } .im-ev small { font: 11px 'Jua', sans-serif; color: var(--ei, #e0708f); }
+.im-ev.group { --ec: #ffb3c6; --ei: #e0708f; } .im-ev.fish { --ec: #a9dcf2; --ei: #4f98bf; } .im-ev.market { --ec: #ffd88a; --ei: #c99a2e; }
+@keyframes imEv { 0%, 100% { margin-top: -22px; } 50% { margin-top: -26px; } }
+.ip-ev { margin: 6px 0 0; padding: 6px 10px; border-radius: 12px; background: #fff0f4; color: #e0708f; font: 13px 'Jua', sans-serif; }
+/* 연애 탭 — 알아낸 짝사랑 */
+.lv-arw { font-style: normal; color: #ff9fb8; font: 22px 'Jua', sans-serif; }
+.lv-cp.cr { box-shadow: 0 0 0 2px #ffe0ea inset; }

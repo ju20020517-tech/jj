@@ -142,9 +142,9 @@
       if (g.crisis) {
         const [a, b] = g.crisis.pair; const s0 = stage(a, b);
         if (s0 && s0 !== 'FOE' && s0 !== 'AWKWARD') { g.crisis = null; }
-        else if (day() - g.crisis.d >= 3) { g.ids = g.ids.filter(id => id !== b); g.crisis = null; FM.UI && FM.UI.toast(`${Sim.nameOf(b)}이(가) ${gName(g)}를 떠났어요`); }
+        else if (day() - g.crisis.d >= 3) { g.ids = g.ids.filter(id => id !== b); g.crisis = null; }
       }
-      if (g.ids.length < 3) { g.gone = day(); FM.UI && FM.UI.toast(`${gName(g)}이(가) 흩어졌어요`); continue; }
+      if (g.ids.length < 3) { g.gone = day(); continue; }
       if (!g.crisis) {
         for (let i = 0; i < g.ids.length; i++) for (let j = i + 1; j < g.ids.length; j++) {
           const s0 = stage(g.ids[i], g.ids[j]);

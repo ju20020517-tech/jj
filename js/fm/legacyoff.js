@@ -10,6 +10,14 @@
   const BALLOON_OK = new Set(['crushP', 'kid', 'marry']);
   const QUEST_OK = new Set(['errand', 'pact', 'gloom', 'hospital_care', 'kid_fever', 'kid_walk', 'wedding_prep']);
   FM.LEGACY = { BALLOON_OK, QUEST_OK };
+  // 옛 고민 풍선을 알리던 notify — 지금 남아 있는 풍선(짝사랑 고백 · 아이 · 프러포즈)이거나 아이 일일 때만, 괄호 설명은 떼고
+  const oN = FM.UI && FM.UI.notify;
+  if (oN) FM.UI.notify = function (n) {
+    if (!n) return;
+    const ok = /👶|🧒/.test(n.text || '') || (n.v && n.v.balloon && BALLOON_OK.has(n.v.balloon.kind));
+    if (!ok) return;
+    return oN.call(this, Object.assign({}, n, { text: String(n.text || '').replace(/\s*\([^)]*풍선\)/, '') }));
+  };
 
   const oBal = Sim.balloon;
   if (oBal) Sim.balloon = function (v, kind) { if (!BALLOON_OK.has(kind)) return; return oBal.apply(this, arguments); };

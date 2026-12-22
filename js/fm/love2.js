@@ -346,7 +346,17 @@
       const a = byId(r.subject_id), b = byId(r.target_id); if (!a || !b) continue;
       out.push(`<div class="lv-cp"><span class="lv-f">${face(a, 40)}</span><i class="lv-heart sm">♥</i><span class="lv-f">${face(b, 40)}</span><span class="lv-t"><b>${esc(a.name)} · ${esc(b.name)}</b><small>${{ DATING: '연애 중', ENGAGED: '약혼', MARRIED: '결혼' }[r.status]} · D+${day() - (r.since || day()) + 1}</small></span></div>`);
     }
-    return `<div class="lv-h">섬의 커플 ${out.length ? out.length + '쌍' : ''}</div>${out.length ? `<div class="lv-list">${out.join('')}</div>` : '<p class="lv-none">아직 섬에 커플이 없어요</p>'}`;
+    // 짝사랑 — 관계도에서 직접 확인한 것만 (추측 · 소문 단계는 안 보임)
+    const cr = [], RM = FM.RelMap, m = RM && RM.state ? RM.state() : null;
+    if (m) for (const k in m.know) {
+      const e = m.know[k]; if (!e || e.lv < 2 || e.kind !== 'crush') continue;
+      const [x, y] = k.split('|'); const X = byId(x), Y = byId(y); if (!X || !Y) continue;
+      const fx = (Soc.F(x, y) || {}).romance || 0, fy = (Soc.F(y, x) || {}).romance || 0;
+      const [a, b] = fx >= fy ? [X, Y] : [Y, X];
+      cr.push(`<div class="lv-cp cr"><span class="lv-f">${face(a, 40)}</span><i class="lv-arw">›</i><span class="lv-f">${face(b, 40)}</span><span class="lv-t"><b>${esc(a.name)} → ${esc(b.name)}</b><small>${e.lv >= 3 ? '직접 보고 알아냈어요' : '알아낸 짝사랑'}</small></span></div>`);
+    }
+    return `<div class="lv-h">섬의 커플 ${out.length ? out.length + '쌍' : ''}</div>${out.length ? `<div class="lv-list">${out.join('')}</div>` : '<p class="lv-none">아직 섬에 커플이 없어요</p>'}
+      <div class="lv-h">알아낸 짝사랑 ${cr.length ? cr.length + '개' : ''}</div>${cr.length ? `<div class="lv-list">${cr.join('')}</div>` : '<p class="lv-none">아직 알아낸 짝사랑이 없어요. 두 사람이 함께 있는 모습을 여러 번 보거나 단서를 모으면 여기에 적혀요</p>'}`;
   }
   function render() {
     const body = document.querySelector('#sideBody'); if (!body) return;

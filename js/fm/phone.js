@@ -131,25 +131,31 @@
   // 오른쪽 면: 오늘 (날짜 카드 · 지금 할 일 · 다가오는 일 · 섬 친구)
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const SEASON = [['봄', '#ffc4d3'], ['여름', '#a9dcf2'], ['가을', '#ffc890'], ['겨울', '#d5c6f5']];
-  function upcoming(st, n) {
-    const P = 'P', day = FM.Sim.time.day(), out = [];
-    const bd = v => v.bday || ((h => (h % 28) + 1)([...(v.id + 'bd')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)));
+  // 섬 일정 — 하루 단위 (모임 · 낚시 대회 · 플리마켓 · 아이 성장 · 계절). 지도 · 오늘 면이 같이 씀
+  function sched(st, d) {
+    const P = 'P', wd = (d - 1) % 7, ev = [];
     const G = FM.Groups && st.groups ? st.groups.list || [] : [];
+    for (const g of G) { if (g.gone) continue; const K = FM.Groups.KIND[g.kind]; if (K && K[2] === wd) ev.push({ k: 'group', t: K[0], h: K[3], place: K[1] }); }
+    if (wd === 5) { ev.push({ k: 'fish', t: '낚시 대회', h: 9, h2: 15, place: 'fishpier' }); ev.push({ k: 'market', t: '주말 플리마켓', h: 13, place: 'workshop' }); }
+    for (const k of st.villagers.filter(x => x.child && x.child.parents && x.child.parents.includes(P))) {
+      const age = d - (k.child.birthDay || d), DP = FM.D.PARENT || {};
+      if (age === DP.babyDays) ev.push({ k: 'kid', t: `${k.name} 걸음마` });
+      if (age === DP.babyDays + DP.toddlerDays) ev.push({ k: 'kid', t: `${k.name} 입학` });
+    }
+    if (d > FM.Sim.time.day() && d % 7 === 0) ev.push({ k: 'season', t: `${SEASON[Math.floor(d / 7) % 4][0]}이 와요` });
+    if (d === FM.Sim.time.day()) { const hh = Math.floor((st.time % 1440) / 60); for (let i = ev.length - 1; i >= 0; i--) if (ev[i].h != null && hh > (ev[i].h2 || ev[i].h + 1)) ev.splice(i, 1); }   // 오늘 이미 끝난 일은 빼기
+    return ev.sort((x, y) => (x.h == null ? 99 : x.h) - (y.h == null ? 99 : y.h));
+  }
+  FM.Sched = { on: d => sched(FM.Sim.get(), d), today: () => sched(FM.Sim.get(), FM.Sim.time.day()) };
+  function upcoming(st, n) {
+    const day = FM.Sim.time.day(), out = [];
     for (let i = 0; i < n; i++) {
-      const d = day + i, md = ((d - 1) % 28) + 1, wd = (d - 1) % 7, ev = [];
-      for (const v of st.villagers) if (!v.child && !v.gone && bd(v) === md) ev.push(['cake', `${v.name} 생일`]);
-      for (const g of G) { const K = FM.Groups.KIND[g.kind]; if (K && K[2] === wd) ev.push(['group', `${K[0]} ${K[3]}시`]); }
-      for (const k of st.villagers.filter(x => x.child && x.child.parents && x.child.parents.includes(P))) {
-        const age = d - (k.child.birthDay || d), DP = FM.D.PARENT || {};
-        if (age === DP.babyDays) ev.push(['kid', `${k.name} 걸음마`]);
-        if (age === DP.babyDays + DP.toddlerDays) ev.push(['kid', `${k.name} 입학`]);
-      }
-      if (i > 0 && d % 7 === 0) ev.push(['season', `${SEASON[Math.floor(d / 7) % 4][0]}이 와요`]);
-      if (ev.length) out.push({ i, wd, ev });
+      const d = day + i, ev = sched(st, d).map(e => [e.k, e.h != null ? `${e.t} ${e.h}시` : e.t]);
+      if (ev.length) out.push({ i, wd: (d - 1) % 7, ev });
     }
     return out;
   }
-  const EV_ICO = { cake: '🎂', group: '🫶', kid: '👣', season: '🌸' };
+  const EV_ICO = { group: '🫶', fish: '🎣', market: '🧺', kid: '👣', season: '🌸' };
   const WDN = ['월', '화', '수', '목', '금', '토', '일'];
   function paintToday(st) {
     const el = $('#nbToday'); if (!el) return;
@@ -170,7 +176,7 @@
           : act.length ? `<div class="td-q"><b>진행 중인 퀘스트 ${act.length}개</b><small>하나를 골라 화면에 띄워 보세요</small></div><div class="td-btns"><button data-td="quest">퀘스트 보기</button></div>`
           : `<div class="td-q"><b>오늘은 여유로운 날</b><small>섬을 걷다 보면 누군가 말을 걸어올지도 몰라요</small></div>`}</div>
       <div class="td-card"><div class="td-h"><i class="td-dot" style="background:#a9dcf2"></i>다가오는 일</div>
-        ${ups.length ? `<ul class="td-ups">${ups.map(u => `<li><span class="td-when">${u.i === 0 ? '오늘' : u.i === 1 ? '내일' : `${WDN[u.wd]}요일`}</span><span>${u.ev.slice(0, 2).map(e => `${EV_ICO[e[0]]} ${esc(e[1])}`).join('<br>')}</span></li>`).join('')}</ul>` : '<p class="td-empty">이번 주는 조용해요</p>'}</div>
+        ${ups.length ? `<ul class="td-ups">${ups.map(u => `<li><span class="td-when">${u.i === 0 ? '오늘' : u.i === 1 ? '내일' : `${WDN[u.wd]}요일`}</span><span>${u.ev.slice(0, 3).map(e => `${EV_ICO[e[0]]} ${esc(e[1])}`).join('<br>')}</span></li>`).join('')}</ul>` : '<p class="td-empty">이번 주는 조용해요</p>'}</div>
       <div class="td-stats"><div><b>${st.villagers.filter(v => !v.child && !v.gone).length}</b><small>섬 주민</small></div><div><b>${fr}</b><small>친구</small></div><div><b>${act.length}</b><small>퀘스트</small></div></div>`;
     if (el._h !== html) {
       el._h = html; el.innerHTML = html;

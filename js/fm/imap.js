@@ -198,12 +198,15 @@
     const qd = FM.Guide.pinned() && FM.Guide.questDest(FM.Guide.pinned()), qpos = qd && FM.Guide.resolve(qd);
     let html = '';
     if (showV) for (const v of s.villagers) if (v.loc === 'island' && !v.gone && !v.staff) html += `<button class="im-v ${sel && sel.type === 'v' && sel.id === v.id ? 'on' : ''}" data-v="${v.id}" style="left:${px(v.x)};top:${pz(v.z)}">${FM.Face ? FM.Face.img(v, 30) : esc(v.name[0])}</button>`;
+    // 오늘 일정 표시 (아직 안 끝난 것만)
+    if (FM.Sched) { const h = Math.floor((s.time % 1440) / 60); for (const e of FM.Sched.today()) { if (!e.place || h > (e.h2 || e.h + 1)) continue; const P0 = MAP.P[e.place]; if (!P0) continue; html += `<button class="im-ev ${e.k}" data-evp="${e.place}" style="left:${px(P0.x)};top:${pz(P0.z)}"><i></i><b>${esc(e.t)}</b><small>${e.h2 ? `${e.h}~${e.h2}시` : `${e.h}시`}</small></button>`; } }
     if (qpos) html += `<span class="im-star" style="left:${px(qpos.x)};top:${pz(qpos.z)}">★</span>`;
     const p = s.player, pp = p.loc === 'island' ? p : (FM.INTERIORS[p.loc] && Sim.placeDoor(FM.INTERIORS[p.loc].place));
     if (pp) html += `<span class="im-me" style="left:${px(pp.x)};top:${pz(pp.z)}"><b>나</b></span>`;
     if (box._h === html) return;
     box._h = html; box.innerHTML = html;
     box.querySelectorAll('[data-v]').forEach(b => b.onclick = e => { e.stopPropagation(); sel = { type: 'v', id: b.dataset.v }; pins(); pop(); });
+    box.querySelectorAll('[data-evp]').forEach(b => b.onclick = e => { e.stopPropagation(); sel = { type: 'place', id: b.dataset.evp }; pins(); pop(); });
   }
   function pop() {
     const box = $('#imPop'); if (!box) return;
@@ -216,6 +219,7 @@
       const desc = (p.desc || '').split(/[.!?。]\s|\n/)[0];
       html = `<div class="ip-top" style="--dc:${d.land};--di:${d.ink}"><i>${isVilla(p) ? '🏡' : ICON[p.id] || '📍'}</i><div><span class="ip-d">${d.n}</span><b>${esc(label(p))}</b></div></div>
         ${desc ? `<p class="ip-desc">${esc(desc)}</p>` : ''}
+        ${(() => { const ev = FM.Sched ? FM.Sched.today().filter(e => e.place === p.id) : []; return ev.length ? `<p class="ip-ev">${ev.map(e => `오늘 ${e.h2 ? `${e.h}~${e.h2}시` : `${e.h}시`} · ${esc(e.t)}`).join('<br>')}</p>` : ''; })()}
         <div class="ip-who">${who.length ? `<small>지금 여기</small><span>${who.slice(0, 7).map(v => `<em title="${esc(v.name)}">${FM.Face ? FM.Face.img(v, 30) : ''}</em>`).join('')}${who.length > 7 ? `<em class="more">+${who.length - 7}</em>` : ''}</span>` : '<small>지금은 아무도 없어요</small>'}</div>`;
     } else {
       const v = Sim.byId(sel.id); if (!v) { box.hidden = true; return; }

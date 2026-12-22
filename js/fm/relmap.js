@@ -98,7 +98,7 @@
     if (k.lv >= 2) {
       const old = k.kind; k.kind = now; k.at = day();
       if (src === 'detail') k.lv = 3;
-      if (old !== now && !quiet) toast(`🕸️ ${J(MSG(old, now, A.name, B.name))}`);
+      if (old !== now && !quiet && now !== 'plain') toast(`🕸️ ${J(MSG(old, now, A.name, B.name))}`);
       return true;
     }
     if (m.conf.n >= CAP && src !== 'chain') {
@@ -109,7 +109,7 @@
     const wasGuess = k.lv === 1, guess = k.guess, fake = k.fake;
     k.lv = src === 'detail' ? 3 : 2; k.kind = now; k.at = day(); k.src = src;
     if (wasGuess && (fake || (guess && guess !== now))) { k.torn = day(); k.fake = false; if (!quiet) toast(`✂️ 소문이 틀렸어요 — ${J(`${A.name}와(과) ${B.name}`)}은(는) 사실 ${KIND[now].name}`); }
-    else if (!quiet) toast(`🕸️ 관계도에 새 선: ${J(`${A.name} — ${B.name}`)} (${KIND[now].name})`);
+    else if (!quiet && now !== 'plain') toast(`🕸️ 관계도에 새 선: ${J(`${A.name} — ${B.name}`)} (${KIND[now].name})`);
     reward();
     return true;
   }

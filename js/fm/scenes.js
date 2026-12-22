@@ -60,7 +60,7 @@
       const ppl = Object.values(e.cast || {}).map(c => c.id === 'P' ? null : Sim.byId(c.id)).filter(Boolean).slice(0, 3);
       return `<div class="sc-rc"><span class="sc-fs">${ppl.map(v => `<i>${face(v, 34)}</i>`).join('')}</span><div class="sc-t"><b>${esc(e.sub || e.title || '장면')}</b><small>${e.day}일째 ${esc(e.hm || '')}${e.venueName ? ' · ' + esc(e.venueName) : ''}</small></div>
         <button class="sc-pin ${e.pinned ? 'on' : ''}" data-pin="${e.id}" title="보관">${e.pinned ? '보관됨' : '보관'}</button><button class="sc-play" data-ra="${e.id}">다시 보기</button></div>`;
-    }).join('')}</div>${UI.dramaAlbum ? '<button class="sc-old" data-old>공유 코드 · 편집</button>' : ''}`;
+    }).join('')}</div>`;
   }
   function open() {
     const html = `<div class="sc-book"><div class="nb-seg">${[['v', '주민 이야기'], ['s', '섬의 비밀'], ['r', '최근 장면']].map(([k, t]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>
@@ -73,7 +73,6 @@
       b.querySelectorAll('[data-rp]').forEach(x => x.onclick = () => { const [id, k] = x.dataset.rp.split('|'); replayChain(id, +k); });
       b.querySelectorAll('[data-ra]').forEach(x => x.onclick = () => { const e = (S().dramaAlbum || []).find(a => a.id === x.dataset.ra); if (e && Cut.replay) { UI.phone && UI.phone.close(); Cut.replay(e); } });
       b.querySelectorAll('[data-pin]').forEach(x => x.onclick = () => { const e = (S().dramaAlbum || []).find(a => a.id === x.dataset.pin); if (e) { e.pinned = !e.pinned; open(); } });
-      const old = b.querySelector('[data-old]'); if (old) old.onclick = () => UI.dramaAlbum();
     }, true);
   }
   const oInit = UI.init;
@@ -82,5 +81,8 @@
     try { const b = $('#btnCut'); if (b) { b.onclick = open; b.title = '장면 다시 보기'; } } catch (e) { /* */ }
     return r;
   };
+  // 옛 드라마 앨범(공유 코드 불러오기 · 내보내기 · 편집)은 쓰지 않음
+  UI.dramaAlbum = () => open();
+  if (Cut) { Cut.importCode = () => { throw new Error('off'); }; Cut.exportCode = () => ''; }
   FM.Scenes = { open, replayChain };
 })();
