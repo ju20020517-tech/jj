@@ -4,7 +4,7 @@
 (function () {
   const FM = window.FM, Soc = FM.Soc, W = FM.Will;
   if (!Soc || !W) return;
-  const S = () => FM.Sim.get(), P = 'player';
+  const S = () => FM.Sim.get(), P = 'P';
   const sty = (v, t) => (W.sty ? W.sty(v, t) : t);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const byId = id => S().villagers.find(x => x.id === id);
@@ -127,5 +127,38 @@
     // 예전 꼬리 버튼(「그리고 또?」 「다른 행동 하기…」) → 새 이름으로
     try { if (r && r.options) r.options = r.options.map(o => o.id === 'wMore' ? { id: 'chat', label: '💬 다른 이야기', arg: 'back' } : o.id === 'menu' && /다른 행동/.test(o.label) ? MENU : o); } catch (e) { /* */ }
     return r;
+  };
+
+  // ---------------------------------------------------------
+  // 처음 만난 주민에게도 작은 선물(200코인 이하)은 하루 한 번 줄 수 있음
+  // ---------------------------------------------------------
+  const ITEMS = () => (FM.D && FM.D.ITEMS) || {};
+  const small = k => { const it = ITEMS()[k]; return it && !it.tool && !it.special && (it.price || 0) <= 200; };
+  const friend = v => Soc.stageAtLeast(v.id, P, 'FRIEND');
+  const oOpts2 = Soc.talkOptions;
+  Soc.talkOptions = function (v) {
+    const out = oOpts2.apply(this, arguments) || [];
+    const g = out.find(o => o.id === 'gift');
+    if (g && v && !friend(v)) { g.disabled = false; g.hint = ''; g.sub = '작은 선물만'; }
+    return out;
+  };
+  const oGift = Soc.playerGift;
+  Soc.playerGift = function (v, itemId) {
+    if (!v || friend(v)) return oGift.apply(this, arguments);
+    const it = ITEMS()[itemId];
+    if (!itemId || !it) {   // 고르는 목록: 작은 선물만 (고백 · 사과 같은 특별한 건 그대로)
+      const r = oGift.apply(this, arguments);
+      if (r && r.options) r.options = r.options.filter(o => o.id !== 'gift' || !o.arg || small(o.arg) || (ITEMS()[o.arg] || {}).special);
+      if (r && r.options && !r.options.some(o => o.id === 'gift' && o.arg)) r.text = '(가방에 처음 보는 사이에 건넬 만한 작은 선물이 없다. 200코인 이하 간식이나 꽃 한 송이 정도가 좋겠다.)';
+      return r;
+    }
+    if (!small(itemId)) return oGift.apply(this, arguments);   // 큰 선물은 원래대로(어색해함)
+    const st = S(); st.smallGift = st.smallGift || {};
+    const d = FM.Sim.time.day();
+    if (st.smallGift[v.id] === d) return { text: sty(v, '아까도 받았는데… 괜찮아요, 마음만 받을게요.'), options: [{ id: 'menu', label: '↩️ 처음으로' }, { id: 'bye', label: '👋 잘 가' }] };
+    st.smallGift[v.id] = d;
+    const oSt = Soc.stageAtLeast;
+    Soc.stageAtLeast = (a, b, stg) => (a === v.id && b === P && stg === 'FRIEND') ? true : oSt(a, b, stg);
+    try { return oGift.apply(this, arguments); } finally { Soc.stageAtLeast = oSt; }
   };
 })();
