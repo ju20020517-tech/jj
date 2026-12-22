@@ -710,6 +710,38 @@
     };
   }
 
+  // ---------------------------------------------------------
+  // 캐릭터 만들기 (시작 화면 안) — 얼굴 · 머리 · 몸 · 옷 · 소품
+  // ---------------------------------------------------------
+  const CR_TABS = [['face', '얼굴'], ['hair', '머리'], ['body', '몸'], ['cloth', '옷'], ['acc', '소품']];
+  const hx = n => '#' + (n >>> 0).toString(16).padStart(6, '0').slice(-6);
+  const crChips = (k, opts, cur) => `<div class="cr-chips">${opts.map(([v, l]) => `<button data-k="${k}" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const crSw = (k, pal, cur) => `<div class="cr-sw">${pal.map(c => `<button data-k="${k}" data-v="${c}" data-n="1" style="--c:${hx(c)}" class="${cur === c ? 'on' : ''}" aria-label="${hx(c)}"></button>`).join('')}</div>`;
+  const crG = (t, h) => `<div class="cr-g"><b>${t}</b>${h}</div>`;
+  const ents = (o, only) => Object.entries(o || {}).filter(([k]) => !only || only.includes(k));
+  function crPanel(tab, l) {
+    const O = ISLE.CHAR_OPT || {}, PAL = ISLE.CHAR_PALETTE || {}, HN = (ISLE.Person && ISLE.Person.HAIR_NAMES) || O.hairStyle || {};
+    const SKIN = [0xfff0e0, 0xffdcc4, 0xffd2b4, 0xf2bc94, 0xe0a478, 0xc4855a, 0x9a6440, 0x6e4630];
+    const HAIR = [0x1f1f26, 0x2b201c, 0x3a2a24, 0x5a3a2a, 0x7a4a30, 0x8a5a3b, 0xb07a4a, 0xd9a86a, 0xf2c46d, 0xfff0b0, 0xe8735a, 0xff8fb1, 0xb69cff, 0x7a8cff, 0x4fc1c9, 0x9aa3ad];
+    const CL = PAL.cloth || [0xffffff, 0x3a3a3a];
+    if (tab === 'face') return crG('피부색', crSw('skin', SKIN, l.skin))
+      + crG('눈 모양', crChips('eyeKit', [['round', '동글'], ['big', '큰 눈'], ['calm', '아몬드'], ['droopy', '처진 눈'], ['sharp', '올라간 눈'], ['sleepy', '졸린 눈'], ['smile', '눈웃음'], ['dot', '점 눈'], ['lash', '속눈썹']], l.eyeKit))
+      + crG('눈동자 색', crSw('eyeColor', [0x2b201c, 0x3a2a20, 0x6a3a2a, 0x4a6a8a, 0x1f5f7a, 0x3a5a3a, 0x3a2a60, 0x7a4a6a], l.eyeColor))
+      + crG('눈썹', crChips('brows', ents(O.brows).filter(([k]) => k !== 'none'), l.brows))
+      + crG('입', crChips('mouth', ents(O.mouth).filter(([k]) => k !== 'none'), l.mouth))
+      + crG('볼터치', crSw('blush', [0xff9a88, 0xff7a95, 0xffa07a, 0xffb3d0, 0xe8a0a0], l.blush))
+      + crG('포인트', crChips('freckles', [[false, '주근깨 없음'], [true, '주근깨']], !!l.freckles) + crChips('mole', [['', '점 없음'], ['L', '왼쪽 점'], ['R', '오른쪽 점']], l.mole || '') + crChips('lashes', [[false, '속눈썹 짧게'], [true, '속눈썹 길게']], !!l.lashes));
+    if (tab === 'hair') return crG('머리 모양', crChips('hairStyle', ents(HN), l.hairStyle)) + crG('머리 색', crSw('hair', HAIR, l.hair));
+    if (tab === 'body') return crG('키', crChips('height', [[0.9, '아담'], [0.95, '조금 작게'], [1, '보통'], [1.05, '조금 크게'], [1.1, '훤칠']].map(([v, t]) => [v, t]), l.height || 1).replace(/data-k="height"/g, 'data-k="height" data-n="1"'))
+      + crG('체형', crChips('width', [[0.9, '마른'], [1, '보통'], [1.08, '든든한']], l.width || 1).replace(/data-k="width"/g, 'data-k="width" data-n="1"'));
+    if (tab === 'cloth') return crG('윗옷', crChips('top', ents(O.top).filter(([k]) => k !== 'uniform'), l.top)) + crG('윗옷 색', crSw('shirt', CL, l.shirt))
+      + crG('무늬', crChips('pattern', ents(O.pattern), l.pattern)) + crG('무늬 색', crSw('shirt2', CL, l.shirt2))
+      + crG('아래옷', crChips('bottom', ents(O.bottom).filter(([k]) => k !== 'none'), l.bottom)) + crG('아래옷 색', crSw('pants', CL, l.pants))
+      + crG('신발', crChips('shoeType', [['sneaker', '운동화'], ['loafer', '로퍼'], ['boots', '부츠'], ['mary', '메리제인']], l.shoeType || 'sneaker')) + crG('신발 색', crSw('shoes', CL, l.shoes));
+    return crG('모자 · 머리 장식', crChips('hat', ents(O.hat).filter(([k]) => !['halo', 'horns', 'crown', 'nightcap'].includes(k)), l.hat)) + crG('모자 색', crSw('hatColor', CL, l.hatColor))
+      + crG('안경', crChips('glasses', ents(O.glasses), l.glasses)) + crG('안경 색', crSw('glassesColor', [0x3a3a3a, 0x8a5a3b, 0xd9b44a, 0xff6f61, 0x3a7bd5, 0xffffff], l.glassesColor))
+      + crG('액세서리', crChips('acc', ents(O.acc).filter(([k]) => !['wings', 'cape', 'mustache'].includes(k)), l.acc)) + crG('액세서리 색', crSw('accColor', CL, l.accColor));
+  }
   UI.startScreen = function () {
     const el = $('#start');
     el.classList.add('title3d');
@@ -726,7 +758,9 @@
         <h3>🏝️ 새 섬 만들기</h3>
         <label class="tt-f"><span>내 이름</span><input id="stName" maxlength="8" value="나"></label>
         <div class="tt-f"><span>성별</span><div class="tt-keys" id="ttSex"><button data-g="F" class="on">👩 여자</button><button data-g="M">👨 남자</button></div></div>
-        <div class="tt-f"><span>내 모습</span><div class="tt-look"><button class="tt-mini" id="ttRoll">🎲 다른 모습</button><small>왼쪽에서 손 흔드는 게 나예요!</small></div></div>
+        <div class="tt-f"><span>내 모습 꾸미기 <small class="tt-hint">왼쪽에서 손 흔드는 게 나예요</small></span>
+          <div class="cr-tabs" id="crTabs">${CR_TABS.map((t, i) => `<button data-t="${t[0]}" class="${i ? '' : 'on'}">${t[1]}</button>`).join('')}<button class="tt-mini" id="ttRoll" title="무작위">🎲</button></div>
+          <div class="cr-body" id="crBody"></div></div>
         <div class="tt-f"><span>나의 성격</span><div class="tt-keys" id="ttKeys">${Object.entries(D.L1).map(([k, v], i) => `<button data-k="${k}" class="${i === 0 ? 'on' : ''}">${v.icon} ${v.name}</button>`).join('')}</div></div>
         <label class="tt-f"><span>처음 주민 수 <b id="ttCnt">40</b>명</span><input id="stCount" type="range" min="4" max="40" value="40"></label>
         <div class="tt-row"><button class="tt-btn ghost" id="ttBack">← 뒤로</button><button class="tt-btn main" id="stNew">🏝️ 섬으로 출발!</button></div>
@@ -736,7 +770,18 @@
     let sex = 'F';
     let look = ISLE.normalizeLook(Object.assign(ISLE.randomLook(sex), { species: 'human', gender: sex }));
     let key = Object.keys(D.L1)[0];
-    const roll = () => { look = ISLE.normalizeLook(Object.assign(ISLE.randomLook(sex), { species: 'human', gender: sex })); if (T3) T3.setMe(look); };
+    let tab = CR_TABS[0][0];
+    const paintCr = () => { $('#crBody').innerHTML = crPanel(tab, look); };
+    const apply = () => { look = ISLE.normalizeLook(Object.assign({}, look, { species: 'human', gender: sex })); if (T3) T3.setMe(look); paintCr(); };
+    const roll = () => { look = ISLE.normalizeLook(Object.assign(ISLE.randomLook(sex), { species: 'human', gender: sex })); if (T3) T3.setMe(look); paintCr(); };
+    $('#crTabs').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; $('#crTabs').querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); paintCr(); });
+    $('#crBody').onclick = e => {
+      const b = e.target.closest('[data-k]'); if (!b) return;
+      const k = b.dataset.k; let v = b.dataset.v;
+      if (b.dataset.n != null) v = +v; else if (v === 'true' || v === 'false') v = v === 'true'; else if (v === '') v = null;
+      look[k] = v; apply();
+    };
+    paintCr();
     $('#ttSex').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { sex = b.dataset.g; $('#ttSex').querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); roll(); });
     if (T3) T3.setMe(look);
     const openNew = () => { $('#ttMenu').hidden = true; $('#ttPanel').hidden = false; if (T3) T3.showMe(true); };
