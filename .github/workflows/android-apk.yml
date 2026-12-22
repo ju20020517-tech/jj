@@ -19,6 +19,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - name: Capacitor 프로젝트 만들기
         working-directory: app
         run: |
@@ -35,7 +36,8 @@ jobs:
         working-directory: app/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          # 라이브러리 서버가 가끔 '요청이 너무 많음(429)'으로 막아서, 실패하면 잠깐 쉬었다 한 번 더
+          ./gradlew assembleDebug --no-daemon || (sleep 60 && ./gradlew assembleDebug --no-daemon --refresh-dependencies)
       - uses: actions/upload-artifact@v4
         with:
           name: friends-island-apk
