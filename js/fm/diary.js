@@ -46,6 +46,7 @@
   }
   const labelOf = g => { const t = POOL.find(x => x.k === g.k); return t ? t.label(g.n, g) : g.k; };
   function goalHit(k, inc = 1) {
+    return;   // 옛 다이어리 「오늘의 할 일」 끔
     const d = daily(); if (!d) return;
     for (const g of d.goals) if (g.k === k && !g.done) {
       g.got = Math.min(g.n, g.got + inc);
@@ -142,6 +143,7 @@
   Di.ACH = ACH;
   let checking = false;
   function checkAch() {
+    return;   // 옛 업적 끔
     if (checking) return; checking = true;
     try {
       const st = S(); if (!st) return;
