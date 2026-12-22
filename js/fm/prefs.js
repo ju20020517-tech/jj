@@ -33,7 +33,7 @@
     r.shadowMap.type = n === 2 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     r.shadowMap.needsUpdate = true;
   }
-  FM.Prefs = { get: () => P, level: () => level, setLevel };
+  FM.Prefs = { get: () => P, level: () => level, setLevel, set: (k, v) => { P[k] = v; save(); try { if (k === 'gfx' || k === 'fps30') { if (G.renderer) applyGfx(); } else applyText(); if (k === 'vibe' && v && FM.vibe) FM.vibe(30); } catch (e) { /* */ } } };
 
   // 자동: 2초 평균이 40fps 아래면 한 단계 낮춤 · 20초 넘게 넉넉하면 한 번만 다시 올려 봄
   let acc = 0, n = 0, good = 0, raised = false;
