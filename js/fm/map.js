@@ -194,8 +194,8 @@
   const BX = -30, BZ = 55;
   place('busk', { name: '야외 버스킹 공연장 "블루 하모니"', district: 'WEST', x: BX, z: BZ, r: 10, tags: ['busk', 'music', 'stage', 'party'],
     spots: [[BX, BZ - 2.4, ['busk', 'stage'], { face: 0 }], [BX - 2.4, BZ - 2.9, ['busk_piano', 'stage'], { seat: true, face: 0 }],
-      // 관객 자리: 무대 앞 벽돌 광장 바닥에 반원 2줄로 둘러앉음 (sh: 'floor' = 바닥에 앉기)
-      ...[[5.4, 'floor', 6], [7.2, 'floor', 7]].flatMap(([r, sh, n]) => Array.from({ length: n }, (_, i) => { const a = 0.55 + (i + 0.5) / n * (Math.PI - 1.1); return [BX + Math.cos(a) * r, BZ - 3 + Math.sin(a) * r, ['busk_seat', 'bench'], { seat: true, sh, face: Math.atan2(-Math.cos(a), -Math.sin(a)) }]; })),
+      // 관객 자리: 무대 앞 반원 2줄 벤치 (bench 태그 → world3d 가 자리마다 벤치를 놓고, 주민은 벤치 높이에 앉음)
+      ...[[5.4, undefined, 6], [7.2, undefined, 7]].flatMap(([r, sh, n]) => Array.from({ length: n }, (_, i) => { const a = 0.55 + (i + 0.5) / n * (Math.PI - 1.1); return [BX + Math.cos(a) * r, BZ - 3 + Math.sin(a) * r, ['busk_seat', 'bench'], { seat: true, sh, face: Math.atan2(-Math.cos(a), -Math.sin(a)) }]; })),
       [BX - 5.4, BZ + 0.6, ['busk_crowd'], { face: R90 + 0.4 }], [BX + 5.4, BZ + 0.6, ['busk_crowd'], { face: -R90 - 0.4 }]],
     desc: '나무 무대와 조개 모양 음향 지붕, 계단식 관객석, 앰프와 마이크, 기타 케이스 팁 상자까지 갖춘 서쪽 마을의 야외 공연장' });
   place('farm', { name: '주민 텃밭 "초록 손"', district: 'NORTH', x: -110, z: -72, r: 7, tags: ['farm', 'garden', 'quiet'],
