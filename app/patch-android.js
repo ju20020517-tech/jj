@@ -26,9 +26,19 @@ public class MainActivity extends BridgeActivity {
     try {
       if (getBridge() != null && getBridge().getWebView() != null) {
         getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+        // 가로 폰에서 컴퓨터와 같은 비율로 보이게: 웹페이지의 viewport 너비 지정을 따르게
+        getBridge().getWebView().getSettings().setUseWideViewPort(true);
+        getBridge().getWebView().getSettings().setLoadWithOverviewMode(true);
       }
     } catch (Exception e) { /* 무시 */ }
   }
 }
 `);
 console.log('patched', f);
+
+// 가로 플레이 전용: 앱은 가로로 고정
+const mf = path.join(__dirname, 'android/app/src/main/AndroidManifest.xml');
+if (fs.existsSync(mf)) {
+  let x = fs.readFileSync(mf, 'utf8');
+  if (!/screenOrientation/.test(x)) { x = x.replace('<activity', '<activity\n            android:screenOrientation="sensorLandscape"'); fs.writeFileSync(mf, x); console.log('landscape locked'); }
+}
