@@ -596,11 +596,44 @@
       let c = null; try { c = EP[it.ep](A, it); } catch (e) { console.error('gloom ep', it.ep, e); }
       if (!c) return true;
       c.theme = c.theme || 'chain';
+      try { gscene(it.ep, A, c); } catch (e) { /* 장면 없이 */ }
       const ok = FM.Cut.enqueue(c) !== false;
       if (!ok) { if ((it.tries = (it.tries || 0) + 1) < 6) x.q.push(it); else if (c.resolve) c.resolve({}); }
       return true;
     }
     return false;
+  }
+  // 주민별 장면 (gloomscene.js)
+  function gscene(ep, A, c) {
+    const bs = c.beats; if (!Array.isArray(bs)) return;
+    if (A.castId === 'c22') for (let i = bs.length - 1; i >= 0; i--) if (bs[i].say === 'A' && /고마워/.test(bs[i].text || '')) bs.splice(i, 1);
+    const S = FM.GLOOMSCENE && FM.GLOOMSCENE[A.castId]; if (!S) return;
+    const mk = ls => (ls || []).map(x => {
+      if (x[0] === '_') return { silence: +x.slice(1) || 1800 };
+      const m = /^([NAaT]):(.*)$/s.exec(x); if (!m) return null;
+      if (m[1] === 'N') return { narr: m[2], who: '내레이션' };
+      if (m[1] === 'T') return { say: 'P', text: m[2], bubble: 'thought' };
+      return m[1] === 'A' ? { say: 'A', text: m[2] } : { say: 'A', text: m[2], bubble: 'small' };
+    }).filter(Boolean);
+    if (!c.cast || c.cast.A !== A) return;
+    if (A.castId === 'c33') {   // 세바스찬은 옛 존댓말로
+      const ARC = { mid: ['…송구하옵니다. 소인은 괜찮사옵니다.', '…식사는 하였사옵니다. 아마도 그러하옵니다.'], max: ['…부디 소인을 내버려 두시옵소서.'], soft: ['…또 오셨사옵니까.'], back: ['…어찌 찾으셨사옵니까. 주소도 남기지 않았사온데.'] }[ep] || ['…그러하옵니다.'];
+      let n = 0; for (const b of bs) if (b.say === 'A' && b.text && b.text !== '……' && !/「/.test(b.text) && !/사옵|시옵|옵니다/.test(b.text)) b.text = ARC[Math.min(n++, ARC.length - 1)];
+    }
+    if (ep === 'mid') { let i = -1; for (let k = bs.length - 1; k >= 0; k--) if (bs[k].filter === null) { i = k; break; } if (i < 0) i = bs.length - 1; bs.splice(i, 0, ...mk(S.mid)); }
+    else if (ep === 'max') { const i = bs.findIndex(b => b.zoomOut); bs.splice(i < 0 ? bs.length - 1 : i, 0, ...mk(S.max)); }
+    else if (ep === 'soft' || ep === 'back' || ep === 'found' || ep === 'unmask' || ep === 'fix') {
+      const h = mk(S.heal); if (!h.length) return;
+      const e = bs.findIndex(b => b.outcome || b.endText);
+      const big = []; for (let k = 0; k < (e < 0 ? bs.length : e); k++) if (bs[k].say === 'A' && (!bs[k].bubble || (ep === 'soft' && /「/.test(bs[k].text || '')))) big.push(k);
+      if (ep === 'soft' && big.length) { const at = big[0]; for (let j = big.length - 1; j >= 0; j--) bs.splice(big[j], 1); bs.splice(at, 0, ...h); }
+      else if (big.length) bs.splice(big[big.length - 1], 1, ...h);
+      else bs.splice(e < 0 ? bs.length : e, 0, ...h);
+      const e2 = bs.findIndex(b => b.outcome || b.endText), nmA = A.name;
+      const tail = ep === 'soft' ? [{ narr: '창밖으로 해가 기운다. 며칠째 닫혀 있던 창문이, 조금 열린다.', who: '내레이션' }, { silence: 1600 }, { narr: J(`${nmA}이(가) 아주 오랜만에, 내일 할 일 하나를 떠올린다. 아주 작은 일이다. 그래도 내일이 생겼다.`), who: '내레이션' }]
+        : ep === 'back' ? [{ narr: '배가 섬에 닿는다. 부두에 몇 사람이 나와 서 있다. 아무도 어디 갔었냐고 묻지 않는다.', who: '내레이션' }, { silence: 1600 }, { narr: J(`누군가 ${nmA}의 가방을 말없이 받아 든다. 그게 전부였다. 그걸로 충분했다.`), who: '내레이션' }] : [];
+      bs.splice(e2 < 0 ? bs.length : e2, 0, ...tail);
+    }
   }
   GM.runQ = runQ;
 

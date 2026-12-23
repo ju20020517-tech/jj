@@ -176,9 +176,31 @@
   const ACCEPT = { 까칠: '…늦었어. 그래도, 응.', 조용: '(고개를 끄덕인다) …응.', 활발: '헐, 진짜?! 응! 응응응!', 허세: '뭐, 내가 거절할 이유는 없지.', 다정: '나도. 나도 좋아해.', 감성: '…이 순간, 평생 기억할게.', 엉뚱: '좋아! 근데 왜 이제 말해?', 성실: '네. 진지하게 받을게요.', _: '…응. 나도.' };
   const REJECT = { 까칠: '미안. 그런 마음은 아니야.', 다정: '…고마워. 근데 미안해. 친구로 있어 줄래?', 활발: '어… 어?! 미안! 난 그런 줄 몰랐어!', _: '…미안해. 아직은 아니야.' };
   function lead(p) { const a = byId(p.a), b = byId(p.b); return chance(0.5) ? [a, b] : [b, a]; }
+  // 주민별 장면 (romscene*.js) — 회차 핵심 대사 바로 앞에 끼움
+  const SC_KEY = { '고백': 'conf', '첫 데이트': 'date', '연애 일상': 'daily', '질투': 'jeal', '위기': 'crisis', '부부 위기': 'crisis', '청혼': 'prop', '결혼식': 'wed', '신혼': 'newly' };
+  function scene(ep, c) {
+    const f = SC_KEY[ep], C = c.cast || {}, A = C.A; if (!f || !A || !FM.ROMSCENE) return;
+    const ls = (FM.ROMSCENE[A.castId] || {})[f]; if (!ls || !ls.length) return;
+    const nm = k => (C[k] ? (C[k].id === P ? '나' : C[k].name) : '');
+    const fill = t => J(t.replace(/\{([AB])\}/g, (_, k) => nm(k)));
+    const bs = ls.map(x => {
+      if (x[0] === '_') return { silence: +x.slice(1) || 1800 };
+      const m = /^([NABab]):(.*)$/s.exec(x); if (!m) return null;
+      if (m[1] === 'N') return { narr: fill(m[2]), who: '내레이션' };
+      const R = m[1].toUpperCase(); if (!C[R]) return null;
+      return m[1] === R ? { say: R, text: fill(m[2]) } : { say: R, text: fill(m[2]), bubble: 'small' };
+    }).filter(Boolean);
+    const d = RD[A.castId] || {}, key = d[f] && d[f][f === 'prop' || f === 'date' ? 2 : 1];
+    let i = key ? c.beats.findIndex(b => b.say === 'A' && b.text === key) : -1;
+    if (i < 0) i = c.beats.findIndex(b => b.choice);
+    if (i < 0) i = c.beats.findIndex(b => b.outcome);
+    if (i < 0) i = c.beats.length;
+    c.beats.splice(i, 0, ...bs);
+  }
   function wrap(p, ep, c) {
     c.dkind = 'romance'; c.theme = c.theme || 'chain';
     c.epLabel = c.epLabel || `연애 · ${ep}`;
+    try { scene(ep, c); } catch (e) { /* 장면 없이 */ }
     return c;
   }
   const EP = {
@@ -422,12 +444,13 @@
       const okR = Math.random() < clamp(0.5 + fpOf(v.id, P) / 200, 0.3, 0.95);
       c = { cast: { A: v, B: me }, sub: d.crisis[0], bgm: 'rain', beats: [{ weather: 'cloud' }, { say: 'A', text: d.crisis[1] }, { silence: 2000 },
         { choice: { id: 'c', title: '어떻게 할까?', opts: [{ v: 'listen', label: '💬 끝까지 들어 준다' }, { v: 'sorry', label: '🙏 내가 먼저 미안하다고 한다' }, { v: 'leave', label: '🚪 오늘은 혼자 있게 둔다' }] },
-          then: { listen: [{ say: 'A', text: '…들어 줘서 고마워. 이제 좀 숨이 쉬어져.' }], sorry: okR ? [{ say: 'A', text: '…너만 잘못한 거 아니야. 나도 미안해.' }] : [{ say: 'A', text: '미안하다고 하면 다야? …오늘은 그만하자.' }], leave: [{ say: 'A', text: '…가는구나. 응, 가.', bubble: 'small' }] } },
+          then: { listen: [{ say: 'A', text: '…끝까지 들어 줬네. 이제 좀 숨이 쉬어져.' }], sorry: okR ? [{ say: 'A', text: '…너만 잘못한 거 아니야. 나도 미안해.' }] : [{ say: 'A', text: '미안하다고 하면 다야? …오늘은 그만하자.' }], leave: [{ say: 'A', text: '…가는구나. 응, 가.', bubble: 'small' }] } },
         { weather: null }, end(`🌧️ ${d.crisis[0]}`, '그 사람의 약점이 연애를 흔들었어요.')],
         resolve: r => { const k = r && r.c; Soc.addFriend(v.id, P, k === 'listen' ? 8 : k === 'sorry' ? (okR ? 6 : -4) : -6, k === 'listen' ? 6 : 0, '연애 위기'); } };
     }
     if (!c) return;
     c.dkind = 'romance'; c.theme = 'chain'; c.epLabel = '연애 · ' + (c.sub || ''); c.bgm = c.bgm || 'calm';
+    try { scene(ep === 'date' ? '첫 데이트' : ep === 'jeal' ? '질투' : ep === 'crisis' ? '위기' : q.k > 2 ? '신혼' : '연애 일상', c); } catch (e) { /* 장면 없이 */ }
     if (play(c)) { q.k++; q.next = day() + 2; }
   }
 
