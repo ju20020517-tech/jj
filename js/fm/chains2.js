@@ -23,6 +23,25 @@
   const heal = (v, n) => { if (v) v.depression = Math.max(0, (v.depression || 0) - n); };
   const bye = { id: 'bye', label: '👋 잘 가' };
 
+  // 애니식 회차 틀 — 콜드 오픈 뒤 타이틀 카드, 끝에 다음 화 예고 · 회차별 장면(FM.CHAINSCENE['A0'…])
+  const NUM = ['제1화', '제2화', '제3화', '제4화', '제5화', '제6화', '제7화', '제8화'];
+  FM.chainFrame = frame;
+  function frame(bs, series, k, n, et, next, key) {
+    if (!Array.isArray(bs) || bs._fr) return; bs._fr = 1;
+    const X = (FM.CHAINSCENE || {})[key] || {};
+    const conv = l => { if (typeof l !== 'string') return l; if (l[0] === '_') return { silence: +l.slice(1) || 1800 };
+      const m = /^([A-Za-z]):(.*)$/s.exec(l); if (!m) return { narr: l, who: '' };
+      if (m[1] === 'N') return { narr: m[2], who: '' }; if (m[1] === 'T') return { say: 'P', text: m[2], bubble: 'thought' };
+      const R = m[1].toUpperCase(); return m[1] === R ? { say: R, text: m[2] } : { say: R, text: m[2], bubble: 'small' }; };
+    const cold = (X.cold || []).map(conv);
+    const card = [{ silence: 700 }, { narr: `「${series}」 ${NUM[k] || ''} ― ${et}`, who: '' }, { silence: 900 }];
+    bs.splice(0, 0, ...cold, ...card);
+    const ei = bs.findIndex(b => b.outcome); const at = ei < 0 ? bs.length : ei;
+    const tail = (X.end || []).map(conv);
+    if (next) tail.push({ silence: 900 }, { narr: `다음 화 ― 「${next}」`, who: '' });
+    else if (k === n - 1) tail.push({ silence: 900 }, { narr: `「${series}」 끝.`, who: '' });
+    bs.splice(at, 0, ...tail);
+  }
   // 공통 빌더 --------------------------------------------------
   // ep: { title, cast:{A:'c36',...}, opt:['C'], auto:{h:[a,b], gap:1, p:0.5, first:true}, place|venue, bgm, beats(C,ch), give:[], res(r,C,ch) }
   function build(id, title, castIds, cards, eps, reacts, godKeys) {
@@ -42,6 +61,7 @@
         const C = castOf(e);
         for (const r of Object.keys(e.cast)) if (!C[r] && !(e.opt || []).includes(r)) return null;
         const beats = e.beats(C, ch);
+        try { frame(beats, title, k, eps.length, e.title, eps[k + 1] && eps[k + 1].title, 'L' + id + k); } catch (er) { /* 그대로 */ }
         return { cast: C, beats, place: e.place, venue: e.venue, bgm: e.bgm || 'calm',
           resolve: r => { r = r || {}; (e.give || []).forEach(g => N.give(g)); if (e.res) e.res(r, C, ch); } };
       },

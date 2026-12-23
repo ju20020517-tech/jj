@@ -694,6 +694,19 @@
     if (SP[it.ep]) return SP[it.ep](K, it);
     return null;
   }
+  // 애니식 회차 틀 + 배우자별 한 줄 (kidscene.js)
+  const KORD = ['born', 'smile', 'fever', 'steps', 'word', 'friend', 'vase', 'stage', 'zero', 'runaway', 'door', 'dream', 'letter'];
+  function kframe(ep, c) {
+    const n = KORD.indexOf(ep); if (n < 0 || !Array.isArray(c.beats) || c._kf) return; c._kf = 1;
+    const bs = c.beats;
+    bs.splice(Math.min(1, bs.length), 0, { silence: 600 }, { narr: `「우리 아이」 제${n + 1}화 ― ${c.sub}`, who: '' }, { silence: 800 });
+    const A = c.cast && c.cast.A, L = A && FM.KIDSCENE && FM.KIDSCENE[A.castId];
+    const key = ep === 'letter' ? 'indep' : ep;
+    const ins = [];
+    if (L && L[key]) ins.push({ silence: 1200 }, { say: 'A', text: L[key] });
+    const ei = bs.findIndex(b => b.outcome || b.choice); const at = ei < 0 ? bs.length : ei;
+    bs.splice(at, 0, ...ins);
+  }
   function runQ(force) {
     const x = st(); if (!x || !x.q.length) return false;
     for (let i = 0; i < x.q.length; i++) {
@@ -704,6 +717,7 @@
       let c = null; try { c = build(it); } catch (e) { console.error('kids ep', it.ep, e); }
       if (!c) return true;
       for (const v of Object.values(c.cast)) if (!v) return true;
+      try { kframe(it.ep, c); } catch (e) { /* 그대로 */ }
       const ok = FM.Cut.enqueue(c, mine(K) || !!force) !== false;
       if (!ok && (it.tries = (it.tries || 0) + 1) < 6) x.q.push(it);
       else if (!ok && c.resolve) c.resolve({});
@@ -711,7 +725,7 @@
     }
     return false;
   }
-  KS.runQ = runQ;
+  KS.runQ = runQ; KS.kframe = kframe;
   // 성장 일정
   function schedule() {
     for (const K of kids()) {
