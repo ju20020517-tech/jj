@@ -406,7 +406,7 @@
       g.add(mesh(box(3.4, 0.22, 0.26, 0.04), tm('plank', 0x9a6a44), -1, 2.6, D2));
       plankSign(g, '사과 과수원', 2.2, -1, 2.25, D2 + 0.14);
       // 사과 (나무는 섬 나무와 같은 모양으로 따로 심음 → 아래 DECOR)
-      for (const [tx, tz] of ORCH) { const s = 0.95; for (let i = 0; i < 9; i++) { const a = i * 2.4 + tx, el = -0.5 + (i % 4) * 0.25; add(g, sphere(0.14, 10, 8), mat(0xe8433b), tx + Math.cos(a) * Math.cos(el) * 1.5 * s, 3.3 * s + Math.sin(el) * 1.45 * s, tz + Math.sin(a) * Math.cos(el) * 1.5 * s); } }
+      // (사과는 나무 잎 표면에 world3d.makeTrees 가 직접 매달아 줌 — 지형 높이 · 잎 크기와 정확히 맞게)
       // 사다리 · 수확 상자 · 외바퀴 수레 · 작은 창고
       const lad = new THREE.Group(); lad.position.set(-3.6, 0, -0.4); lad.rotation.set(-0.28, 0.4, 0); g.add(lad);
       for (const s of [-0.26, 0.26]) lad.add(mesh(box(0.08, 2.8, 0.08, 0.02), tm('plank', 0xc8a070), s, 1.4, 0)); for (let i = 0; i < 6; i++) lad.add(mesh(box(0.52, 0.06, 0.07, 0.02), tm('plank', 0xc8a070), 0, 0.35 + i * 0.44, 0));
@@ -511,7 +511,7 @@
     const R = { flowershop: 7, warehouse: 7, orchard: 12, pavilion: 7, treehouse: 4.5, memorial: 7, metro: 9, studio: 7 };
     const a = FM.DECOR.trees;
     for (let i = a.length - 1; i >= 0; i--) for (const [id, r] of Object.entries(R)) { const p = P[id]; if (p && Math.hypot(a[i].x - p.x, a[i].z - p.z) < r) { a.splice(i, 1); break; } }
-    if (P.orchard) for (const [x, z] of ORCH) a.push({ x: P.orchard.x + x, z: P.orchard.z + z, kind: 'round', s: 0.95 });
+    if (P.orchard) for (const [x, z] of ORCH) a.push({ x: P.orchard.x + x, z: P.orchard.z + z, kind: 'round', s: 0.95, fruit: 0xe23f37 });   // 사과는 world3d 가 잎 표면에 붙여 달아 줌
   }
 
   let built = false;

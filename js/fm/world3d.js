@@ -411,7 +411,17 @@
           i++;
         }
         // 과일 (둥근 나무의 1/3)
-        if (k === 'round' && (Math.abs(Math.sin(t.x * 12.9 + t.z * 7.1)) < 0.35)) {
+        // 과수원 나무: 잎 덩어리 표면에 반쯤 박히게 사과를 매닮 (허공에 뜨거나 땅에 떨어진 것처럼 보이지 않게)
+        if (k === 'round' && t.fruit) {
+          let n = 0;
+          def.parts.forEach(([px, py, pz, r], pi) => {
+            const R0 = 1.3 * r * t.s * 0.97, cnt = pi === 0 ? 7 : pi === 4 ? 2 : 3;
+            for (let j = 0; j < cnt; j++, n++) {
+              const a = n * 2.399 + t.x * 0.7, el = -0.25 + ((n * 0.618) % 1) * 0.85;
+              fruits.push([t.x + px * t.s + Math.cos(a) * Math.cos(el) * R0, y0 + py * t.s + Math.sin(el) * R0 * 0.92, t.z + pz * t.s + Math.sin(a) * Math.cos(el) * R0, t.fruit, 0.8]);
+            }
+          });
+        } else if (k === 'round' && (Math.abs(Math.sin(t.x * 12.9 + t.z * 7.1)) < 0.35)) {
           const fc = [0xe8433b, 0xff9a24, 0xffb3a0, 0xd8e05a][Math.abs(Math.round(t.x + t.z)) % 4];
           for (const [fx, fy, fz] of [[0.6, 2.6, 1.2], [-0.8, 2.4, 0.9], [0.1, 3.2, 1.45]]) fruits.push([t.x + fx * t.s, y0 + fy * t.s, t.z + fz * t.s, fc]);
         }
@@ -422,7 +432,7 @@
     }
     if (fruits.length) {
       const fi = new THREE.InstancedMesh(new THREE.SphereGeometry(0.2, 7, 5), H.mat(0xffffff), fruits.length); fi.userData.tree = true;
-      fruits.forEach(([x, y, z, c], i) => { m4.makeTranslation(x, y, z); fi.setMatrixAt(i, m4); fi.setColorAt(i, col.set(c)); });
+      fruits.forEach(([x, y, z, c, fs], i) => { m4.makeTranslation(x, y, z); if (fs) m4.scale(sc.set(fs, fs, fs)); fi.setMatrixAt(i, m4); fi.setColorAt(i, col.set(c)); });
       fi.castShadow = false; scene.add(fi);
     }
   }

@@ -194,7 +194,8 @@
   const BX = -30, BZ = 55;
   place('busk', { name: '야외 버스킹 공연장 "블루 하모니"', district: 'WEST', x: BX, z: BZ, r: 10, tags: ['busk', 'music', 'stage', 'party'],
     spots: [[BX, BZ - 2.4, ['busk', 'stage'], { face: 0 }], [BX - 2.4, BZ - 2.9, ['busk_piano', 'stage'], { seat: true, face: 0 }],
-      [BX - 3.4, BZ + 3.6, ['busk_seat', 'bench'], { seat: true, face: Math.PI + 0.45 }], [BX, BZ + 4.6, ['busk_seat', 'bench'], { seat: true, face: Math.PI }], [BX + 3.4, BZ + 3.6, ['busk_seat', 'bench'], { seat: true, face: Math.PI - 0.45 }],
+      // 계단식 관객석 3단 (places2.js buildBusk 와 같은 반원: 중심 BZ-3, 반지름 5.6/6.9/8.2, 좌판 높이 0.39/0.71/1.03) — 단마다 무대를 바라보고 앉음
+      ...[[5.6, 0.39, 5], [6.9, 0.71, 6], [8.2, 1.03, 6]].flatMap(([r, sh, n]) => Array.from({ length: n }, (_, i) => { const a = 0.55 + (i + 0.5) / n * (Math.PI - 1.1); return [BX + Math.cos(a) * r, BZ - 3 + Math.sin(a) * r, ['busk_seat', 'bench'], { seat: true, sh, face: Math.atan2(-Math.cos(a), -Math.sin(a)) }]; })),
       [BX - 5.4, BZ + 0.6, ['busk_crowd'], { face: R90 + 0.4 }], [BX + 5.4, BZ + 0.6, ['busk_crowd'], { face: -R90 - 0.4 }]],
     desc: '나무 무대와 조개 모양 음향 지붕, 계단식 관객석, 앰프와 마이크, 기타 케이스 팁 상자까지 갖춘 서쪽 마을의 야외 공연장' });
   place('farm', { name: '주민 텃밭 "초록 손"', district: 'NORTH', x: -110, z: -72, r: 7, tags: ['farm', 'garden', 'quiet'],
