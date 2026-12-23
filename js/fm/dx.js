@@ -13,7 +13,8 @@
     for (const [i, ...ls] of adds.slice().sort((a, b) => b[0] - a[0])) arr.splice(Math.min(arr.length, i + 1), 0, ...ls);
   };
   const findD = (cid, t) => { const D = FM.D2DATA && FM.D2DATA[cid]; if (!D) return null; return (D.d || []).concat(D.i || []).find(e => e.t === t) || null; };
-  const findS = (cid, t) => { const D = FM.SOLO && FM.SOLO[cid]; if (!D) return null; return (D.eps || []).concat(D.rom || [], D.fr || []).find(e => e.t === t) || null; };
+  // 같은 제목이 둘 이상이면 '제목#2' 처럼 몇 번째인지 적음
+  const findS = (cid, t) => { const D = FM.SOLO && FM.SOLO[cid]; if (!D) return null; const m = /^(.*)#(\d+)$/.exec(t); const tt = m ? m[1] : t, n = m ? +m[2] : 1; return (D.eps || []).concat(D.rom || [], D.fr || []).filter(e => e.t === tt)[n - 1] || null; };
   const miss = [];
   FM.DX = {
     d(cid, t, adds) { const E = findD(cid, t); if (!E) { miss.push(cid + ' ' + t); return; } ins(E.s, adds); },
