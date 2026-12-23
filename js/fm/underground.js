@@ -105,8 +105,6 @@
   .ugm{--ink:#5b4636;margin:-4px -2px 0}
   .ugm-top{position:relative;border-radius:18px 18px 0 0;padding:14px 16px 12px;background:linear-gradient(#bfe6ff 0 58%,#9fd88a 58% 72%,#8a6a52 72%);overflow:hidden}
   .-top:before{content:'';position:absolute;left:58%;top:8px;width:46px;height:14px;border-radius:9px;background:#fff;box-shadow:22px -6px 0 2px #fff,40px 2px 0 -2px #fff;opacity:.9}
-  .ugm-sign{position:relative;display:inline-flex;align-items:center;gap:8px;margin-left:auto;float:right;background:#2a2036;color:#ffd2ea;border:3px solid #ff7eb6;border-radius:12px;padding:6px 12px;font-weight:800;letter-spacing:.06em;box-shadow:0 0 12px #ff7eb688}
-  .ugm-sign i{width:8px;height:8px;border-radius:50%;background:#ffd890;box-shadow:0 0 8px #ffd890}
   .ugm-hi{position:relative;display:inline-block;color:#3d4f6a;font-weight:800;font-size:15px;margin-top:2px;background:#ffffffcc;border-radius:12px;padding:6px 10px}
   .ugm-hi small{display:block;font-weight:600;opacity:.95;margin-top:2px}
   .ugm-stat{position:relative;clear:both;display:flex;gap:6px;margin-top:22px}
@@ -148,7 +146,7 @@
       return `<section class="ugm-fl ${cls}"><h5>${ic} ${nm}<em>${sub} · ${rs.filter(id => occ(id).length).length}/${rs.length}</em></h5><div class="ugm-doors">${rs.map(id => { const o = occ(id), no = id.slice(4);
         return `<button class="ugm-door ${o.length ? '' : 'empty'}" ${o.length ? `data-r="${id}"` : 'disabled'}><div class="dr"><span class="no">${no}</span>${o.length ? `<span class="faces">${o.slice(0, 3).map(face).join('')}</span>` : ''}</div><span class="nm">${o.length ? esc(o.map(v => v.name).join(' · ')) : '빈 방'}</span></button>`; }).join('')}</div></section>`; };
     UI.modal('🕳️ 지하 아파트', `<div class="ugm">
-      <div class="ugm-top"><span class="ugm-sign"><i></i>B1 UNDERHOUSE<i></i></span><div class="ugm-hi">시티 타워 아래 숨은 우리 동네<small>계단을 내려가면 아늑한 방들이 모여 있어요</small></div>
+      <div class="ugm-top"><div class="ugm-hi">시티 타워 아래 숨은 우리 동네<small>계단을 내려가면 아늑한 방들이 모여 있어요</small></div>
         <div class="ugm-stat"><span>🚪 ${lived}/${ROOMS.length}호 입주</span><span>🧑‍🤝‍🧑 ${people}명</span><span>🪙 집세 ${rent}/일</span></div></div>
       <button class="ugm-lobby" id="ugLobby"><span class="ic">🪴</span><span><b>로비로 내려가기</b><small>햇살 정원창 · 큰 화분 · 붙박이 책장 · 빨래 코너</small></span><span class="go">내려가기</span></button>
       ${[1, 2, 3].map(floor).join('')}</div>`, b => {
