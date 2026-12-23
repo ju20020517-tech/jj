@@ -73,7 +73,11 @@
     const inGarden = (x, z) => inRect(FM.GARDEN_RECT, x, z) || inRect(FM.SUNSET_RECT, x, z);
     const spots = FM.Sim ? FM.Sim.SPOTS : [];
     const used = [];
+    // 어느 흙길 위(보이는 폭 + 흐린 가장자리)에도 놓지 않음 — 이웃 길과 갈림길 근처 포함
+    const PSEG = MAP.E.filter(([a, b]) => MAP.N[a] && MAP.N[b]).map(([a, b]) => [MAP.N[a][0], MAP.N[a][1], MAP.N[b][0], MAP.N[b][1]]);
+    const onPath = (x, z, r) => PSEG.some(([ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)); return Math.hypot(x - ax - dx * t, z - az - dz * t) < r; });
     const free = (x, z, r = 1.3) => {
+      if (onPath(x, z, 2.6)) return false;
       if (T.blockedByBuilding(x, z, r) || T.inWater(x, z) || T.height(x, z) < 0.6 || inGarden(x, z) || T.onStairs(x, z) || T.onBridge(x, z)) return false;
       if (FM.T.FOOTBRIDGES.some(b => x > b.x0 - 1 && x < b.x1 + 1 && z > b.z0 - 1 && z < b.z1 + 1)) return false;
       for (const s of spots) if (Math.abs(s.x - x) < 1.8 && Math.abs(s.z - z) < 1.8) return false;
@@ -86,7 +90,7 @@
       if (Math.abs(x) < 6.2 && z > 36 && z < 86) return false;   // 4차선 대로 위
       return true;
     };
-    const MAIN = new Set(['c_s|s_n', 's_n|s_mid', 's_mid|s_deck']);
+    const MAIN = new Set();   // 차도 없음
     const groups = {}; const grp = d => groups[d] || (groups[d] = new THREE.Group());
     const lampPos = [];
     let seed = 0;
@@ -97,7 +101,7 @@
       const A = MAP.N[a], Bn = MAP.N[b]; const len = Math.hypot(Bn[0] - A[0], Bn[1] - A[1]); if (len < 7) continue;
       const main = MAIN.has(a + '|' + b) || MAIN.has(b + '|' + a);
       const ux = (Bn[0] - A[0]) / len, uz = (Bn[1] - A[1]) / len, nx = -uz, nz = ux;
-      const off = main ? 5.0 : 2.3, step = main ? 7 : 8;
+      const off = main ? 5.0 : 2.8, step = main ? 7 : 8;
       const poles = [];
       for (let d = 4, k = 0; d < len - 3.5; d += step, k++) {
         const side = k % 2 ? 1 : -1;
@@ -112,7 +116,7 @@
       }
       // 전봇대 (주택가 · 번화가 · 남쪽): 한쪽 가장자리를 따라 16m 마다 + 전선
       if (POLE_DIST[T.district(A[0], A[1])] && !main && len > 14) {
-        for (let d = 2.5; d < len - 2; d += 16) { const x = A[0] + ux * d + nx * 1.9, z = A[1] + uz * d + nz * 1.9; if (T.blockedByBuilding(x, z, 0.5) || T.inWater(x, z) || T.height(x, z) < 0.6 || inGarden(x, z) || nearDoor(x, z, 7.5)) { poles.length = 0; continue; } const o = P.pole(); T.addSolid(x, z, 0.2, 'pole'); o.position.set(x, T.height(x, z), z); o.rotation.y = Math.atan2(ux, uz) + PI / 2; grp('poles').add(o); poles.push([x, T.height(x, z), z]); }
+        for (let d = 2.5; d < len - 2; d += 16) { const x = A[0] + ux * d + nx * 3.0, z = A[1] + uz * d + nz * 3.0; if (onPath(x, z, 2.8) || T.blockedByBuilding(x, z, 0.5) || T.inWater(x, z) || T.height(x, z) < 0.6 || inGarden(x, z) || nearDoor(x, z, 7.5)) { poles.length = 0; continue; } const o = P.pole(); T.addSolid(x, z, 0.2, 'pole'); o.position.set(x, T.height(x, z), z); o.rotation.y = Math.atan2(ux, uz) + PI / 2; grp('poles').add(o); poles.push([x, T.height(x, z), z]); }
         polesByEdge.push(poles.slice());
       }
     }

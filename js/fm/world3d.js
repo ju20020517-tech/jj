@@ -599,7 +599,10 @@
     // 가로등 (도로 교차점)
     for (const n of Object.values(MAP.N)) {
       if (Math.random() < 0.55 || T.onBridge(n[0], n[1]) || T.onStairs(n[0], n[1]) || inGarden(n[0] + 2, n[1] + 1.5)) continue;
-      const l = PM.decor('lamp'); place(l, n[0] + 2, n[1] + 1.5); l.traverse(o => { if (o.userData.lampBulb) dyn.bulbs.push(o); });
+      // 갈림길에서 뻗은 어느 길 위에도 서지 않는 방향을 골라 세움
+      const RD = FM.ClearPath && FM.ClearPath.roadDist; let lx = n[0] + 2, lz = n[1] + 1.5;
+      if (RD) { let ok = false; for (let k = 0; k < 16 && !ok; k++) { const a = 0.64 + k / 16 * Math.PI * 2, x = n[0] + Math.cos(a) * 2.9, z = n[1] + Math.sin(a) * 2.9; if (RD(x, z) >= 2.4 && !T.blockedByBuilding(x, z, 0.4) && !T.inWater(x, z)) { lx = x; lz = z; ok = true; } } if (!ok) continue; }
+      const l = PM.decor('lamp'); place(l, lx, lz); l.traverse(o => { if (o.userData.lampBulb) dyn.bulbs.push(o); });
     }
     // 벤치 / 테이블 / 선베드 / 해먹 ... (스폿 기반)
     for (const s of FM.Sim.SPOTS) {

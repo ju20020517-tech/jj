@@ -12,6 +12,7 @@
   const FM = window.FM, T = FM.T, M = FM.MAP, PM = FM.PM;
   if (!T || !M || !PM || !window.THREE) return;
   const PAD = 0.5;                 // 길 가운데 선에서 이만큼은 비워 둠 (주민 몸 반 + 여유)
+  const HALF = 2.0;                // 눈에 보이는 흙길 반폭(1.35) + 흐린 가장자리(0.45) + 여유 — 이 안에 걸친 사물은 길 밖으로
   const stat = { baked: 0, inst: 0, top: 0, lift: 0, moved: 0 };
 
   // ---- 길 선분 격자 ----
@@ -37,15 +38,17 @@
   const onDeck = (x, z) => (T.onBridge && T.onBridge(x, z)) || (T.onStairs && T.onStairs(x, z)) || T.FOOTBRIDGES.some(b => x > b.x0 - 0.5 && x < b.x1 + 0.5 && z > b.z0 - 0.5 && z < b.z1 + 0.5);
   // 상자(월드 좌표)가 길을 막나
   function blocks(minX, maxX, minY, maxY, minZ, maxZ) {
-    const w = maxX - minX, d = maxZ - minZ; if (w > 3.6 || d > 3.6 || w <= 0 || d <= 0) return false;      // 건물 · 무대 같은 큰 것은 그대로
+    const w = maxX - minX, d = maxZ - minZ; if (w > 6 || d > 6 || w <= 0 || d <= 0) return false;          // 건물 · 무대 같은 큰 것은 그대로 (차 · 수레 · 노점은 포함)
     const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2, g = T.groundY(cx, cz);
     if (maxY - g < 0.3 || minY - g > 1.9) return false;                                                   // 바닥 무늬 · 머리 위 장식은 괜찮음
     if (onDeck(cx, cz)) return false;                                                                      // 다리 · 계단은 그대로
     if (nearSpot(cx, cz, 1.1)) return 'spot';                                                              // 장소 자리(벤치 · 단상)는 치우지 않고 옆으로 밀기
-    if (nearDoor(cx, cz, 2.2)) return false;                                                               // 문 앞 (문 · 계단 · 간판)은 그대로
+    if (Math.max(w, d) < 1.4 && nearDoor(cx, cz, 2.2)) return false;                                       // 문 앞 작은 것 (문패 · 간판)은 그대로
     if (T.SOLIDS.some(b => !b.circle && cx > b.x0 + 0.2 && cx < b.x1 - 0.2 && cz > b.z0 + 0.2 && cz < b.z1 - 0.2)) return false;   // 건물 몸통 안쪽은 그대로
     const r = Math.min(w, d) / 2;                     // 짧은 쪽 반지름 (길쭉한 벤치가 옆으로 놓였을 때 과하게 지우지 않게)
-    return roadDist(cx, cz) < r + PAD;
+    const rd = roadDist(cx, cz);
+    if (rd < r + PAD) return true;                    // 길 한가운데 — 옮겨 보고 안 되면 치움
+    return rd < r + HALF ? 'edge' : false;            // 길 가장자리에 걸침 — 옆으로만 살짝 (안 되면 그대로)
   }
   // 길에서 가장 가까운 점
   function roadNear(x, z) {
@@ -59,10 +62,13 @@
     const n = roadNear(cx, cz); if (!n) return false;
     let ux = cx - n.px, uz = cz - n.pz, L = Math.hypot(ux, uz);
     if (L < 0.05) { ux = n.nx; uz = n.nz; L = 1; }
-    const need = r + PAD + 0.1 - n.d; if (need <= 0) return false;
+    const need = r + HALF + 0.05 - n.d; if (need <= 0) return false;
     const mx = ux / L * need, mz = uz / L * need, tx = cx + mx, tz = cz + mz;
-    if (T.inWater(tx, tz) || T.blockedByBuilding(tx, tz, 0.2) || roadDist(tx, tz) < r + PAD - 0.05) return false;
-    obj.position.x += mx; obj.position.z += mz; obj.position.y += T.groundY(tx, tz) - T.groundY(cx, cz);
+    if (T.inWater(tx, tz) || T.blockedByBuilding(tx, tz, 0.2) || roadDist(tx, tz) < r + HALF - 0.1) return false;
+    // 건물 묶음 안의 소품(구급차 등)은 부모가 돌아가 있으므로 부모 좌표로 바꿔서 옮김
+    const w0 = new THREE.Vector3(cx, 0, cz), w1 = new THREE.Vector3(tx, 0, tz);
+    if (obj.parent) { obj.parent.updateMatrixWorld(true); obj.parent.worldToLocal(w0); obj.parent.worldToLocal(w1); }
+    obj.position.x += w1.x - w0.x; obj.position.z += w1.z - w0.z; obj.position.y += T.groundY(tx, tz) - T.groundY(cx, cz);
     const SP = (FM.Sim && FM.Sim.SPOTS) || [];
     for (const p of Object.values(M.P)) for (const s of p.spots || []) if (Math.hypot(s[0] - cx, s[1] - cz) < 1.6) { for (const q of SP) if (q.x === s[0] && q.z === s[1]) { q.x += mx; q.z += mz; } s[0] += mx; s[1] += mz; }
     T.dropSolids(cx, cz, r + 0.4); T.addSolid(tx, tz, Math.max(0.3, r), 'prop');
@@ -75,13 +81,17 @@
   PM.bake = function (group) {
     try {
       group.updateMatrixWorld(true);
-      for (const c of group.children.slice()) {
-        if (c.userData && (c.userData.keep || c.userData.road)) continue;
+      // 큰 묶음(거리 소품 묶음 · 건물) 안쪽 소품까지 살핌 — 겉 묶음만 보면 그 안의 가로등 · 벤치 · 나무 장식을 놓침
+      const list = [];
+      const collect = (par, depth) => { for (const c of par.children) { if (c.userData && (c.userData.keep || c.userData.road)) continue; box.setFromObject(c); if (box.isEmpty()) continue; const big = box.max.x - box.min.x > 6 || box.max.z - box.min.z > 6; if (big) { if (depth < 3 && c.children.length) collect(c, depth + 1); } else list.push(c); } };
+      collect(group, 0);
+      for (const c of list) {
         box.setFromObject(c); if (box.isEmpty()) continue;
         const bl = blocks(box.min.x, box.max.x, box.min.y, box.max.y, box.min.z, box.max.z);
-        if (bl === 'spot') { if (shove(c, box)) stat.shoved = (stat.shoved || 0) + 1; }
+        if (bl === 'spot' || bl === 'edge') { if (shove(c, box)) stat.shoved = (stat.shoved || 0) + 1; }
+        else if (bl && shove(c, box)) stat.shoved = (stat.shoved || 0) + 1;
         else if (bl) {
-          group.remove(c); stat.baked++;
+          if (c.parent) c.parent.remove(c); stat.baked++;
           T.dropSolids((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2, Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2 + 0.6);
         }
       }
@@ -104,14 +114,16 @@
       if (n) { o.instanceMatrix.needsUpdate = true; stat.inst += n; }
     });
     const skip = c => c.isInstancedMesh || c.isLight || c.isCamera || !c.visible || (c.userData && (c.userData.entity || c.userData.keep || c.userData.road || c.userData.dyn));
-    const tryHide = c => { box.setFromObject(c); if (box.isEmpty()) return false; const bl = blocks(box.min.x, box.max.x, box.min.y, box.max.y, box.min.z, box.max.z); if (bl === 'spot') { if (shove(c, box)) stat.shoved = (stat.shoved || 0) + 1; return false; } if (bl) { c.visible = false; stat.top++; T.dropSolids((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2, Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2 + 0.6); return true; } return false; };
-    for (const c of scene.children.slice()) {       // 묶이지 않은 작은 소품 (한 단계 안쪽 묶음까지)
+    const tryHide = c => { box.setFromObject(c); if (box.isEmpty()) return false; const bl = blocks(box.min.x, box.max.x, box.min.y, box.max.y, box.min.z, box.max.z); if (bl === 'spot' || bl === 'edge') { if (shove(c, box)) stat.shoved = (stat.shoved || 0) + 1; return false; } if (bl && shove(c, box)) { stat.shoved = (stat.shoved || 0) + 1; return false; } if (bl) { c.visible = false; stat.top++; T.dropSolids((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2, Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2 + 0.6); return true; } return false; };
+    // 묶이지 않은 소품 (큰 묶음은 세 단계 안쪽까지 — 전봇대 · 수레 같은 것도 찾게)
+    const walk = (par, depth) => { for (const c of par.children.slice()) {
       if (skip(c)) continue;
       box.setFromObject(c); if (box.isEmpty()) continue;
-      const big = box.max.x - box.min.x > 3.6 || box.max.z - box.min.z > 3.6;
+      const big = box.max.x - box.min.x > 6 || box.max.z - box.min.z > 6;
       if (!big) tryHide(c);
-      else if (c.isGroup || c.type === 'Object3D') for (const k of c.children.slice()) if (!skip(k)) tryHide(k);
-    }
+      else if (depth < 3 && (c.isGroup || c.type === 'Object3D' || c.children.length)) walk(c, depth + 1);
+    } };
+    walk(scene, 0);
   }
 
   // ② 길 위의 평평한 단(갑판 · 데크 · 무대) → 발 딛는 높이로 등록
@@ -189,8 +201,7 @@
   // ⓪ 길 위 · 길가에 걸친 꽃덤불(잎 덤불 + 꽃 + 자갈 테두리) 무리는 통째로 빼기 (그 앞 '꽃 보기' 자리도 같이)
   function dropFlowerBeds() {
     const D = FM.DECOR; if (!D || !D.flowers) return;
-    const MAIN = new Set(['c_s|s_n', 's_n|s_mid', 's_mid|s_deck']);
-    const rs = M.E.map(([a, b]) => { const A = M.N[a], B = M.N[b]; return [A[0], A[1], B[0], B[1], MAIN.has(a + '|' + b) || MAIN.has(b + '|' + a) ? 4.6 : 1.9]; });
+    const rs = M.E.filter(([a, b]) => M.N[a] && M.N[b]).map(([a, b]) => { const A = M.N[a], B = M.N[b]; return [A[0], A[1], B[0], B[1], HALF]; });
     const onRoad = (x, z, r) => rs.some(([ax, az, bx, bz, w]) => { const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)); return Math.hypot(ax + dx * t - x, az + dz * t - z) < w + r + 0.8; });
     const plaza = (x, z, r) => Math.hypot(x, z - 10) < 16 + r;
     const SP = (FM.Sim && FM.Sim.SPOTS) || [];
@@ -202,9 +213,30 @@
     }
   }
 
+  // ⓪-2 길 위에 선 나무(야자수 포함)는 길 옆으로 한 걸음 비켜 심기 — 자리가 없으면 그 나무만 뺌
+  function moveTreesOff() {
+    const D = FM.DECOR; if (!D || !D.trees) return;
+    const SP = (FM.Sim && FM.Sim.SPOTS) || [];
+    for (let i = D.trees.length - 1; i >= 0; i--) {
+      const t = D.trees[i], tr = 0.45 * (t.s || 1), d0 = roadDist(t.x, t.z); if (d0 >= HALF + tr - 0.4) continue;
+      const n = roadNear(t.x, t.z); let ok = false;
+      if (n) {
+        let ux = t.x - n.px, uz = t.z - n.pz, L = Math.hypot(ux, uz); if (L < 0.05) { ux = n.nx; uz = n.nz; L = 1; }
+        for (const sgn of [1, -1]) {
+          const need = HALF + tr + 0.1, tx = n.px + ux / L * need * sgn, tz = n.pz + uz / L * need * sgn;
+          if (T.inWater(tx, tz) || T.blockedByBuilding(tx, tz, 0.6) || roadDist(tx, tz) < HALF + tr - 0.05 || T.surface(tx, tz) === 'sand' && t.kind !== 'palm') continue;
+          for (const q of SP) if (!q.place && q.tags && q.tags[0] === 'trees' && Math.abs(q.x - (t.x + 1.4)) < 0.01 && Math.abs(q.z - (t.z + 1.2)) < 0.01) { q.x = tx + 1.4; q.z = tz + 1.2; }
+          t.x = tx; t.z = tz; ok = true; stat.trees = (stat.trees || 0) + 1; break;
+        }
+      }
+      if (!ok) { D.trees.splice(i, 1); stat.treesOut = (stat.treesOut || 0) + 1; }
+    }
+  }
+
   const oBuild = FM.W && FM.W.build;
   if (oBuild) FM.W.build = function (scene) {
     try { dropFlowerBeds(); } catch (e) { console.warn('flowerbeds', e); }
+    try { moveTreesOff(); } catch (e) { console.warn('trees', e); }
     stages();
     const r = oBuild.apply(this, arguments);
     const after = () => { try { clearScene(scene); decks(scene); fixSpots(scene); ready = true; } catch (e) { console.error('clearpath', e); } };
