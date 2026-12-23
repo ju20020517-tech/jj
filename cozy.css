@@ -31,7 +31,7 @@
 .chip.title { color: var(--c-leaf2); }
 #hudCoins { background: linear-gradient(180deg, #ffe07a, var(--c-sun2)) !important; color: #7a4a10 !important; border-color: #f7d27a !important; box-shadow: 0 3px 0 #d39a2a, 0 6px 12px rgba(110, 80, 30, .16) !important; text-shadow: 0 1px 0 rgba(255, 255, 255, .6) !important; }
 .chip.speed button { border-radius: 999px; color: var(--c-ink); }
-.chip.speed button.on { background: var(--g-grad2); color: #fff; box-shadow: 0 2px 0 #2f7d5c; }
+.chip.speed button.on { background: var(--g-grad2); color: #fff; box-shadow: 0 2px 0 #d8785a; }
 .chip.stam .bar { background: #f1e3c0 !important; border-radius: 999px; }
 .chip.stam .bar i { background: linear-gradient(90deg, #8fdcb6, var(--c-mint)) !important; border-radius: 999px; }
 .hud-btns button { background: var(--c-cream) !important; border-radius: 18px !important; color: var(--c-ink); }
@@ -39,19 +39,19 @@
 /* 알림 · 힌트 · 감정 바 */
 .toast { background: var(--c-cream2) !important; color: var(--c-ink) !important; border-radius: 999px; }
 #hint { background: var(--c-cream2) !important; color: var(--c-ink) !important; border-radius: 999px !important; }
-#hint b { background: var(--g-grad2) !important; color: #fff; border-radius: 999px !important; box-shadow: 0 2px 0 #2f7d5c; }
+#hint b { background: var(--g-grad2) !important; color: #fff; border-radius: 999px !important; box-shadow: 0 2px 0 #d8785a; }
 #hint .more b { background: #fbefd2 !important; color: var(--c-ink) !important; box-shadow: none; }
 #banner { background: linear-gradient(180deg, #ffe07a, var(--c-sun2)) !important; color: #7a4a10 !important; border: 3px solid #fff !important; box-shadow: 0 4px 0 #d39a2a, 0 10px 20px rgba(110, 80, 30, .2) !important; border-radius: 999px !important; }
 #qtrack, .notif, #notif > * { background: var(--c-cream2) !important; border: 2.5px solid var(--c-edge) !important; box-shadow: var(--c-pop-s) !important; border-radius: 22px !important; color: var(--c-ink) !important; }
 #qtrack .qt-arrow, #qtrack .qt-btns button.main { background: var(--g-grad2) !important; }
 
 /* ---------- 버튼 (통통한 젤리 버튼, 누르면 쏙) ---------- */
-.btn, .mbtns button.big { background: var(--g-grad2) !important; color: #fff !important; border: 2.5px solid #fff !important; border-radius: 999px !important; box-shadow: 0 4px 0 #2f7d5c, 0 8px 16px rgba(40, 110, 80, .25) !important; text-shadow: 0 1px 0 rgba(30, 90, 62, .35); transition: transform .08s, box-shadow .08s; }
-.btn:active, .mbtns button.big:active { transform: translateY(3px); box-shadow: 0 1px 0 #2f7d5c, 0 4px 8px rgba(40, 110, 80, .2) !important; }
+.btn, .mbtns button.big { background: var(--g-grad2) !important; color: #fff !important; border: 2.5px solid #fff !important; border-radius: 999px !important; box-shadow: 0 4px 0 #d8785a, 0 8px 16px rgba(200, 110, 80, .22) !important; text-shadow: 0 1px 0 rgba(170, 80, 50, .3); transition: transform .08s, box-shadow .08s; }
+.btn:active, .mbtns button.big:active { transform: translateY(3px); box-shadow: 0 1px 0 #d8785a, 0 4px 8px rgba(200, 110, 80, .18) !important; }
 .mbtns button { background: var(--c-cream) !important; color: var(--c-ink) !important; border-radius: 999px !important; }
 .mbtns button:active { transform: translateY(2px); }
 .chips button, .chips select { background: var(--c-cream2) !important; border: 2px solid var(--c-edge) !important; color: var(--c-ink) !important; }
-.chips button.on { background: var(--g-grad2) !important; border-color: #fff !important; color: #fff !important; box-shadow: 0 2px 0 #2f7d5c; }
+.chips button.on { background: var(--g-grad2) !important; border-color: #fff !important; color: #fff !important; box-shadow: 0 2px 0 #d8785a; }
 .grid-btn button, .slot { background: var(--c-cream2) !important; border: 2px solid var(--c-edge) !important; border-radius: 16px !important; }
 .grid-btn button.on { border-color: var(--c-leaf) !important; box-shadow: 0 0 0 3px rgba(85, 185, 141, .3) !important; }
 select, input[type=text], input[type=search], input[type=number], textarea { background: #fff !important; border: 2px solid var(--c-edge) !important; border-radius: 14px !important; color: var(--c-ink) !important; }
@@ -75,7 +75,7 @@ select, input[type=text], input[type=search], input[type=number], textarea { bac
 .vn-stage::after { background: radial-gradient(rgba(90, 60, 20, .28), transparent 70%) !important; }
 .vn-opts button { background: var(--c-cream2) !important; border: 2.5px solid var(--c-edge) !important; color: var(--c-ink) !important; border-radius: 22px !important; box-shadow: var(--c-pop-s) !important; }
 .vn-opts button:hover:not(:disabled) { background: #fff !important; border-color: var(--c-leaf) !important; }
-.vn-opts button.vg-cat.hot, .vn-opts button.vg-pin { background: var(--g-grad2) !important; color: #fff !important; border-color: #fff !important; box-shadow: 0 4px 0 #2f7d5c !important; }
+.vn-opts button.vg-cat.hot, .vn-opts button.vg-pin { background: var(--g-grad2) !important; color: #fff !important; border-color: #fff !important; box-shadow: 0 4px 0 #d8785a !important; }
 .vn-opts button.bye { background: #fbefd2 !important; color: var(--c-mut) !important; }
 .vn-opts .vg-head { color: #fff; text-shadow: 0 2px 0 rgba(90, 60, 20, .45); }
 
@@ -97,7 +97,7 @@ select, input[type=text], input[type=search], input[type=number], textarea { bac
 
 /* 타이틀 화면 버튼 */
 .tt-btn { color: var(--c-leaf2) !important; box-shadow: 0 5px 0 var(--c-edge2), 0 12px 24px rgba(90, 60, 20, .2) !important; }
-.tt-btn.main { background: var(--g-grad2) !important; color: #fff !important; box-shadow: 0 5px 0 #2f7d5c, 0 12px 24px rgba(40, 110, 80, .28) !important; text-shadow: 0 1px 0 rgba(30, 90, 62, .35); }
+.tt-btn.main { background: var(--g-grad2) !important; color: #fff !important; box-shadow: 0 5px 0 #d8785a, 0 12px 24px rgba(200, 110, 80, .24) !important; text-shadow: 0 1px 0 rgba(170, 80, 50, .3); }
 .tt-btn.ghost { color: var(--c-ink) !important; }
 
 /* =========================================================

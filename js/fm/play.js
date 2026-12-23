@@ -161,9 +161,12 @@
   function miniGame({ title, icon, speed = 1.5, zone = 16, onEnd }) {
     const m = document.querySelector('#modal');
     m.innerHTML = `<div class="md mg"><div class="md-head"><b>${title}</b></div><div class="md-body">
-      <p class="muted">막대가 <b>가운데 반짝이는 칸</b>에 올 때 <b>Space</b> 또는 화면을 눌러요! (3번)</p>
+      <p class="muted" style="text-align:center">막대가 <b>가운데 노란 칸</b>에 올 때 <b>Space</b> 또는 화면을 눌러요</p>
+      <div class="tg-tries"><i></i><i></i><i></i></div>
       <div class="mg-bar"><i class="mg-zone" style="width:${zone}%;left:${50 - zone / 2}%"></i><b class="mg-cur">${icon}</b></div>
-      <div class="mg-score">🎯 <span id="mgS">0</span>점 · 남은 기회 <span id="mgN">3</span></div></div></div>`;
+      <div class="tg-pop" id="mgP"></div>
+      <div class="tg-score"><span>🎯 평균 <b id="mgS">0</b>점</span><span>남은 기회 <b id="mgN">3</b></span></div></div></div>`;
+    if (FM.MGSkin) FM.MGSkin.dress(m.querySelector('.md'), title);
     m.hidden = false;
     let t = 0, n = 3, total = 0, running = true, last = performance.now();
     const cur = m.querySelector('.mg-cur');
@@ -177,6 +180,8 @@
       m.querySelector('#mgS').textContent = Math.round(total / (3 - n));
       m.querySelector('#mgN').textContent = n;
       cur.classList.remove('hit'); void cur.offsetWidth; cur.classList.add('hit');
+      const tr = m.querySelectorAll('.tg-tries i'); if (tr[3 - n - 1]) tr[3 - n - 1].classList.add('off');
+      const pop = m.querySelector('#mgP'); if (pop) pop.textContent = sc >= 90 ? '완벽해요!' : sc >= 70 ? '좋아요!' : sc >= 40 ? '아슬아슬' : '아깝다…';
       if (n <= 0) { running = false; setTimeout(() => { m.hidden = true; document.removeEventListener('keydown', key, true); onEnd(Math.round(total / 3)); }, 450); }
     };
     const key = e => {

@@ -230,7 +230,7 @@
     const pts = cn.p.map(([x, y]) => [pad + x * (W - pad * 2), pad + y * (Hh - pad * 2)]);
     const decoy = []; let guard = 0; while (decoy.length < 16 && guard++ < 400) { const q = [pad + Math.random() * (W - pad * 2), pad + Math.random() * (Hh - pad * 2)]; if (pts.concat(decoy).every(o => Math.hypot(o[0] - q[0], o[1] - q[1]) > 34)) decoy.push(q); }
     const all = pts.concat(decoy), want = new Set(cn.e.map(([a, b]) => [Math.min(a, b), Math.max(a, b)].join('-')));
-    modal(`🔭 별자리 잇기 — ${cn.name} (${idx % CONST.length + 1}/${CONST.length})`, `<div class="row"><canvas id="cs" width="${W}" height="${Hh}"></canvas><canvas id="csT" width="110" height="90" style="background:#0e1640;margin:0"></canvas></div><div class="row muted">오른쪽 그림처럼 별을 두 개씩 눌러 선을 이어요 · 잘못 이은 선을 다시 누르면 지워져요</div><div class="row"><button class="btn small" id="csC">모두 지우기</button><span class="pill" id="csN"></span></div>`, b => {
+    modal(`🔭 별자리 잇기 — ${cn.name} (${idx % CONST.length + 1}/${CONST.length})`, `<div class="row"><canvas id="cs" width="${W}" height="${Hh}"></canvas><canvas id="csT" width="110" height="90" style="background:#0e1640;margin:0"></canvas></div><div class="row muted">작은 그림처럼 별을 두 개씩 눌러 선을 이어요 · 잘못 이은 선을 다시 누르면 지워져요</div><div class="row"><button class="btn small" id="csC">모두 지우기</button><span class="pill" id="csN"></span></div>`, b => {
       const cv = b.querySelector('#cs'), c = cv.getContext('2d'), th = b.querySelector('#csT').getContext('2d');
       th.strokeStyle = '#9ad8ff'; th.lineWidth = 2; th.fillStyle = '#fff';
       for (const [a, b2] of cn.e) { th.beginPath(); th.moveTo(8 + cn.p[a][0] * 94, 6 + cn.p[a][1] * 78); th.lineTo(8 + cn.p[b2][0] * 94, 6 + cn.p[b2][1] * 78); th.stroke(); }
