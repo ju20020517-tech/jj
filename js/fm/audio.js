@@ -23,6 +23,7 @@
     if (on) { init(); if (ctx && ctx.state === 'suspended') ctx.resume(); }
     if (master) master.gain.value = on ? Au.vol : 0;
   };
+  Au._ctx = () => ctx;
   Au.setVol = v => { Au.vol = v; if (master && Au.on) master.gain.value = v; };
 
   function tone(freq, t, dur, type = 'sine', vol = 0.2, dest = bgmGain, attack = 0.01, release = 0.2) {

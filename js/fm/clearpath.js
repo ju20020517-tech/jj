@@ -139,6 +139,10 @@
       const th = b3.max.y - b3.min.y, top = b3.max.y - g;
       if (th > 0.12 || top < 0.12 || top > 0.9) return;
       if (T.inWater(cx, cz) || roadDist(cx, cz) > Math.max(w, d) / 2 + 0.6) return;
+      if (w > 24 || d > 24) return;   // 광장만 한 판은 바닥 장식 → 밟는 판으로 보지 않음
+      // 가운데만이 아니라 판 전체가 땅보다 위에 드러나 있어야 함 (언덕에 묻힌 판 위로 떠서 걷던 문제)
+      const ins = 0.3, sx = [b3.min.x + ins, cx, b3.max.x - ins], sz = [b3.min.z + ins, cz, b3.max.z - ins];
+      for (const px of sx) for (const pz of sz) { const lift = b3.max.y - T.height(px, pz); if (lift < 0.05 || lift > 0.95) return; }
       if (T.FOOTBRIDGES.some(f => cx > f.x0 && cx < f.x1 && cz > f.z0 && cz < f.z1)) return;
       T.FOOTBRIDGES.push({ x0: b3.min.x, x1: b3.max.x, z0: b3.min.z, z1: b3.max.z, y: b3.max.y, noDeck: true, auto: true }); stat.deck = (stat.deck || 0) + 1;
     });

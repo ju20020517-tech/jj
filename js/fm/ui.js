@@ -76,7 +76,7 @@
     document.querySelectorAll('#side .tab').forEach(t => t.onclick = () => UI.tab(t.dataset.tab));
     // 모바일 버튼
     $('#mAct').onclick = () => G().interact();
-    $('#mRun').onpointerdown = () => { G().runBtn = true; }; $('#mRun').onpointerup = () => { G().runBtn = false; };
+    $('#mRun').onclick = () => { G().runBtn = !G().runBtn; $('#mRun').classList.toggle('on', !!G().runBtn); $('#mRun').textContent = G().runBtn ? '달리는 중' : '달리기'; if (FM.vibe) FM.vibe(15); };   // 한 번 누르면 계속 달림 · 다시 누르면 걷기
     $('#mFish').onclick = () => G().playerAction('fish');
     $('#mBug').onclick = () => G().playerAction('bug');
     $('#mSit').onclick = () => G().playerAction('sit');
