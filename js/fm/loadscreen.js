@@ -1,3 +1,4 @@
+/* 로고 글자는 처음부터 보이게: 섬을 짓느라 화면이 바쁘면(아이폰·아이패드) 등장 애니메이션이 멈춰 글자가 투명한 채로 남았음 */
 /* =========================================================
  *  🍃 섬으로 가는 화면 — 시작 화면이 그대로 이어지는 느낌
  *   · 배경: 시작 화면 3D 장면을 찍은 사진(FM.LoadScreen.bg)을 부드럽게 흐리고 천천히 다가감
@@ -44,7 +45,7 @@
   #loading .ld-logo h1 { margin: 0; font: normal clamp(46px, 7.2vw, 96px)/0.98 'Jua', sans-serif; letter-spacing: -1px; }
   #loading .ld-logo h1 > span { display: block; white-space: nowrap; }
   #loading .ld-logo h1 .l2 { margin-top: -0.06em; font-size: 1.04em; }
-  #loading .ld-logo h1 i { display: inline-block; font-style: normal; color: #fffaf1; -webkit-text-stroke: 0.13em #4a3528; paint-order: stroke fill; text-shadow: 0 0.07em 0 #4a3528, 0 0.12em 0.18em rgba(40,60,40,.35); transform: rotate(var(--r)); animation: ldIn .7s cubic-bezier(.3,1.6,.5,1) var(--d) both, ldBobL 4.5s ease-in-out calc(var(--d) + .8s) infinite; }
+  #loading .ld-logo h1 i { display: inline-block; font-style: normal; color: #fffaf1; -webkit-text-stroke: 0.13em #4a3528; paint-order: stroke fill; text-shadow: 0 0.07em 0 #4a3528, 0 0.12em 0.18em rgba(40,60,40,.35); transform: rotate(var(--r)); animation: ldBobL 4.5s ease-in-out var(--d) infinite; }
   #loading .ld-logo h1 .l2 i:last-child { color: #ffe27a; }
   #loading .ld-logo p { margin: 6px 0 0; font: 16px 'Jua', sans-serif; color: #fffaf1; text-shadow: 0 1px 0 #4a3528, 0 0 1px #4a3528, 0 2px 6px rgba(40,50,30,.45); }
   #loading .ld-pill { position: absolute; left: 50%; bottom: 13vh; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 26px 11px; border-radius: 26px; background: rgba(255,250,240,.92); color: #5a4232; font: 17px 'Jua', sans-serif; box-shadow: 0 3px 0 rgba(74,53,40,.25), 0 10px 26px rgba(30,60,40,.22); white-space: nowrap; }

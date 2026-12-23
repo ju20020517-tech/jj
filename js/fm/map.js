@@ -140,7 +140,7 @@
     desc: '3층 높이의 중정 통유리 건물 (1층 앤티크 북카페, 2층 정숙 열람실, 3층 거대 서가 벽면, 자연사 전시실)' });
   place('workshop', { name: '마을 공방 & 플리마켓 마당', district: 'WEST', x: -72, z: 58, bld: { type: 'workshop', w: 11, d: 8, h: 6 }, door: [-72, 62.6], interior: 'workshop_in', tags: ['workshop', 'flea'],
     spots: [[-78, 68, ['flea']], [-72, 68, ['flea']], [-66, 68, ['flea']]], desc: '주민들이 가구나 소품을 직접 만들고, 쓰던 물건을 자갈 마당에 나와 파는 곳' });
-  place('teahouse', { name: '앤티크 심야 찻집 "달빛 차관"', district: 'WEST', x: -92, z: 72, bld: { type: 'teahouse', w: 10, d: 8, h: 5 }, door: [-92, 67.4], interior: 'tea_in', tags: ['tea', 'quiet'],
+  place('teahouse', { name: '앤티크 심야 찻집 "달빛 차관"', district: 'WEST', x: -92, z: 78.5, bld: { type: 'teahouse', w: 10, d: 8, h: 5 }, door: [-92, 73.9], interior: 'tea_in', tags: ['tea', 'quiet'],
     desc: '서쪽 골목 구석, 덩굴식물로 둘러싸인 목조 건물' });
 
   // ===== 동쪽 24시 메가 번화가 =====

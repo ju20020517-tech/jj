@@ -510,14 +510,30 @@
         else if (kind === 'ots' || kind === 'pov') {
           const o = otherOf(k); if (!o) { cur.kind = 'mcu'; return frame(); }
           const hl = headLocal(o), d = h.clone().sub(hl).setY(0).normalize(), pp = new THREE.Vector3(-d.z, 0, d.x); if (pp.z < 0) pp.negate();
-          if (kind === 'ots') { P0.copy(hl).addScaledVector(d, -1.15).addScaledVector(pp, 0.5); P0.y += 0.1; L0.copy(h); L0.y -= 0.14; }
+          if (kind === 'ots') { P0.copy(hl).addScaledVector(d, -1.75).addScaledVector(pp, 0.95); P0.y += 0.3; L0.copy(h); L0.y -= 0.18; }   // 어깨 너머: 앞사람 머리는 화면 구석에만, 상대 얼굴이 주인공
           else { P0.copy(hl).addScaledVector(d, 0.42); P0.y += 0.02; L0.copy(h); L0.y -= 0.06; }
         }
-        else if (kind === 'back') { const f = fwd(k); P0.copy(h).addScaledVector(f, -2.3).addScaledVector(Z, 0.5); P0.x += cur.side * 0.5; P0.y += 0.3; L0.copy(h).addScaledVector(f, 6); L0.y += 0.15; }
+        else if (kind === 'back') { const dir = faceDir(k).applyAxisAngle(Y, cur.side * 0.55); P0.copy(h).addScaledVector(dir, DIST.ms); P0.y += 0.22; L0.copy(h); L0.y -= 0.4; }   // 뒤통수 대신 비스듬한 앞모습
         else if (kind === 'low') { P0.copy(h).addScaledVector(faceDir(k), 2.7); P0.y = h.y - 0.78; L0.copy(h); L0.y += 0.12; }
         else if (kind === 'high') { P0.copy(h).addScaledVector(faceDir(k), 2.4); P0.y = h.y + 2.5; L0.copy(h); L0.y -= 0.45; }
         else { const dd = DIST[kind] || DIST.mcu; const dir = faceDir(k).applyAxisAngle(Y, cur.side * 0.18); P0.copy(h).addScaledVector(dir, dd); P0.y += kind === 'cu' ? 0.02 : 0.06; L0.copy(h); L0.y -= kind === 'cu' ? 0.14 : kind === 'mcu' ? 0.26 : kind === 'ms' ? 0.4 : 0.55; }
       }
+    };
+    // 가림 방지: 카메라와 주인공 얼굴 사이에 다른 인물 머리가 끼면 주인공 둘레로 카메라를 돌려 얼굴이 보이게
+    const headGap = (p, a, b) => { const ab = b.clone().sub(a), t = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq())); return a.clone().addScaledVector(ab, t).distanceTo(p); };
+    const frame0 = frame;
+    const frameClear = () => {
+      frame0();
+      const { kind, k } = cur;
+      if (!k || !actors[k] || ['els', 'ls', 'top', 'two'].includes(kind)) return;
+      const h = headLocal(k), P0 = want.pos;
+      const fg = kind === 'ots' ? otherOf(k) : null;
+      const others = vis().filter(j => j !== k).map(j => ({ j, p: headLocal(j), r: 0.55 * (actors[j].ch.root.scale.x || 1) }));
+      const blocked = P => others.some(o => { const near = headGap(o.p, P, h); return o.j === fg ? near < o.r * 0.45 : near < o.r || o.p.distanceTo(P) < o.r * 1.3; });
+      if (!blocked(P0)) return;
+      const off = P0.clone().sub(h);
+      for (const ang of [0.45, -0.45, 0.85, -0.85, 1.2, -1.2]) { const P = h.clone().add(off.clone().applyAxisAngle(Y, ang)); if (!blocked(P)) { P0.copy(P); return; } }
+      const P = h.clone().add(off.clone().multiplyScalar(0.7)); P.y += 0.5; P0.copy(P);   // 그래도 막히면 살짝 위에서
     };
     // 카메라 무빙 (샷 길이 동안 천천히): 달리 인/아웃 · 트럭 · 크레인 · 페데스탈 · 오빗
     const drift = () => {
@@ -542,9 +558,9 @@
       if (same && !o.move) return;          // 같은 샷이면 끊지 않고 롱테이크로 이어감
       const defMove = { els: 'down', ls: 'truck', two: 'in', fs: 'in', ms: 'in', mcu: 'in', cu: 'in', ots: 'ped', pov: 'still', back: 'in', low: 'still', high: 'up', top: 'up' }[kind];
       cur = { kind, k, move: o.move || defMove, dur: o.dur || (kind === 'els' ? 7 : kind === 'ls' ? 9 : 6), t: 0, hand: o.hand || 0, roll: o.dutch || 0, side: o.side || (Math.random() < 0.5 ? -1 : 1) };
-      frame();
+      frameClear();
       const FALL = { back: 'mcu', ots: 'mcu', pov: 'mcu', cu: 'two', mcu: 'two', ms: 'two', fs: 'ls', low: 'two', high: 'ls', two: 'ls' };
-      for (let n2 = 0; n2 < 5 && blocked(); n2++) { if (n2 === 0) cur.side *= -1; else { cur.kind = FALL[cur.kind] || 'ls'; if (cur.kind === 'ls') { frame(); break; } } frame(); }
+      for (let n2 = 0; n2 < 5 && blocked(); n2++) { if (n2 === 0) cur.side *= -1; else { cur.kind = FALL[cur.kind] || 'ls'; if (cur.kind === 'ls') { frameClear(); break; } } frameClear(); }
       drift();
       want.speed = o.cut === false ? 1.4 : 4;
       if (o.cut !== false) { camPos.copy(want.pos).add(dp); camLook.copy(want.look).add(dl); roll = cur.roll; }   // 하드 컷
@@ -640,7 +656,7 @@
         if (a.fly) { a.fly.t += dt; const k2 = Math.min(1, a.fly.t / a.fly.d); p.x = a.fly.x0 + (a.fly.x1 - a.fly.x0) * k2; p.y = a.home.y + Math.sin(k2 * Math.PI) * a.fly.h; ch.root.rotation.z = k2 * Math.PI * 4 * a.fly.spin; if (k2 >= 1) { a.fly = null; ch.root.rotation.z = 0; } }
       }
       for (const pr of props) if (pr.userData.spin) pr.rotation.y += dt * pr.userData.spin;
-      cur.t += dt * tScale; frame(); drift(); clampCam();
+      cur.t += dt * tScale; frameClear(); drift(); clampCam();
       const k2 = 1 - Math.exp(-dt * want.speed);
       camPos.lerp(wp.copy(want.pos).add(dp), k2); camLook.lerp(wl.copy(want.look).add(dl), k2);
       wp.copy(camPos); group.localToWorld(wp); wl.copy(camLook); group.localToWorld(wl);
