@@ -128,7 +128,7 @@
   place('home_p', { name: '플레이어의 집', district: 'WEST', x: -46.5, z: -31, bld: { type: 'villa', w: 9, d: 7, h: 6, player: true }, door: [-46.5, -26.4], interior: 'home_p_in',
     tags: ['home'], spots: [[-41.5, -24, ['yard', 'mailbox']], [-51.5, -24, ['yard', 'bench'], { seat: true, face: 0 }]] });
   place('park', { name: '센트럴 파크 & 비밀의 숲', district: 'WEST', x: -86, z: 22, r: 22, tags: ['park', 'flowers', 'trees', 'bench', 'bugs'],
-    spots: [[-80, 20, ['lawn', 'flowers']], [-86, 14, ['lawn']], [-101, 13, ['hammock'], { seat: true, lie: true, face: 0 }], [-106, 17, ['hammock'], { seat: true, lie: true, face: 0 }],
+    spots: [[-80, 20, ['lawn', 'flowers']], [-86, 14, ['lawn']], [-104.5, 15.5, ['hammock'], { seat: true, lie: true, face: 0 }], [-109, 20.5, ['hammock'], { seat: true, lie: true, face: 0 }],
       [-88, 33, ['stream', 'fish', 'quiet']], [-78, 34, ['stream', 'quiet'], { seat: true, face: Math.PI }],
       [-62, 28, ['pets']], [-118, 22, ['forest', 'bugs', 'quiet']], [-112, 28, ['forest', 'trees']],
       [-95, 26, ['boat', 'couple']], [-84, 25, ['lawn', 'stage']], [-92, 10, ['trees', 'bugs']]],

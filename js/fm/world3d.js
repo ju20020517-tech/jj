@@ -608,7 +608,7 @@
     for (const s of FM.Sim.SPOTS) {
       if (!s.place) continue;
       const face = s.face !== undefined ? s.face : 0;
-      if (s.tags.includes('hammock')) { if (!dyn._ham) { dyn._ham = 1; place(PM.decor('hammock'), -103.5, 15); } continue; }
+      if (s.tags.includes('hammock')) { place(PM.decor('hammock'), s.x, s.z); continue; }   // 눕는 자리마다 해먹 하나 (사람이 해먹 위에 눕게)
       if (s.tags.includes('sunbed')) { place(PM.decor('sunbed'), s.x, s.z, face); continue; }
       if (s.tags.includes('cafe') && s.seat) { place(PM.decor('chair'), s.x, s.z, face); continue; }
       if (s.tags.includes('pocha') || s.tags.includes('beachbar')) continue;

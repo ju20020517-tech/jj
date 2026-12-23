@@ -1116,7 +1116,7 @@
     // 섬의 벤치/카페 의자에 앉으면 좌석 높이에 맞춰 앉음
     if (v.loc === 'island' && v.spot && v.spot.seat && !v.spot.lie && v.spot.tags.includes('bench') && v.act.seatH === undefined && Math.hypot(v.x - v.spot.x, v.z - v.spot.z) < 0.8) v.act.seatH = v.spot.tags.includes('cafe') ? 0.48 : 0.49;
     // 선베드 · 해먹: 그 위에 제대로 눕기 (높이 + 긴 방향)
-    if (v.loc === 'island' && v.spot && v.spot.lie && Math.hypot(v.x - v.spot.x, v.z - v.spot.z) < 1) {
+    if (v.loc === 'island' && v.spot && v.spot.lie && ['SIT_REST', 'WATCH_LOOK', 'TALK_NPC', 'SLEEP', 'IDLE'].includes(v.state) && Math.hypot(v.x - v.spot.x, v.z - v.spot.z) < 1) {
       v.act.lie = v.spot.tags.includes('hammock') ? { h: 0.72, along: 'x' } : { h: 0.4, along: 'z' };
       if (!['lie', 'sleep'].includes(v.pose)) v.pose = v.act.pose = 'lie';
       v.x = v.spot.x; v.z = v.spot.z;
@@ -1502,11 +1502,19 @@
     }
     if (v.act) {
       v.act.t -= dtR * S.speed * Sim.CLOCK;
-      if (v.act.id === 'jog' && !v.route) {
-        // 광장 한 바퀴
-        const a = rnd(0, Math.PI * 2), c = v.spot || v;
-        planRoute(v, { loc: v.loc, x: c.x + Math.cos(a) * 6, z: c.z + Math.sin(a) * 6 }, { noMetro: true });
-        v.run = true; v.state = 'RUN';
+      if ((v.act.id === 'jog' || v.act.id === 'hike') && !(v.route && v.route.length)) {
+        // 조깅: 광장 한 바퀴 · 외딴곳 산책: 근처를 천천히 거닒 (빈 경로 [] 도 '도착'으로 보고 다음 구간을 잡음 — 제자리 뛰기 방지)
+        const jog = v.act.id === 'jog', c = v.spot || v;
+        let ok = false;
+        for (let k = 0; k < 4 && !ok; k++) {
+          const a = rnd(0, Math.PI * 2), r = jog ? 6 : rnd(4, 8);
+          const tx = c.x + Math.cos(a) * r, tz = c.z + Math.sin(a) * r;
+          if (v.loc === 'island' && (T.inWater(tx, tz) || T.blockedByBuilding(tx, tz, 0.4))) continue;
+          planRoute(v, { loc: v.loc, x: tx, z: tz }, { noMetro: true });
+          ok = !!(v.route && v.route.length);
+        }
+        if (ok) { v.run = jog; v.state = jog ? 'RUN' : 'WALK'; if (!jog) v.slowWalk = true; }
+        else v.act.t = 0;   // 갈 곳이 없으면 끝내고 다음 행동으로
       }
       if (v.act.t <= 0) {
         v.lastAct = v.act.id;

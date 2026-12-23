@@ -21,7 +21,7 @@
     // 혹시 그래픽 메모리 부족 등으로 WebGL이 끊겨도 브라우저가 되살릴 수 있게 (안 막으면 화면이 하얗게 멈춤)
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); console.warn('WebGL context lost — 복구 대기'); }, false);
     canvas.addEventListener('webglcontextrestored', () => { try { renderer.shadowMap.needsUpdate = true; } catch (e) { /* 무시 */ } }, false);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 1.35 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     // 그림자 지도는 두 프레임에 한 번만 갱신 (그림자 렌더가 장면 전체를 한 번 더 그리는 비용이라)

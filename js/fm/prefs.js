@@ -23,7 +23,7 @@
     if (n === level || !G.renderer) return;
     level = n;
     const r = G.renderer, sun = FM.W && FM.W.sun && FM.W.sun();
-    r.setPixelRatio(Math.min(DPR, n === 2 ? (MOBILE ? 1.35 : 1.75) : n === 1 ? 1 : 0.8));
+    r.setPixelRatio(Math.min(DPR, n === 2 ? 2 : n === 1 ? 1.6 : 1.25));
     const w = window.innerWidth, h = window.innerHeight; r.setSize(w, h, false);
     if (sun) {
       const size = n === 2 ? 1536 : 1024;
@@ -43,7 +43,7 @@
     acc += gap; n++;
     if (acc < 2000) return;
     const avg = acc / n; acc = 0; n = 0;
-    const target = P.fps30 ? 1000 / 26 : 1000 / 40;
+    const target = P.fps30 ? 1000 / 24 : 1000 / 32;
     if (avg > target && level > 0) { setLevel(level - 1); good = 0; }
     else if (avg < (P.fps30 ? 1000 / 31 : 1000 / 56)) { if (++good >= 10 && level < 2 && !raised) { raised = true; setLevel(level + 1); } }
     else good = 0;
@@ -51,7 +51,7 @@
   function applyGfx() {
     G.fpsCap = P.fps30 ? 30 : 0;
     if (P.gfx === 'high') setLevel(2); else if (P.gfx === 'low') setLevel(0);
-    else { raised = false; setLevel(MOBILE ? 1 : 2); }   // 자동: 모바일은 중간부터 시작
+    else { raised = false; setLevel(2); }   // 자동: 높음부터 시작 → 많이 느릴 때만 낮춤
   }
 
   // ---------------------------------------------------------

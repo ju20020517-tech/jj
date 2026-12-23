@@ -16,7 +16,8 @@
     const chars = new Set(); if (FM.Chars && FM.Chars.models) FM.Chars.models.forEach(m => chars.add(m.c.root));
     list = [];
     for (const ch of G.islandScene.children) {
-      if (chars.has(ch) || ch.isLight || ch.userData.keepAlways) continue;
+      if (chars.has(ch) || ch.isLight || ch.userData.keepAlways || ch.userData.tree) continue;
+      let inst = false; ch.traverse(m => { if (m.isInstancedMesh) inst = true; }); if (inst) continue;   // 인스턴스 묶음은 섬 전체에 퍼져 있어 상자 계산이 틀림 → 숨기지 않음
       const t = triCount(ch); if (t < HEAVY) continue;
       const box = new THREE.Box3().setFromObject(ch); if (box.isEmpty()) continue;
       const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());

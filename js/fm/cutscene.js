@@ -566,6 +566,9 @@
     const wp = new THREE.Vector3(), wl = new THREE.Vector3();
     // 카메라와 배우 사이를 가리는 꽃·풀·나무는 촬영 중에만 잠깐 숨김 (인스턴스는 그 한 그루만)
     const culled = [], culledInst = [];
+    // 원래 행렬은 섬 전체에서 한 번만 기억 (드라마가 겹치거나 같은 나무를 두 번 숨겨도 '숨긴 상태'를 원래 모습으로 착각하지 않게)
+    const ORIG = Cut._instOrig || (Cut._instOrig = new Map());
+    const hideInst = (o, i) => { let m = ORIG.get(o); if (!m) ORIG.set(o, m = new Map()); if (m.has(i)) return false; o.getMatrixAt(i, tmpM); m.set(i, tmpM.clone()); culledInst.push([o, i]); o.setMatrixAt(i, zeroM); return true; };
     const zeroM = new THREE.Matrix4().makeScale(0, 0, 0), tmpM = new THREE.Matrix4();
     const occRC = new THREE.Raycaster();
     const isMine = o => { for (let q = o; q; q = q.parent) if (q === group || (q.userData && q.userData.entity)) return true; return false; };
@@ -583,7 +586,7 @@
         for (const yOff of [0.1, -0.45, -0.8]) {
           segB.copy(hp); segB.y += yOff; segB.addScaledVector(segD.subVectors(segA, segB).normalize(), 0.35);
           for (const cnd of occCand) if (!cnd.hid && cnd.o.visible && segDist(cnd.c) < cnd.r + 0.12) { cnd.o.visible = false; cnd.hid = true; culled.push(cnd.o); }
-          for (const ci of occInst) if (!ci.hid && segDist(ci.p) < 0.55) { ci.hid = true; ci.o.getMatrixAt(ci.i, tmpM); culledInst.push([ci.o, ci.i, tmpM.clone()]); ci.o.setMatrixAt(ci.i, zeroM); dirty.add(ci.o); }
+          for (const ci of occInst) if (!ci.hid && segDist(ci.p) < 0.55) { ci.hid = true; if (hideInst(ci.o, ci.i)) dirty.add(ci.o); }
         }
       }
       for (const o of dirty) o.instanceMatrix.needsUpdate = true;
@@ -601,8 +604,8 @@
         if (o.isInstancedMesh) {
           for (let i = 0; i < o.count; i++) {
             o.getMatrixAt(i, tmpM); wpos.setFromMatrixPosition(tmpM).applyMatrix4(o.matrixWorld);
-            if (wpos.distanceTo(cw) < NEAR) occInst.push({ o, i, p: wpos.clone() });
-            if (inZone(wpos)) { culledInst.push([o, i, tmpM.clone()]); o.setMatrixAt(i, zeroM); o.instanceMatrix.needsUpdate = true; occInst[occInst.length - 1].hid = true; }
+            const near = wpos.distanceTo(cw) < NEAR, ent = near ? { o, i, p: wpos.clone() } : null; if (ent) occInst.push(ent);
+            if (inZone(wpos)) { if (hideInst(o, i)) o.instanceMatrix.needsUpdate = true; if (ent) ent.hid = true; }
           }
           return;
         }
@@ -615,7 +618,7 @@
         if (inZone(wpos)) { o.visible = false; culled.push(o); }
       });
     };
-    const restoreOccluders = () => { for (const o of culled) o.visible = true; for (const [o, i, m] of culledInst) { o.setMatrixAt(i, m); o.instanceMatrix.needsUpdate = true; } culled.length = 0; culledInst.length = 0; };
+    const restoreOccluders = () => { for (const o of culled) o.visible = true; for (const [o, i] of culledInst) { const mm = ORIG.get(o), m = mm && mm.get(i); if (m) { o.setMatrixAt(i, m); mm.delete(i); o.instanceMatrix.needsUpdate = true; } } culled.length = 0; culledInst.length = 0; };
     cine.tick = dt => {
       t += dt;
       for (const k of keys) {
