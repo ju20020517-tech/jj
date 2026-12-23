@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>찐구 모아 와르르 섬 ~평범한 내가 이 섬에선 우주최강?!~</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Sunflower:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="fm.css" />
+  <link rel="stylesheet" href="ui2.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="glass.css" />
+  <link rel="stylesheet" href="cozy.css" />
+  <link rel="stylesheet" href="cine.css" />
+  <link rel="stylesheet" href="cute.css" />
+</head>
+<body data-view="island">
+  <canvas id="game"></canvas>
+  <div id="warm"></div>
+  <div id="bubbles"></div>
+  <div id="fade"></div>
+  <div id="loading" hidden>🏝️ 섬으로 가는 중…</div>
+  <div id="start" hidden></div>
+
+  <div id="hud" hidden>
+    <div class="hud-top">
+      <!-- 시간 · 날씨 카드 -->
+      <div class="hc-card" id="hudClock" title="시간 · 날씨">
+        <div class="hc-row1"><i class="hc-ico" id="hcClock"></i><span class="hc-ap" id="hcAp">AM</span><b class="hc-hm" id="hcHm">7:00</b></div>
+        <div class="hc-row2"><span class="hc-date" id="hcDate">4월 1일</span><i class="hc-wd" id="hcWd">월</i><span class="hc-bar"></span><i class="hc-wx" id="hcWx"></i></div>
+      </div>
+      <div class="hud-right">
+        <div class="hp-pill coin" id="hudCoinsBox"><i class="hp-ico coin"></i><span id="hudCoins">0</span></div>
+        <div class="hp-pill stam"><i class="hp-ico bolt"></i><div class="bar"><i id="hudStam"></i></div></div>
+        <div class="chip mail" id="hudMail"></div>
+        <div class="hud-btns">
+          <button id="btnMap" title="지도 (M)"></button>
+          <button id="btnSound" title="소리"></button>
+          <button id="btnObserve" title="관찰" hidden></button>
+          <button id="btnRel" title="관계도" hidden></button>
+          <button id="btnPanel" title="수첩" hidden></button>
+        </div>
+      </div>
+      <!-- 다른 코드가 아직 쓰는 옛 칸 (화면엔 안 보임) -->
+      <div class="hud-legacy" hidden><button class="chip title" id="hudTitle"></button><div id="hudTime"></div><div id="hudWeather"></div><div class="chip speed"><button data-speed="0"></button><button data-speed="1"></button><button data-speed="4"></button><button data-speed="15"></button><button data-speed="60"></button></div></div>
+    </div>
+    <div id="notif"></div>
+    <div id="toasts"></div>
+    <div id="banner" hidden></div>
+    <div id="hint" hidden></div>
+    <button id="hintBtn" hidden>행동</button>
+
+    <aside id="side" class="open">
+      <nav>
+        <button class="tab" data-tab="villagers">👥 주민</button>
+        <button class="tab" data-tab="quest">📜 퀘스트</button>
+        <button class="tab" data-tab="bag">🎒 가방</button>
+        <button class="tab" data-tab="god">✨ 신의 툴</button>
+        <button class="tab" data-tab="settings">⚙️</button>
+        <button class="tab" data-tab="help">❓</button>
+      </nav>
+      <div id="sideBody"></div>
+    </aside>
+
+    <div id="obs" hidden></div>
+    <div id="editor" hidden></div>
+    <div id="dialog" hidden></div>
+    <div id="map" hidden>
+      <div class="map-head"><b>🗺️ 섬 지도</b><div class="map-layers" id="mapLayers"></div><button id="mapX" title="닫기 (M)">✕</button></div>
+      <div class="map-body">
+        <div class="map-cv"><canvas id="mapC" width="560" height="500"></canvas><div class="map-legend2"><span><i class="me"></i>나</span><span><i class="vl"></i>주민</span><span><i class="wr"></i>고민 중</span><span>⭐ 퀘스트</span><span>📍 목적지</span></div></div>
+        <div class="map-side"><input id="mapQ" class="map-q" placeholder="🔍 장소 · 주민 이름 검색"><div id="mapInfo"></div><div id="mapList"></div></div>
+      </div>
+    </div>
+    <div id="qtrack" hidden></div>
+
+    <div id="stick"><div id="knob"></div></div>
+    <div class="mbtns">
+      <button id="mSit">앉기</button><button id="mBug">채집</button><button id="mFish">낚시</button><button id="mRun">달리기</button><button id="mAct" class="big">행동</button>
+    </div>
+  </div>
+
+  <div id="modal" hidden></div>
+  <div id="dreamBox" hidden></div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="js/fm/icons.js"></script>
+  <script src="js/fm/loadscreen.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/character.js"></script>
+  <script src="js/acperson.js"></script>
+  <script src="js/cast30.js"></script>
+  <script src="js/fm/data.js"></script>
+  <script src="js/fm/map.js"></script>
+  <script src="js/fm/terrain.js"></script>
+  <script src="js/fm/roads2.js"></script>
+  <script src="js/fm/furniture.js"></script>
+  <script src="js/fm/interiors.js"></script>
+  <script src="js/fm/lines.js"></script>
+  <script src="js/fm/sim-core.js"></script>
+  <script src="js/fm/sim-social.js"></script>
+  <script src="js/fm/sim-events.js"></script>
+  <script src="js/fm/talk2.js"></script>
+  <script src="js/fm/drama.js"></script>
+  <script src="js/fm/needs.js"></script>
+  <script src="js/fm/mediate.js"></script>
+  <script src="js/fm/life.js"></script>
+  <script src="js/fm/guide.js"></script>
+  <script src="js/fm/play.js"></script>
+  <script src="js/fm/actex.js"></script>
+  <script src="js/fm/props.js"></script>
+  <script src="js/fm/roomkit.js"></script>
+  <script src="js/fm/roomkit2.js"></script>
+  <script src="js/fm/roomkit3.js"></script>
+  <script src="js/fm/roomkit4.js"></script>
+  <script src="js/fm/roomkit5.js"></script>
+  <script src="js/fm/roomkit6.js"></script>
+  <script src="js/fm/roomkit7.js"></script>
+  <script src="js/fm/roomkit8.js"></script>
+  <script src="js/fm/roomkit9.js"></script>
+  <script src="js/fm/roomkit10.js"></script>
+  <script src="js/fm/roomkit11.js"></script>
+  <script src="js/fm/roomkit12.js"></script>
+  <script src="js/fm/roomkit13.js"></script>
+  <script src="js/fm/roomkit14.js"></script>
+  <script src="js/fm/roomkit15.js"></script>
+  <script src="js/fm/roomkit16.js"></script>
+  <script src="js/fm/roomkit18.js"></script>
+  <script src="js/fm/roomkit19.js"></script>
+  <script src="js/fm/roomkit20.js"></script>
+  <script src="js/fm/roomkit21.js"></script>
+  <script src="js/fm/roomkit22.js"></script>
+  <script src="js/fm/roomkit23.js"></script>
+  <script src="js/fm/roomkit24.js"></script>
+  <script src="js/fm/roomkit25.js"></script>
+  <script src="js/fm/roomkit17.js"></script>
+  <script src="js/fm/furnthumb.js"></script>
+  <script src="js/fm/acbld.js"></script>
+  <script src="js/fm/acbld2.js"></script>
+  <script src="js/fm/acbld3.js"></script>
+  <script src="js/fm/acbld4.js"></script>
+  <script src="js/fm/acbld5.js"></script>
+  <script src="js/fm/acbld6.js"></script>
+  <script src="js/fm/acbld7.js"></script>
+  <script src="js/fm/anim.js"></script>
+  <script src="js/fm/world3d.js"></script>
+  <script src="js/fm/chars3d.js"></script>
+  <script src="js/fm/portrait.js"></script>
+  <script src="js/fm/faces.js"></script>
+  <script src="js/fm/interior3d.js"></script>
+  <script src="js/fm/audio.js"></script>
+  <script src="js/fm/voice.js"></script>
+  <script src="js/fm/persona.js"></script>
+  <script src="js/fm/ui.js"></script>
+  <script src="js/fm/ui2.js"></script>
+  <script src="js/fm/cutscene.js"></script>
+  <script src="js/fm/vignettes.js"></script>
+  <script src="js/fm/album.js"></script>
+  <script src="js/fm/moral.js"></script>
+  <script src="js/fm/values.js"></script>
+  <script src="js/fm/outing.js"></script>
+  <script src="js/fm/schedule.js"></script>
+  <script src="js/fm/npclife.js"></script>
+  <script src="js/fm/sunsetgarden.js"></script>
+  <script src="js/fm/beach.js"></script>
+  <script src="js/fm/flora.js"></script>
+  <script src="js/fm/townlife.js"></script>
+  <script src="js/fm/photo.js"></script>
+  <script src="js/fm/places2.js"></script>
+  <script src="js/fm/consume.js"></script>
+  <script src="js/fm/minigames.js"></script>
+  <script src="js/fm/staff2.js"></script>
+  <script src="js/fm/phone.js"></script>
+  <script src="js/fm/phoneapps.js"></script>
+  <script src="js/fm/castjobs.js"></script>
+  <script src="js/fm/love2.js"></script>
+  <script src="js/fm/talk3.js"></script>
+  <script src="js/fm/rumors.js"></script>
+  <script src="js/fm/housing.js"></script>
+  <script src="js/fm/underground.js"></script>
+  <script src="js/fm/places3.js"></script>
+  <script src="js/fm/places4.js"></script>
+  <script src="js/fm/diary.js"></script>
+  <script src="js/fm/interact.js"></script>
+  <script src="js/fm/talkmenu.js"></script>
+  <script src="js/fm/notedata.js"></script>
+  <script src="js/fm/notebook.js"></script>
+  <script src="js/fm/chainB.js"></script>
+  <script src="js/fm/chains2.js"></script>
+  <script src="js/fm/crossings.js"></script>
+  <script src="js/fm/specrel.js"></script>
+  <script src="js/fm/solo.js"></script>
+  <script src="js/fm/solo1.js"></script>
+  <script src="js/fm/solo2.js"></script>
+  <script src="js/fm/solo3.js"></script>
+  <script src="js/fm/solo4.js"></script>
+  <script src="js/fm/solo5.js"></script>
+  <script src="js/fm/solo6.js"></script>
+  <script src="js/fm/solo7.js"></script>
+  <script src="js/fm/solo8.js"></script>
+  <script src="js/fm/chem.js"></script>
+  <script src="js/fm/groups.js"></script>
+  <script src="js/fm/jobdata1.js"></script>
+  <script src="js/fm/jobdata2.js"></script>
+  <script src="js/fm/jobint.js"></script>
+  <script src="js/fm/castprofile.js"></script>
+  <script src="js/fm/relations.js"></script>
+  <script src="js/fm/relmap.js"></script>
+  <script src="js/fm/romdata.js"></script>
+  <script src="js/fm/fate.js"></script>
+  <script src="js/fm/romstyle.js"></script>
+  <script src="js/fm/heart.js"></script>
+  <script src="js/fm/gloomdata.js"></script>
+  <script src="js/fm/gloom.js"></script>
+  <script src="js/fm/kidsdata.js"></script>
+  <script src="js/fm/kids.js"></script>
+  <script src="js/fm/kids2.js"></script>
+  <script src="js/fm/daily2data1.js"></script>
+  <script src="js/fm/daily2data2.js"></script>
+  <script src="js/fm/daily2data3.js"></script>
+  <script src="js/fm/daily2data4.js"></script>
+  <script src="js/fm/daily2.js"></script>
+  <script src="js/fm/dx.js"></script>
+  <script src="js/fm/dxd1.js"></script>
+  <script src="js/fm/dxd2.js"></script>
+  <script src="js/fm/dxd3.js"></script>
+  <script src="js/fm/dxd4.js"></script>
+  <script src="js/fm/dxd5.js"></script>
+  <script src="js/fm/dxd6.js"></script>
+  <script src="js/fm/dxd7.js"></script>
+  <script src="js/fm/dxd8.js"></script>
+  <script src="js/fm/dxs1.js"></script>
+  <script src="js/fm/dxs2.js"></script>
+  <script src="js/fm/dxs3.js"></script>
+  <script src="js/fm/dxs4.js"></script>
+  <script src="js/fm/dxs5.js"></script>
+  <script src="js/fm/dxs6.js"></script>
+  <script src="js/fm/dxs7.js"></script>
+  <script src="js/fm/dxs8.js"></script>
+  <script src="js/fm/dxc1.js"></script>
+  <script src="js/fm/dxc2.js"></script>
+  <script src="js/fm/dxc3.js"></script>
+  <script src="js/fm/dxc4.js"></script>
+  <script src="js/fm/dxc5.js"></script>
+  <script src="js/fm/dxc6.js"></script>
+  <script src="js/fm/dxc7.js"></script>
+  <script src="js/fm/dxc8.js"></script>
+  <script src="js/fm/dxc9.js"></script>
+  <script src="js/fm/dxc10.js"></script>
+  <script src="js/fm/dxc11.js"></script>
+  <script src="js/fm/island2.js"></script>
+  <script src="js/fm/lines2d1.js"></script>
+  <script src="js/fm/lines2d2.js"></script>
+  <script src="js/fm/lines2d3.js"></script>
+  <script src="js/fm/lines2d4.js"></script>
+  <script src="js/fm/lines3d1.js"></script>
+  <script src="js/fm/lines3d2.js"></script>
+  <script src="js/fm/lines3d3.js"></script>
+  <script src="js/fm/lines3d4.js"></script>
+  <script src="js/fm/lines3d5.js"></script>
+  <script src="js/fm/lines3d6.js"></script>
+  <script src="js/fm/lines3d7.js"></script>
+  <script src="js/fm/lines3d8.js"></script>
+  <script src="js/fm/lines2.js"></script>
+  <script src="js/fm/perf.js"></script>
+  <script src="js/fm/fill.js"></script>
+  <script src="js/fm/mgskin.js"></script>
+  <script src="js/fm/climb.js"></script>
+  <script src="js/fm/clearpath.js"></script>
+  <script src="js/fm/main.js"></script>
+  <script src="js/fm/prefs.js"></script>
+  <script src="js/fm/native.js"></script>
+  <script src="js/fm/hud2.js"></script>
+  <script src="js/fm/legacyoff.js"></script>
+  <script src="js/fm/nb.js"></script>
+  <script src="js/fm/scenes.js"></script>
+  <script src="js/fm/imap.js"></script>
+  <script src="js/fm/firstday.js"></script>
+  <script src="js/fm/talkmenu2.js"></script>
+  <script src="js/fm/vlife.js"></script>
+  <script src="js/fm/animals.js"></script>
+  <script src="js/fm/stafflook.js"></script>
+  <script src="js/fm/smalltalk.js"></script>
+  <script src="js/fm/bgmauto.js"></script>
+  <script src="js/fm/cutpill.js"></script>
+  <script src="js/fm/towerui.js"></script>
+</body>
+</html>
