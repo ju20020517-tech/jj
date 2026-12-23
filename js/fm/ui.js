@@ -367,7 +367,7 @@
       const pt = Soc.partnerOf(v.id);
       const act = v.act ? v.act.name : v.moving ? '이동 중' : (D.STATES[v.state] || {}).ko || v.state;
       return `<div class="vrow" data-id="${v.id}"><span class="vic">${icon(v)}</span><div class="vinfo"><b>${esc(v.name)}</b>${v.child ? ` <small class="tag">👶 ${D.GROWTH.find(g => g.id === v.child.stage).name}</small>` : ''}${pt ? ` <small class="tag pink">💕 ${esc(Sim.nameOf(pt))}</small>` : ''}${v.balloon ? ` <span class="bal ${v.balloon.color}">!</span>` : ''}
-        <small>${esc(v.title)}</small><small class="muted">📍 ${esc(locName(v))} · ${esc(act)} · ${Soc.stageName(r.friendship_stage)}</small></div>
+        <small>${!FM.Know || FM.Know.tier(v) >= 2 ? esc(v.title) : '❔ 아직 잘 모르는 사이'}</small><small class="muted">📍 ${esc(locName(v))} · ${esc(act)} · ${Soc.stageName(r.friendship_stage)}</small></div>
         <div class="vbtn"><button data-a="prof">프로필</button><button data-a="go">찾기</button></div></div>`;
     }).join('');
     body.innerHTML = `<div class="panel-top"><button class="btn small" id="addV">➕ 주민 이주시키기</button> <span class="muted">${s.villagers.length}명 · 아파트 ${s.villagers.filter(v => v.home && v.home.startsWith('apt')).length}/20호${FM.Ug && FM.Ug.isOpen() ? ` · 지하 ${s.villagers.filter(v => v.home && v.home.startsWith('ug-')).length}/${FM.Ug.ROOMS.length}호` : ''}</span></div>${rows}`;
@@ -1385,7 +1385,7 @@
       bindGo(info, { place: p.id });
     } else if (mapSel.type === 'v') {
       const v = Sim.byId(mapSel.id); const w = FM.Guide.whereIs(v);
-      info.innerHTML = `<h3>${icon(v)} ${esc(v.name)}</h3><div class="who">${esc(v.title)}</div><p>📍 ${esc(w ? w.label : '?')}${v.balloon ? ' · <b style="color:#ff5d9e">고민이 있어요(!)</b>' : ''}</p>${goButtons({ villager: v.id }, false)}`;
+      info.innerHTML = `<h3>${icon(v)} ${esc(v.name)}</h3><div class="who">${!FM.Know || FM.Know.tier(v) >= 2 ? esc(v.title) : '❔ 아직 잘 모르는 사이'}</div><p>📍 ${esc(w ? w.label : '?')}${v.balloon ? ' · <b style="color:#ff5d9e">고민이 있어요(!)</b>' : ''}</p>${goButtons({ villager: v.id }, false)}`;
       bindGo(info, { villager: v.id });
     } else {
       info.innerHTML = `<h3>🚩 선택한 지점</h3><p>${esc(MAP.DISTRICTS[FM.T.district(mapSel.x, mapSel.z)].name)}</p>${goButtons({ x: mapSel.x, z: mapSel.z, label: '선택한 지점' }, false)}`;

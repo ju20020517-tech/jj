@@ -542,3 +542,12 @@ body:has(.md.pfbook) #side .nb-marks, body:has(.md.pfbook) #side .nb-close { vis
 .tt-slot small { font-family: 'Sunflower', sans-serif; font-size: 12.5px; opacity: .75; }
 .tt-del { flex: none; border: 0; background: transparent; color: #c9b49a; font-size: 15px; padding: 6px; cursor: pointer; }
 .tt-del:hover { color: #d9785a; }
+
+/* 🔒 프로필 해금 (smalltalk.js) */
+.kn-lock { display: inline-block; font-size: 11.5px; font-style: normal; font-weight: 700; color: #b0957a; background: #f6ecdc; border: 1.5px dashed #e2cfb2; border-radius: 10px; padding: 1px 8px; }
+.pf-card.kn-locked p.kn-lock { display: block; text-align: center; padding: 10px 8px; margin: 4px 0 0; }
+.pb-tags .k.kn-q { background: #f6ecdc !important; color: #b0957a !important; border: 1.5px dashed #e2cfb2 !important; }
+.kn-page { text-align: center; padding: 34px 18px; color: #8a6a4a; }
+.kn-page .kn-big { font-size: 40px; margin-bottom: 8px; opacity: .8; }
+.kn-page b { display: block; font-size: 14.5px; color: #7a5a3a; margin-bottom: 6px; }
+.kn-page p { font-size: 12.5px; line-height: 1.6; margin: 0; }

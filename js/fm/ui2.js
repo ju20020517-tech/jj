@@ -90,7 +90,7 @@
       list.innerHTML = vs.length ? vs.map(v => `<div class="vcard" data-id="${v.id}">
           <div class="vface">${face(v, 52)}${v.balloon ? `<span class="vbal ${v.balloon.color}">${v.balloon.kind === 'marry' ? '💍' : '!'}</span>` : ''}<span class="vmood"></span></div>
           <div class="vmain"><div class="vname"><b>${esc(v.name)}</b>${v.child ? `<small class="tag">👶 ${growth(v)}</small>` : ''}${Soc.partnerOf(v.id) ? `<small class="tag pink">💕 ${esc(Sim.nameOf(Soc.partnerOf(v.id)))}</small>` : ''}</div>
-            <div class="vsub">${esc(v.title)}</div><div class="vloc"></div></div>
+            <div class="vsub">${!FM.Know || FM.Know.tier(v) >= 2 ? esc(v.title) : '❔ 아직 잘 모르는 사이'}</div><div class="vloc"></div></div>
           <div class="vside"><span class="vrel"></span><button class="vgo" title="찾아가기">📍</button></div></div>`).join('') : '<p class="muted center">조건에 맞는 주민이 없어요</p>';
       list.querySelectorAll('.vcard').forEach(c => {
         const v = Sim.byId(c.dataset.id);
@@ -135,25 +135,32 @@
     return (out.length ? `<div class="kv"><span>가족</span><b>${out.join('<br>')}</b></div>` : '') + extra;
   }
   let pfTab = 'info';
+  // 🔒 해금 (smalltalk.js FM.Know) — 없으면 다 보임
+  const KN = () => FM.Know;
+  const tierOf = v => (KN() ? KN().tier(v) : 4);
+  const canK = (v, need, fact) => (KN() ? KN().can(v, need, fact) : true);
+  const lockK = need => (KN() ? KN().lock(need) : '');
+  const lockCard = (title, need) => `<section class="pf-card kn-locked"><h5>${title}</h5><p class="kn-lock">${KN() ? KN().lockTxt(need) : ''}</p></section>`;
   UI.showProfile = function (v, tab) {
     if (!v || v.staff) return;
     if (tab) pfTab = tab;
     const ks = [v.keys.L1, v.keys.L2, v.keys.L3, v.keys.L4];
     const TABS = [['info', '개요', '#f58664', `📋 오늘의 ${v.name}`], ['note', '알아가기', '#7d9fd8', `🔑 내가 아는 ${v.name}`], ['rel', '관계', '#f59ab0', `👥 ${v.name}의 사람들`], ['love', '가족', '#f2b43a', '💞 사랑과 가족'], ['home', '집', '#55b98d', '🏡 사는 곳']];
     const rp = Soc.rel(v.id, P), m = mood(v), hn = Math.max(0, Math.min(5, Math.round((rp.friendship_point || 0) / 20)));
-    const tags = ks.map((k, i) => `<span class="k l${i + 1}" title="${esc(D.kw(k).desc || '')}">${D.kw(k).icon || ''} ${D.kw(k).name}</span>`).join('') + (v.extraMain || []).map(k => `<span class="k l1">${D.kw(k).icon} ${D.kw(k).name}</span>`).join('') + (FM.Moral ? FM.Moral.chips(v) : '');
+    const kk = k => !KN() || KN().keyKnown(v, k);
+    const tags = ks.map((k, i) => kk(k) ? `<span class="k l${i + 1}" title="${esc(D.kw(k).desc || '')}">${D.kw(k).icon || ''} ${D.kw(k).name}</span>` : `<span class="k kn-q" title="수다로 알아 가 보세요">❔ ???</span>`).join('') + (tierOf(v) >= 2 ? (v.extraMain || []).map(k => `<span class="k l1">${D.kw(k).icon} ${D.kw(k).name}</span>`).join('') : '') + (FM.Moral && tierOf(v) >= 3 ? FM.Moral.chips(v) : '');
     UI.modal('', `
       <div class="pb">
         <div class="pb-pg pb-l">
           <div class="pb-pol"><i class="tp a"></i><i class="tp b"></i>${FM.Face.img(v, 176, 'pb-photo', null, 'photo')}<b>${esc(v.name)}${v.nick ? ` <small>'${esc(v.nick)}'</small>` : ''}</b></div>
           <div class="pb-notes">
             <div class="sn y">📍 ${esc(locName(v))}<small>${esc(actName(v))}</small></div>
-            <div class="sn g">${m[0]} ${esc(m[1])}</div>
+            <div class="sn g">${canK(v, 1, 'mood') ? `${m[0]} ${esc(m[1])}` : '❔ 기분은 아직 몰라요'}</div>
             <div class="sn p"><span class="hs">${'♥'.repeat(hn)}<em>${'♡'.repeat(5 - hn)}</em></span><small>${esc(Soc.stageName(rp.friendship_stage) || '')}${rp.permanent ? ' 💎' : ''}</small></div>
           </div>
-          <div class="pb-quote">“${esc(v.title)}”${v.child ? ` <small>👶 ${growth(v)}</small>` : ''}</div>
+          <div class="pb-quote">${tierOf(v) >= 2 ? `“${esc(v.title)}”` : '<span class="kn-lock">❔ 어떤 사람인지 아직 잘 몰라요</span>'}${v.child ? ` <small>👶 ${growth(v)}</small>` : ''}</div>
           <div class="pb-tags pf-kw">${tags}</div>
-          <div class="pb-th">💭 ${esc(Sim.thought(v))}</div>
+          <div class="pb-th">${tierOf(v) >= 2 ? `💭 ${esc(Sim.thought(v))}` : `💭 <i class="kn-lock">${KN() ? KN().lockTxt(2) : ''}</i>`}</div>
           <div class="pb-acts"><button class="pb-main" data-a="talk">💬 말 걸기</button><button data-a="go">📍 찾아가기</button><button data-a="room">🏠 방 보기</button><button class="pb-ic" data-a="map" title="관계도">🕸️</button><button class="pb-ic" data-a="voice" title="목소리 듣기">🔊</button></div>
         </div>
         <div class="pb-ring"></div>
@@ -167,7 +174,8 @@
         const T = TABS.find(t => t[0] === pfTab);
         b.querySelector('.pb-h').textContent = T[3];
         const pb = b.querySelector('.pb-body');
-        pb.innerHTML = ({ info: pfInfo, note: v2 => (FM.Note ? FM.Note.page(v2) : ''), rel: pfRel, love: pfLove, home: pfHome })[pfTab](v);
+        const NEED = { rel: 2, love: 3, home: 1 }, nd = NEED[pfTab] || 0;
+        pb.innerHTML = (nd && !canK(v, nd, pfTab === 'home' ? 'home' : null)) ? `<div class="kn-page"><div class="kn-big">🔒</div><b>${KN().lockTxt(nd)}</b><p>말을 걸고, 수다를 떨고, 작은 선물을 건네며 가까워져 보세요.</p></div>` : ({ info: pfInfo, note: v2 => (FM.Note ? FM.Note.page(v2) : ''), rel: pfRel, love: pfLove, home: pfHome })[pfTab](v);
         pb.scrollTop = 0;
         pb.querySelectorAll('[data-open]').forEach(x => x.onclick = () => { const o = Sim.byId(x.dataset.open); if (o) UI.showProfile(o); });
         if (pfTab === 'home') bindHome(pb, v, paint);
@@ -193,36 +201,37 @@
         <section class="pf-card"><h5>${m[0]} 지금</h5>
           <div class="kv"><span>위치</span><b>${esc(locName(v))}</b></div>
           <div class="kv"><span>하는 일</span><b>${esc(actName(v))}</b></div>
-          <div class="kv"><span>일정</span><b>${esc(v.blockLabel || '-')}</b></div>${FM.Schedule && FM.Schedule.describe(v) ? `<div class="kv"><span>오늘 일정표</span><b>${esc(FM.Schedule.describe(v))}</b></div>` : ''}
-          <div class="kv"><span>기분</span><b>${m[1]}</b></div>
+          ${tierOf(v) >= 1 ? `<div class="kv"><span>일정</span><b>${esc(v.blockLabel || '-')}</b></div>${FM.Schedule && FM.Schedule.describe(v) ? `<div class="kv"><span>오늘 일정표</span><b>${esc(FM.Schedule.describe(v))}</b></div>` : ''}` : `<div class="kv"><span>일정</span><b>${lockK(1)}</b></div>`}
+          <div class="kv"><span>기분</span><b>${canK(v, 1, 'mood') ? m[1] : lockK(1)}</b></div>
           ${v.status.hospital ? `<div class="kv"><span>🏥 입원</span><b>${esc(v.status.disease)}</b></div>` : ''}
         </section>
-        <section class="pf-card"><h5>📊 컨디션</h5>
+        ${tierOf(v) < 3 ? lockCard('📊 컨디션', 3) : `<section class="pf-card"><h5>📊 컨디션</h5>
           <div class="stat"><span>🍙 배부름</span>${bar(100 - v.hunger, '#ffb86b')}</div>
           <div class="stat"><span>⚡ 에너지</span>${bar(v.energy, '#7fd47f')}</div>
           <div class="stat"><span>😣 스트레스</span>${bar(v.stress, '#ff8a8a')}</div>
           <div class="stat"><span>🌧️ 우울</span>${bar(v.depression, '#8aa8ff')}</div>
           <div class="stat"><span>⭐ 평판</span>${bar(v.reputation, '#ffd84a')}</div>
-        </section>
+        </section>`}
         <section class="pf-card"><h5>🙋 나와의 사이</h5>
           <div class="kv"><span>관계</span><b>${Soc.stageName(rp.friendship_stage)}${rp.permanent ? ' 💎' : ''}</b></div>
           <div class="stat"><span>친밀도</span>${bar(rp.friendship_point, '#ff9ec4')}</div>
           <div class="stat"><span>신뢰도</span>${bar(rp.trust_level, '#8fd0ff')}</div>
-          <div class="stat"><span>💗 설렘</span>${bar(Soc.F(v.id, P).romance, '#ff6f9f')}</div>
+          ${tierOf(v) >= 3 ? `<div class="stat"><span>💗 설렘</span>${bar(Soc.F(v.id, P).romance, '#ff6f9f')}</div>` : ''}
         </section>
         <section class="pf-card"><h5>💼 생활</h5>
-          <div class="kv"><span>직업</span><b>${Sim.JOB_NAMES[v.job] || '-'}</b></div>
-          <div class="kv"><span>지갑</span><b>🪙 ${Math.floor(v.coins).toLocaleString()}${v.debt ? ` <small class="neg">(빚 ${v.debt})</small>` : ''}</b></div>
-          <div class="kv"><span>집</span><b>${esc(homeName(v.home))}</b></div>
-          ${familyKv(v)}
-          <div class="kv"><span>자주 하는 일</span><b>${esc(topActs.join(', ') || '-')}</b></div>
+          <div class="kv"><span>직업</span><b>${canK(v, 1, 'job') ? (Sim.JOB_NAMES[v.job] || '-') : lockK(1)}</b></div>
+          ${tierOf(v) >= 3 ? `<div class="kv"><span>지갑</span><b>🪙 ${Math.floor(v.coins).toLocaleString()}${v.debt ? ` <small class="neg">(빚 ${v.debt})</small>` : ''}</b></div>` : ''}
+          <div class="kv"><span>집</span><b>${canK(v, 1, 'home') ? esc(homeName(v.home)) : lockK(1)}</b></div>
+          ${tierOf(v) >= 2 ? familyKv(v) : ''}
+          <div class="kv"><span>자주 하는 일</span><b>${tierOf(v) >= 2 ? esc(topActs.join(', ') || '-') : lockK(2)}</b></div>
         </section>
       </div>
-      ${FM.Needs ? pfMind(v) : ''}
+      ${FM.Needs && tierOf(v) >= 3 ? pfMind(v) : ''}
       <section class="pf-card wide"><h5>🎁 취향</h5>
-        <p>좋아하는 선물: <b>${esc(v.giftLikes.join(', '))}</b>${v.giftDislikes.length ? ` · 싫어하는 선물: ${esc(v.giftDislikes.join(', '))}` : ''}<br>
-        관심사: ${v.likesKeys.map(kwName).join(', ')}${v.likesSpecies ? ` · 좋아하는 종: ${(ISLE.SPECIES[v.likesSpecies] || {}).name || ''}` : ''}${v.quirks.length ? `<br>숨은 특징: ${v.quirks.map(esc).join(', ')}` : ''}</p>
-        ${ex ? `<p class="pf-ex">📖 <b>${ex.title}</b> — ${esc(ex.pattern)}<br>💬 "${esc(ex.line)}"</p>` : ''}
+        ${(() => { const lk = KN() ? KN().likesKnown(v) : v.giftLikes, t = tierOf(v), dk = t >= 3 || (KN() && KN().facts(v).dislike);
+          return `<p>좋아하는 선물: <b>${lk.length ? esc(lk.map(x => (D.ITEMS[x] || {}).name || x).join(', ')) : ''}</b>${lk.length < v.giftLikes.length ? ` ${lk.length ? '· ' : ''}<span class="kn-lock">❔ ${v.giftLikes.length - lk.length}개 더 — 「요즘 뭐 좋아해?」로 물어보세요</span>` : ''}${v.giftDislikes.length && dk ? ` · 싫어하는 선물: ${esc(v.giftDislikes.map(x => (D.ITEMS[x] || {}).name || x).join(', '))}` : ''}<br>
+        관심사: ${t >= 2 ? v.likesKeys.map(kwName).join(', ') + (v.likesSpecies ? ` · 좋아하는 종: ${(ISLE.SPECIES[v.likesSpecies] || {}).name || ''}` : '') : lockK(2)}${v.quirks.length && t >= 3 ? `<br>숨은 특징: ${v.quirks.map(esc).join(', ')}` : ''}</p>`; })()}
+        ${ex && tierOf(v) >= 3 ? `<p class="pf-ex">📖 <b>${ex.title}</b> — ${esc(ex.pattern)}<br>💬 "${esc(ex.line)}"</p>` : ''}
       </section>`;
   }
 
@@ -297,8 +306,8 @@
         <button class="btn small" id="pfFam">🌳 마을 가계도</button>
       </section>
     </div>
-    <section class="pf-card wide"><h5>📖 ${D.L1[v.keys.L1].name} 성격의 사랑법</h5>
-      <p>💕 ${esc(life.love)}<br>💬 "${esc(life.loveLine)}"<br>💍 ${esc(life.marriage)}<br>👶 ${esc(life.parenting)}</p></section>`;
+    ${tierOf(v) < 4 ? lockCard('📖 이 주민의 사랑법', 4) : `<section class="pf-card wide"><h5>📖 ${D.L1[v.keys.L1].name} 성격의 사랑법</h5>
+      <p>💕 ${esc(life.love)}<br>💬 "${esc(life.loveLine)}"<br>💍 ${esc(life.marriage)}<br>👶 ${esc(life.parenting)}</p></section>`}`;
   }
 
   function pfHome(v) {

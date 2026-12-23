@@ -159,9 +159,9 @@
     return `<div class="nv-card" style="--sb:${bg};--si:${ink}" data-vid="${v.id}">
       <div class="nv-face">${face(v, 96)}${v.balloon ? '<em>!</em>' : ''}</div>
       <div class="nv-info"><div class="nv-nm"><b>${esc(v.name)}</b>${lover ? '<span class="nv-love">♥ 연인</span>' : ''}</div>
-        ${v.title ? `<div class="nv-tt">${esc(v.title)}</div>` : ''}
+        ${v.title ? `<div class="nv-tt">${!FM.Know || FM.Know.tier(v) >= 2 ? esc(v.title) : '❔ 아직 잘 모르는 사이'}</div>` : ''}
         <div class="nv-rel">${heartRow(fpOf(v))}<span>${esc(stageName(sg))}</span></div>
-        <div class="nv-chips"><span>📍 ${esc(w ? w.label : '섬 어딘가')}</span><span>${esc(act)}</span><span>${mood}</span></div>
+        <div class="nv-chips"><span>📍 ${esc(w ? w.label : '섬 어딘가')}</span><span>${esc(act)}</span><span>${!FM.Know || FM.Know.can(v, 1, 'mood') ? mood : '기분 ❔'}</span></div>
         <div class="nv-acts"><button class="main" data-va="talk">말 걸기</button><button data-va="go">걸어서 가기</button><button data-va="prof">프로필</button></div></div></div>`;
   }
   function vGrid(vs, cur) {
