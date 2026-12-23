@@ -35,7 +35,7 @@
   venue('mall_in', { name: '플래티넘 타워', place: 'mall', w: 16, d: 11, floor: 'marble', floorColor: 0xf1eee8, wall: 0xffffff, light: 'cool',
     furn: [f('clothes_rack', -5, -3.5), f('clothes_rack', -5, -0.5), f('mannequin_gold', 0, -3), f('accessory_shelf', -1.5, 1.5), f('salon_chair', 4, -3.5), f('salon_chair', 6, -3.5),
       f('counter', 4.5, 1.5), f('holo_board', 0, -5.3), f('mirror_full', -7.5, 2, 90)] });
-  venue('arcade_in', { name: '네온 스파크', place: 'arcade', w: 16, d: 12, floor: 'tile', floorColor: 0x1a1030, wall: 0x14101f, light: 'neon',
+  venue('arcade_in', { name: '두근두근 오락실', place: 'arcade', w: 16, d: 12, floor: 'tile', floorColor: 0x1a1030, wall: 0x14101f, light: 'neon',
     furn: [f('arcade_cab', -6.5, -4.5), f('arcade_cab', -5.3, -4.5), f('arcade_cab', -4.1, -4.5), f('pump_pad', -5.5, -1), f('pump_pad', -3.5, -1), f('claw_machine', -6, 3),
       f('bowling_lane', 1, 0), f('bowling_lane', 2.5, 0), f('bowling_lane', 4, 0), f('bowling_lane', 5.5, 0), f('bench_long', 3.2, 5.3, 180), f('neon_sign', 0, -5.8)] });
   venue('sushi_in', { name: '24시 회전초밥', place: 'sushi', w: 9, d: 6, floor: 'wood', floorColor: 0xd9b88a, wall: 0xf4e1c1,

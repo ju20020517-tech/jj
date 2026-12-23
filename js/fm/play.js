@@ -1,7 +1,7 @@
 /* =========================================================
  *  플레이어의 가구 · 놀이 시설 상호작용
  *   - 집/주민 방/가게 안의 모든 가구: 앉기, 눕기, 요리, TV, 노래방, 운동 ...
- *   - 놀이 센터(네온 스파크): 오락기, 인형뽑기, 볼링, 펌프 — 타이밍 미니게임
+ *   - 놀이 센터(두근두근 오락실): 오락기, 인형뽑기, 볼링, 펌프 — 타이밍 미니게임
  *   - (마을 놀이터 기구는 철거됨)
  *   - 같은 방의 주민들이 구경하며 반응함
  * ========================================================= */
@@ -117,7 +117,7 @@
         break;
       case 'mirror': toast(pick(['🪞 오늘도 빛나는 얼굴!', '🪞 머리가 조금 뻗쳤다…', '🪞 거울아 거울아, 섬에서 누가 제일 멋지니?'])); break;
       case 'arcade':
-        miniGame({ title: '🕹️ 네온 스파크 — 우주 슈팅', icon: '🚀', speed: 1.6, onEnd: sc => { const pts = sc * 137; p.arcadeBest = Math.max(p.arcadeBest || 0, pts); toast(`🕹️ ${pts.toLocaleString()}점! (최고 기록 ${p.arcadeBest.toLocaleString()})`); if (sc >= 90) { p.coins += 30; toast('🏆 하이스코어 보너스 +30🪙'); } audience(sc >= 70 ? '😲' : '😆', 1, sc >= 70 ? '와 고수다!' : '나도 해볼래!'); } });
+        miniGame({ title: '🕹️ 두근두근 오락실 — 우주 슈팅', icon: '🚀', speed: 1.6, onEnd: sc => { const pts = sc * 137; p.arcadeBest = Math.max(p.arcadeBest || 0, pts); toast(`🕹️ ${pts.toLocaleString()}점! (최고 기록 ${p.arcadeBest.toLocaleString()})`); if (sc >= 90) { p.coins += 30; toast('🏆 하이스코어 보너스 +30🪙'); } audience(sc >= 70 ? '😲' : '😆', 1, sc >= 70 ? '와 고수다!' : '나도 해볼래!'); } });
         break;
       case 'claw':
         if (p.coins < 50) { toast('🪙 코인이 부족해요 (50🪙)'); Play.stop(); return; }

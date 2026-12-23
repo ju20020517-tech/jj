@@ -148,7 +148,7 @@
     desc: '번화가 한가운데 솟은 마천루 꼭대기의 최고급 코스 요리 레스토랑' });
   place('mall', { name: '메가 쇼핑몰 & 스타일 뷰티 살롱 "플래티넘 타워"', district: 'EAST', x: 64, z: 16, bld: { type: 'mall', w: 18, d: 13, h: 16 }, door: [64, 22.6], interior: 'mall_in', tags: ['mall', 'fashion'],
     spots: [[62, 27, ['popup']], [66, 27, ['popup']], [70, 27, ['popup']]], desc: '패션 브랜드, 모자/액세서리 숍, 트렌디 미용실이 모여있는 소비의 성지' });
-  place('arcade', { name: '네온 오락실 & 24시 볼링장 "네온 스파크"', district: 'EAST', x: 102, z: 16, bld: { type: 'arcade', w: 16, d: 13, h: 8 }, door: [102, 22.6], interior: 'arcade_in', tags: ['arcade', 'gym'],
+  place('arcade', { name: '두근두근 오락실 & 볼링장', district: 'EAST', x: 102, z: 16, bld: { type: 'arcade', w: 16, d: 13, h: 8 }, door: [102, 22.6], interior: 'arcade_in', tags: ['arcade', 'gym'],
     desc: '승부욕이 강한 주민들의 자존심 싸움터' });
   place('sushi', { name: '미식 골목: 24시 회전초밥', district: 'EAST', x: 60, z: 50, bld: { type: 'restaurant', w: 10, d: 8, h: 5, color: 0xf4e1c1 }, door: [60, 45.6], interior: 'sushi_in', tags: ['food'] });
   place('pub', { name: '미식 골목: 레트로 차이니스 펍', district: 'EAST', x: 78, z: 52, bld: { type: 'restaurant', w: 10, d: 8, h: 5, color: 0xc93a2a }, door: [78, 47.6], interior: 'pub_in', tags: ['food'] });

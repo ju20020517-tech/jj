@@ -200,7 +200,7 @@
   function board() {
     const cp = cup(); const rows = Object.entries(cp.best).sort((a, b) => b[1] - a[1]).slice(0, 10);
     const wd = Sim.time.weekday(); const left = wd === 6 ? (hr() < 22 ? '오늘 밤 22시 시상!' : '시상 완료') : `시상까지 ${6 - wd}일 (일요일 22시)`;
-    modal(`🏆 네온 스파크 주간 랭킹판 — ${weekNo() + 1}주차`, `<div class="row"><span class="pill">🎁 1등 300🪙 + 트로피 · 2등 120🪙 · 3등 60🪙</span><span class="pill muted">${left}</span></div>
+    modal(`🏆 두근두근 오락실 주간 랭킹판 — ${weekNo() + 1}주차`, `<div class="row"><span class="pill">🎁 1등 300🪙 + 트로피 · 2등 120🪙 · 3등 60🪙</span><span class="pill muted">${left}</span></div>
       <table>${rows.map(([id, sc], i) => `<tr style="${id === P ? 'background:#fff1d0;font-weight:700' : ''}"><td>${['🥇', '🥈', '🥉'][i] || (i + 1)}</td><td>${id === P ? '🙋 ' + esc(S().player.name) : face(Sim.byId(id)) + ' ' + esc(nameOf(id))}</td><td style="text-align:right">⭐ ${sc}</td></tr>`).join('') || '<tr><td class="muted">아직 기록이 없어요. 첫 기록의 주인공이 되어 보세요!</td></tr>'}</table>
       ${cp.last ? `<div class="row muted">지난주 챔피언: ${esc(nameOf(cp.last))} 👑</div>` : ''}<div class="row"><button class="btn main" id="bdP">🕹️ 도전하기 (10🪙)</button></div>`, b => { b.querySelector('#bdP').onclick = () => { if (pay(10)) starCatch(); }; });
   }
