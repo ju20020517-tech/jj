@@ -7,7 +7,7 @@
  *   FM.DX.cut('컷신 제목', { a:[…], z:[…], br:{ 선택값:[…] }, all:[…], sty:1 })
  *     → 재생 직전 컷신 대본(beats)에 끼움. a = 첫 장면 뒤, z = 선택지(없으면 마무리) 앞,
  *       br = 그 선택 결과 끝, all = 모든 선택 결과 끝. 줄 형식: 'N:해설' 'A:대사' 'a:작게' 'T:속마음' '_2400'
- *       {A} {B} {C} 는 그 배역 이름. 그 배역이 없는 편이면 그 줄은 건너뜀. sty:1 이면 주민 말투를 입힘
+ *       제목 대신 'L:회차 표시(epLabel)', 겹치는 제목은 '제목|회차 표시' 로도 걸 수 있음. {A} {B} {C} 는 그 배역 이름. 그 배역이 없는 편이면 그 줄은 건너뜀. sty:1 이면 주민 말투를 입힘
  * ========================================================= */
 (() => {
   'use strict';
@@ -38,7 +38,7 @@
   const mk = (ls, C, sty) => (ls || []).map(x => beat(x, C, sty)).filter(Boolean);
   const tailAt = bs => { let i = bs.length; while (i > 0 && !(bs[i - 1].say || bs[i - 1].narr || bs[i - 1].silence || bs[i - 1].choice)) i--; return i; };
   function grow(c) {
-    const key = c && (c.title || c.sub); const X = key && CUT[key]; if (!X || !Array.isArray(c.beats) || c._dx) return c;
+    const key = c && (c.title || c.sub); const X = (key && c.epLabel && CUT[key + '|' + c.epLabel]) || (key && CUT[key]) || (c && c.epLabel && CUT['L:' + c.epLabel]); if (!X || !Array.isArray(c.beats) || c._dx) return c;
     c._dx = 1; const C = c.cast || {}; const bs = c.beats;
     const ci = bs.findIndex(b => b.choice);
     const zi = ci >= 0 ? ci : tailAt(bs);
@@ -59,7 +59,14 @@
     di(cid, t, k, adds) { const E = findD(cid, t); const o = E && E.c && E.c.o[k]; if (!o) { miss.push(cid + ' ' + t + ' #' + k); return; } o[3] = o[3] || []; ins(o[3], adds); },
     s(cid, t, adds) { const E = findS(cid, t); if (!E) { miss.push(cid + ' ' + t); return; } ins(E.l, adds); },
     o(cid, t, k, adds) { const E = findS(cid, t); const o = E && E.c && E.c.o[k]; if (!o) { miss.push(cid + ' ' + t + ' #' + k); return; } ins(o[1], adds); },
-    cut(t, x) { CUT[t] = Object.assign(CUT[t] || {}, x); },
+    cut(t, x) {
+      const o = CUT[t] = CUT[t] || {};
+      for (const [k, v] of Object.entries(x)) {
+        if (Array.isArray(v)) o[k] = (o[k] || []).concat(v);
+        else if (v && typeof v === 'object') { o[k] = o[k] || {}; for (const [b, ls] of Object.entries(v)) o[k][b] = (o[k][b] || []).concat(ls); }
+        else o[k] = v;
+      }
+    },
     grow,
     miss,
   };
