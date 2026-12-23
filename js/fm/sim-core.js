@@ -1114,7 +1114,7 @@
     if (A.emote && chance(0.6)) Sim.emote(v, A.emote);
     if (v.spot && v.spot.face !== undefined) v.ry = v.spot.face;
     // 섬의 벤치/카페 의자에 앉으면 좌석 높이에 맞춰 앉음
-    if (v.loc === 'island' && v.spot && v.spot.seat && !v.spot.lie && v.spot.tags.includes('bench') && v.act.seatH === undefined && Math.hypot(v.x - v.spot.x, v.z - v.spot.z) < 0.8) v.act.seatH = v.spot.sh || (v.spot.tags.includes('cafe') ? 0.48 : 0.49);
+    if (v.loc === 'island' && v.spot && v.spot.seat && !v.spot.lie && v.spot.tags.includes('bench') && v.act.seatH === undefined && Math.hypot(v.x - v.spot.x, v.z - v.spot.z) < 0.8) v.act.seatH = v.spot.sh === 'floor' ? 0 : v.spot.sh || (v.spot.tags.includes('cafe') ? 0.48 : 0.49);
     // 선베드 · 해먹: 그 위에 제대로 눕기 (높이 + 긴 방향)
     if (v.loc === 'island' && v.spot && v.spot.lie && ['SIT_REST', 'WATCH_LOOK', 'TALK_NPC', 'SLEEP', 'IDLE'].includes(v.state) && Math.hypot(v.x - v.spot.x, v.z - v.spot.z) < 1) {
       v.act.lie = v.spot.tags.includes('hammock') ? { h: 0.72, along: 'x' } : { h: 0.4, along: 'z' };

@@ -86,15 +86,7 @@
     disc(root, X, Z, 10.5, brick);
     const ring = ctexMat('p2ringF', 128, 128, (c, w, h) => { c.fillStyle = '#e8dcc4'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c8b898'; c.lineWidth = 3; for (let r = 8; r < 64; r += 12) { c.beginPath(); c.arc(64, 64, r, 0, 7); c.stroke(); } });
     disc(root, X, Z + 1.5, 3.2, ring, 0.085);
-    // 계단식 관객석 (남쪽 반원 3단, 석재 + 원목 좌판)
-    for (let k = 0; k < 3; k++) {
-      const R = 5.6 + k * 1.3, h = 0.32 + k * 0.32, segs = 9;
-      for (let i = 0; i < segs; i++) {
-        const a0 = 0.32 + (i / segs) * (PI - 0.64), a1 = 0.32 + ((i + 1) / segs) * (PI - 0.64), am = (a0 + a1) / 2, len = R * (a1 - a0) + 0.05;
-        const st = new THREE.Group(); add(st, B(len, h, 1.2), tm('stone', 0xd8d0c0), 0, h / 2, 0); add(st, B(len, 0.07, 1.0), tm('plank', 0xb8824a), 0, h + 0.035, 0.05);
-        put(root, st, X + Math.cos(am) * R, SZ + Math.sin(am) * R, PI / 2 - am + PI / 2);
-      }
-    }
+    // (계단식 관객석 블록은 뺌 — 관객은 벽돌 광장 바닥에 둘러앉아 구경)
     // 무대 (원목 데크, 앞 계단, 테두리 전구)
     const stg = new THREE.Group();
     add(stg, B(7.6, 0.55, 3.8), tm('stone', 0x8a8a90), 0, 0.27, 0);
