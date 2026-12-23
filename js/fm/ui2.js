@@ -812,6 +812,10 @@
     raf = requestAnimationFrame(loop);
     return {
       setMe, showMe: on => { pv.visible = on; },
+      // 지금 장면을 사진으로 (섬으로 가는 화면 배경) — 내 캐릭터는 빼고 찍음
+      snap() {
+        try { const v = pv.visible; pv.visible = false; R.setRenderTarget(rt); R.render(scene, cam); R.setRenderTarget(null); R.render(postS, postC); const u = cv.toDataURL('image/jpeg', 0.82); pv.visible = v; return u; } catch (e) { return null; }
+      },
       dispose() {
         alive = false; cancelAnimationFrame(raf); window.removeEventListener('resize', resize);
         if (AC.setNight) try { AC.setNight(0); } catch (e) { /* */ }
@@ -943,6 +947,7 @@
     const go = fresh => {
       const opts = fresh ? { fresh: true, playerName: $('#stName').value.trim() || '나', playerLook: look, playerGender: sex, count: Math.max(4, Math.min(40, +$('#stCount').value || 12)), imported: [],
         playerKeys: { L1: key, L2: Sim.u.pick(Object.keys(D.L2)), L3: Sim.u.pick(Object.keys(D.L3)), L4: Sim.u.pick(Object.keys(D.L4)) } } : {};
+      if (T3 && FM.LoadScreen) FM.LoadScreen.bg(T3.snap());   // 캔버스가 화면에 있을 때 찍기
       el.hidden = true; el.innerHTML = ''; $('#loading').hidden = false;
       if (T3) { T3.dispose(); T3 = null; }
       setTimeout(() => FM.G.start(opts), 50);
