@@ -170,6 +170,7 @@
     { k: 'work', label: '💼 요즘 뭐 하고 지내?', sub: '일 · 사는 곳', fp: 1 },
     { k: 'self', label: '🔑 너는 어떤 사람이야?', sub: '성격 알기 · 친할수록 더', fp: 2 },
     { k: 'weather', label: '🌤️ 날씨 얘기', sub: '가볍게', fp: 0.7 },
+    { k: 'any', label: '💭 아무 얘기나 하자', sub: '요즘 생각 · 관심사', fp: 0.7 },
     { k: 'praise', label: '😊 칭찬하기', sub: '기분 좋게 해 주기', fp: 1 },
   ];
   const used = v => { const st = S(); st.smallTalk = st.smallTalk || {}; const x = st.smallTalk[v.id]; if (!x || x.d !== day()) st.smallTalk[v.id] = { d: day(), k: {} }; return st.smallTalk[v.id].k; };
@@ -177,7 +178,7 @@
 
   function menu(v) {
     const u = used(v);
-    return TOPICS.map(t => ({ id: 'stDo', arg: t.k, label: t.label + (u[t.k] ? ' ✓' : ''), sub: u[t.k] ? '오늘은 이미 얘기했어요' : t.sub }))
+    return TOPICS.map(t => ({ id: 'stDo', arg: t.k, label: t.label, sub: t.sub + (u[t.k] ? '' : ' · 오늘 첫 얘기 ♥') }))
       .concat([{ id: 'chat', label: '↩️ 돌아가기', arg: 'back' }]);
   }
 
@@ -204,7 +205,8 @@
         if (next) { known.push(next); return { text: sty(v, josa(pick(LIKE), itemName(next))), learn: `🎁 좋아하는 것: ${itemName(next)}` }; }
         const dl = (v.giftDislikes || [])[0];
         if (dl && !f.dislike && t >= 1) { f.dislike = true; return { text: sty(v, josa(pick(DISLIKE), itemName(dl))), learn: `🙅 싫어하는 것: ${itemName(dl)}` }; }
-        return { text: sty(v, pick(['좋아하는 건 저번에 다 말했잖아~ 기억하지?', '음… 요즘도 그대로야. 취향은 잘 안 바뀌어'])) };
+        const again = known.length ? itemName(pick(known)) : null;   // 다 말했으면 아는 것 중 하나로 다시 수다
+        return { text: sty(v, again ? josa(pick(['역시 {it}이(가) 최고야. 볼 때마다 좋아', '요즘도 {it} 생각뿐이야', '{it} 얘기하니까 또 갖고 싶다', '어제도 {it} 구경하다 시간 다 갔어']), again) : pick(['음… 요즘은 딱히 없어', '좋아하는 거? 너랑 얘기하는 거?'])) };
       }
       case 'work': {
         const j = jobName(v), first = !f.job;
@@ -226,6 +228,13 @@
         }
         return { text: sty(v, pick(['너는 이제 나를 거의 다 알잖아', '더 알고 싶어? …나머진 같이 지내면서 알게 될 거야'])) };
       }
+      case 'any': {
+        const pool = [];
+        try { if (FM.L && FM.L.topic) pool.push(FM.L.topic(v)); } catch (e) { /* */ }
+        const tp = FM.L && FM.L.TOPIC; for (const k of [v.keys.L1, v.keys.L4, v.keys.L3]) if (tp && tp[k]) pool.push(...tp[k].map(x => sty(v, x)));
+        try { if (FM.Sim.thought) pool.push(sty(v, FM.Sim.thought(v))); } catch (e) { /* */ }
+        return { text: pool.length ? pick(pool) : sty(v, '음… 그냥 이렇게 얘기하는 것도 좋다') };
+      }
       case 'weather': {
         const w = (S().weather && S().weather.type) || 'sunny';
         return { text: sty(v, pick(WEATHER[w] || WEATHER.sunny)) };
@@ -245,15 +254,17 @@
     if (v && !v.child && id === 'stDo') {
       const T = TOPICS.find(t => t.k === arg), u = used(v);
       if (!T) return { text: '…', options: menu(v) };
-      if (u[arg]) return { text: sty(v, pick(['아까 그 얘기 했잖아~', '또? 아까 말했는데!', '그건 오늘 벌써 얘기했어'])), options: menu(v) };
       let r;
       if (arg === 'praise') {
-        const pr = oChoose.call(this, v, 'praise');
-        r = { text: (pr && pr.text) || sty(v, '헤헤… 정말?'), noFp: true };   // 칭찬은 원래 칭찬 처리(+1)를 그대로 씀
+        const pr = u.praise ? null : oChoose.call(this, v, 'praise');   // 칭찬 효과(자신감 · 친밀도)는 하루 한 번, 대답은 언제든
+        r = { text: (pr && pr.text) || sty(v, pick(['헤헤… 또? 쑥스럽게', '오늘 칭찬 너무 많이 듣는다!', '진짜? …듣기 좋은 말이네', '너도 오늘 멋져'])), noFp: true };   // 칭찬은 원래 칭찬 처리(+1)를 그대로 씀
       } else r = talk(v, arg);
       if (!r) return { text: '…', options: menu(v) };
-      if (!r.noFp || arg === 'praise') u[arg] = true;
-      if (!r.noFp) Soc.addFriend(v.id, P, T.fp, T.fp / 2, '수다');
+      // 횟수 제한 없음 — 주제마다 그날 첫 얘기는 크게, 그 뒤로는 조금씩 (하루 덤 3까지)
+      if (!r.noFp) {
+        if (!u[arg]) { u[arg] = true; Soc.addFriend(v.id, P, T.fp, T.fp / 2, '수다'); }
+        else if ((u._extra || 0) < 3) { u._extra = (u._extra || 0) + 0.25; Soc.addFriend(v.id, P, 0.25, 0.1, '수다'); }
+      } else if (arg === 'praise') u[arg] = true;
       if (r.learn && FM.UI && FM.UI.toast) FM.UI.toast(`📒 알게 됐어요 — ${r.learn}`);
       else if (r.hint && FM.UI && FM.UI.toast) FM.UI.toast(`💭 ${r.hint}`);
       if (Sim.emote && !r.noFp) Sim.emote(v, pick(['😊', '🎵', '💬', '☺️']));
@@ -264,7 +275,7 @@
     try {
       if (v && !v.child && (id === 'chat' || id === 'tmOthers') && res && Array.isArray(res.options) && !res.options.some(o => o.id === 'stMenu')) {
         const n = left(v);
-        res.options.unshift({ id: 'stMenu', label: `☕ ${v.name}랑 수다 떨기`, sub: n ? `${v.name} 이야기 듣기 · 오늘 ${n}개 남음` : '오늘은 실컷 얘기했어요' });
+        res.options.unshift({ id: 'stMenu', label: `☕ ${v.name}랑 수다 떨기`, sub: n ? `${v.name} 이야기 듣기 · 오늘 첫 얘기 ${n}개 ♥` : `${v.name} 이야기 듣기 · 언제든 계속` });
       }
     } catch (e) { /* */ }
     return res;
