@@ -3,6 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <script>
+  /* 가로 폰: 컴퓨터 화면과 같은 비율로 보이게 — 화면 높이를 720으로 맞춰 통째로 축소 */
+  (function () {
+    var m = document.querySelector('meta[name=viewport]'), last = '';
+    function fit() {
+      var v = window.visualViewport, a = v ? v.width * v.scale : innerWidth, b = v ? v.height * v.scale : innerHeight; if (!(a > 0 && b > 0)) { a = screen.width; b = screen.height; } var L = Math.max(a, b), S = Math.min(a, b);
+      var land = a > b;
+      var c = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no';
+      if (land && S < 600) { var W = Math.round(720 * L / S), k = (L / W).toFixed(4); c = 'width=' + W + ', initial-scale=' + k + ', minimum-scale=' + k + ', maximum-scale=' + k + ', user-scalable=no'; }
+      if (c !== last) { last = c; m.setAttribute('content', c); setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 120); }
+    }
+    fit();
+    window.addEventListener('orientationchange', function () { setTimeout(fit, 250); });
+    if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', function () { setTimeout(fit, 250); });
+  })();
+  </script>
   <title>찐구 모아 와르르 섬 ~평범한 내가 이 섬에선 우주최강?!~</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
