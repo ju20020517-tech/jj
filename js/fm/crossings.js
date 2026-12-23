@@ -400,7 +400,7 @@
           };
         }
         // 진실 편 cast: A·B 둘 다 + 진실을 쥔 사람(C)
-        return { cast: C, beats: b, place: at(part.at).place, bgm: k === 2 ? 'piano' : 'calm', resolve };
+        return { cast: C, beats: b, place: at(part.at).place, bgm: k === 2 ? 'piano' : 'calm', resolve, xkey: x.title + '#' + k };
       },
     });
     const tRoles = ['A', 'B'].concat(x.C ? ['C'] : []);

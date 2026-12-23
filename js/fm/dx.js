@@ -35,10 +35,12 @@
     const tx = sty && v.id !== 'P' && FM.L && FM.L.sty ? FM.L.sty(v, t) : t;
     return r === R ? { say: R, text: tx } : { say: R, text: tx, bubble: 'small' };
   };
-  const mk = (ls, C, sty) => (ls || []).map(x => beat(x, C, sty)).filter(Boolean);
+  // 줄 하나가 배열이면 그중 하나를 골라 씀 (고른 것이 배열이면 여러 줄), 함수면 배역을 받아 줄(들)을 돌려줌
+  const ex = (x, C) => { if (typeof x === 'function') { const r = x(C); return Array.isArray(r) ? r : r ? [r] : []; } if (Array.isArray(x)) { const p = x[Math.floor(Math.random() * x.length)]; return Array.isArray(p) ? p : [p]; } return [x]; };
+  const mk = (ls, C, sty) => (ls || []).flatMap(x => ex(x, C)).map(x => beat(x, C, sty)).filter(Boolean);
   const tailAt = bs => { let i = bs.length; while (i > 0 && !(bs[i - 1].say || bs[i - 1].narr || bs[i - 1].silence || bs[i - 1].choice)) i--; return i; };
   function grow(c) {
-    const key = c && (c.title || c.sub); const X = (key && c.epLabel && CUT[key + '|' + c.epLabel]) || (key && CUT[key]) || (c && c.epLabel && CUT['L:' + c.epLabel]); if (!X || !Array.isArray(c.beats) || c._dx) return c;
+    const key = c && (c.title || c.sub); const X = (c && c.xkey && CUT[c.xkey]) || (key && c.epLabel && CUT[key + '|' + c.epLabel]) || (key && CUT[key]) || (c && c.epLabel && CUT['L:' + c.epLabel]); if (!X || !Array.isArray(c.beats) || c._dx) return c;
     c._dx = 1; const C = c.cast || {}; const bs = c.beats;
     const ci = bs.findIndex(b => b.choice);
     const zi = ci >= 0 ? ci : tailAt(bs);
@@ -56,6 +58,7 @@
   }
   FM.DX = {
     d(cid, t, adds) { const E = findD(cid, t); if (!E) { miss.push(cid + ' ' + t); return; } ins(E.s, adds); },
+    alt(cid, t, adds) { const E = findD(cid, t); if (!E || !E.alt) { miss.push(cid + ' ' + t + ' alt'); return; } ins(E.alt, adds); },
     di(cid, t, k, adds) { const E = findD(cid, t); const o = E && E.c && E.c.o[k]; if (!o) { miss.push(cid + ' ' + t + ' #' + k); return; } o[3] = o[3] || []; ins(o[3], adds); },
     s(cid, t, adds) { const E = findS(cid, t); if (!E) { miss.push(cid + ' ' + t); return; } ins(E.l, adds); },
     o(cid, t, k, adds) { const E = findS(cid, t); const o = E && E.c && E.c.o[k]; if (!o) { miss.push(cid + ' ' + t + ' #' + k); return; } ins(o[1], adds); },
