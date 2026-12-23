@@ -60,8 +60,8 @@
     d(cid, t, adds) { const E = findD(cid, t); if (!E) { miss.push(cid + ' ' + t); return; } ins(E.s, adds); },
     alt(cid, t, adds) { const E = findD(cid, t); if (!E || !E.alt) { miss.push(cid + ' ' + t + ' alt'); return; } ins(E.alt, adds); },
     di(cid, t, k, adds) { const E = findD(cid, t); const o = E && E.c && E.c.o[k]; if (!o) { miss.push(cid + ' ' + t + ' #' + k); return; } o[3] = o[3] || []; ins(o[3], adds); },
-    s(cid, t, adds) { const E = findS(cid, t); if (!E) { miss.push(cid + ' ' + t); return; } ins(E.l, adds); },
-    o(cid, t, k, adds) { const E = findS(cid, t); const o = E && E.c && E.c.o[k]; if (!o) { miss.push(cid + ' ' + t + ' #' + k); return; } ins(o[1], adds); },
+    s(cid, t, adds) { if (FM.SOLO_NEW && FM.SOLO_NEW.has(cid)) return; const E = findS(cid, t); if (!E) { miss.push(cid + ' ' + t); return; } ins(E.l, adds); },
+    o(cid, t, k, adds) { if (FM.SOLO_NEW && FM.SOLO_NEW.has(cid)) return; const E = findS(cid, t); const o = E && E.c && E.c.o[k]; if (!o) { miss.push(cid + ' ' + t + ' #' + k); return; } ins(o[1], adds); },
     cut(t, x) {
       const o = CUT[t] = CUT[t] || {};
       for (const [k, v] of Object.entries(x)) {

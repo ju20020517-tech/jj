@@ -31,6 +31,7 @@
     l = sub(l);
     if (l === 'Z') return { zoomOut: 'A', t: 2600 };
     if (l[0] === '_') return { silence: +l.slice(1) || 2200 };
+    if (l === '!') return { fx: 'shock' };   // 애니식 충격 컷
     const k = l[0], t = l.slice(2);
     if (k === 'N') return { narr: t, who: '' };
     if (k === 'F') return [{ filter: 'sepia' }, { film: t.split('|').map(x => ({ text: x })) }, { filter: null }];
@@ -56,6 +57,8 @@
         e.c.o.forEach((o, i) => { then['o' + i] = beats(o[1], sub); });
         b.push({ choice: { id: 'sc', title: sub(e.c.q), opts: e.c.o.map((o, i) => ({ v: 'o' + i, label: sub(o[0]) })) }, then });
       }
+      if (e.x) b.push({ filter: null }, ...beats(e.x, sub));   // C파트: 엔딩 직전의 짧은 후일담
+      if (extra && extra.next) b.push({ silence: 900 }, { narr: '다음 화 ― 「' + extra.next + '」', who: '' });   // 다음 화 예고
       b.push({ zoomOut: 'A', t: 3000 }, { outcome: 'next', endText: [e.t, sub(e.e || '')] });
       return {
         cast: C, beats: b, place: e.at || d.at || 'plaza', bgm: e.bgm || d.bgm || 'calm',
@@ -94,7 +97,7 @@
     N.chain('S_' + cid, {
       title: `${nm}의 이야기`, cast: [cid], book: 'solo', label: k => `${nm}의 이야기 · ${k + 1}/5`,
       doneMsg: () => `📖 「${nm}의 이야기」 — 다섯 편을 다 봤어요`,
-      eps: d.eps.map(e => ({ title: e.t, make: makeEp(cid, d, e) })),
+      eps: d.eps.map((e, i) => ({ title: e.t, make: makeEp(cid, d, e, d.eps[i + 1] ? { next: d.eps[i + 1].t } : null) })),
     });
     // ② 연애 루트 (또는 친밀 루트)
     if (d.rom) {
@@ -119,6 +122,9 @@
         eps: d.fr.map(e => ({ title: e.t, make: makeEp(cid, d, e) })) });
     }
   };
+
+  // C파트 붙이기: FM.soloX(cid, { '회차 제목': [줄…] })
+  FM.soloX = function (cid, map) { const d = SOLO[cid]; if (!d) return; for (const e of [...d.eps, ...(d.rom || []), ...(d.fr || [])]) if (map[e.t]) e.x = map[e.t]; };
 
   // 다음 회차를 볼 수 있나 ------------------------------------------
   const today = () => { const s = st(); if (s.day !== day()) { s.day = day(); s.n = 0; } return s; };
