@@ -400,6 +400,8 @@
           };
         }
         // 진실 편 cast: A·B 둘 다 + 진실을 쥔 사람(C)
+        const T3 = [`${byName(x.A)}의 기억`, `${byName(x.B)}의 기억`, '진실'];
+        try { if (FM.chainFrame) FM.chainFrame(b, '엇갈림 · ' + x.title, k, 3, T3[k], T3[k + 1], 'X' + x.n + '_' + k); } catch (er) { /* 그대로 */ }
         return { cast: C, beats: b, place: at(part.at).place, bgm: k === 2 ? 'piano' : 'calm', resolve, xkey: x.title + '#' + k };
       },
     });

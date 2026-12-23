@@ -249,6 +249,7 @@
     },
     [SUA + ':b_patrol']: () => ({ text: '순찰 동선은 자경단 재량입니다. 사적인 질문은 받지 않습니다.', options: [bye] }),
   };
+  eps.forEach((e, k) => { const m0 = e.make; e.make = function (ch) { const c = m0.apply(this, arguments); if (c && c.beats && FM.chainFrame) try { FM.chainFrame(c.beats, '해군의 밤', k, eps.length, e.title, eps[k + 1] && eps[k + 1].title, 'LB' + k); } catch (er) { /* 그대로 */ } return c; }; });
   N.chain('B', { title: '해군의 밤', cast: [KANG, JIN, SUA], eps, react });
 
   // 신의 툴: 다음 화 바로 보기 (조건 무시)

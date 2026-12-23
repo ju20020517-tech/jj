@@ -101,6 +101,7 @@
   // ---------------------------------------------------------
   const CHAINS = (N.CHAINS = {});
   N.chain = (id, def) => { def.id = id; CHAINS[id] = def; return def; };
+  N.chainDef = id => CHAINS[id];
   N.chainState = id => { const n = st(); if (!n) return null; return n.chains[id] || (n.chains[id] = { ep: 0, picks: {}, at: 0, done: false, queued: -1 }); };
   // 회차 하나를 드라마 큐에 올림
   N.play = function (id, k, direct) {
