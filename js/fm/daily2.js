@@ -139,6 +139,7 @@
     if (kind === 'interact' || E.withP) cast.P = pl();
     const icon = ICON[kind];
     const beats = [{ trans: TH[c] ? TH[c][4] : 'petals' }];
+    beats.push({ narr: kind === 'interact' ? `「${v.name}와(과) 나」 ― ${E.t}` : `「${v.name}의 하루」 제${idx + 1}화 ― ${E.t}`, who: '', icon: '🎞️' });
     let body = (E.s || []).slice();
     if (E.alt && !cast.B) body = E.alt.slice();
     const out = [];
@@ -156,6 +157,8 @@
     if (E.g) beats.push({ sfx: E.g === true ? 'pop' : E.g });
     // 여운: 말없는 컷 하나
     beats.push({ filter: null }, { weather: null }, { silence: 1800 }, { narr: fill(E.o || '…', cast), who: '', icon: '🎞️' });
+    const CP = kind !== 'interact' && FM.D2CPART && FM.D2CPART[c] && FM.D2CPART[c][idx];
+    if (CP) beats.push({ silence: 1400 }, { narr: '― C파트 ―', who: '', icon: '🎞️' }, ...lines(CP, cast, c, icon), { filter: null }, { silence: 1200 });
     beats.push({ outcome: 'next', endText: [`${icon} ${E.t}`, fill(E.e || `${v.name}의 하루`, cast)] });
     const other = (kind === 'interact' ? D.i : D.d)[1 - idx];
     const pv = other && (other.s || []).find(x => /^[AB] /.test(x));

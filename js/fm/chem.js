@@ -67,7 +67,8 @@
     const up = k.toUpperCase(); const b = { say: up, text: t }; if (k !== up) b.bubble = 'small'; return b;
   };
   function make(i, good) {
-    const [ca, cb, at, gt, gl, bt, bl] = PAIRS[i];
+    const [ca, cb, at, gt, gl0, bt, bl0] = PAIRS[i];
+    const NW = FM.CHEMNEW && FM.CHEMNEW[i], gl = NW ? NW[0] : gl0, bl = NW ? NW[1] : bl0;
     const A = byCast(ca), B = byCast(cb); if (!A || !B) return null;
     const title = good ? gt : bt;
     return { cast: { A, B }, beats: (good ? gl : bl).map(beat).concat([{ zoomOut: 'A', t: 2600 }, { outcome: 'next', endText: [title, good ? `${A.name}와(과) ${B.name}, 의외의 조합` : `${A.name}와(과) ${B.name}, 오늘도 평행선`] }]),
