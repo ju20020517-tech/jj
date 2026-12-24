@@ -158,6 +158,8 @@
     // 여운: 말없는 컷 하나
     beats.push({ filter: null }, { weather: null }, { silence: 1800 }, { narr: fill(E.o || '…', cast), who: '', icon: '🎞️' });
     const CP = kind !== 'interact' && FM.D2CPART && FM.D2CPART[c] && FM.D2CPART[c][idx];
+    const PV = kind === 'interact' && FM.animePrev && FM.animePrev[c];
+    if (PV) beats.push({ silence: 1200 }, { narr: '― 다음 이야기 예고 ―', who: '', icon: '🎞️' }, { say: 'A', text: PV[(Math.random() * PV.length) | 0] }, { silence: 900 });
     if (CP) beats.push({ silence: 1400 }, { narr: '― C파트 ―', who: '', icon: '🎞️' }, ...lines(CP, cast, c, icon), { filter: null }, { silence: 1200 });
     beats.push({ outcome: 'next', endText: [`${icon} ${E.t}`, fill(E.e || `${v.name}의 하루`, cast)] });
     const other = (kind === 'interact' ? D.i : D.d)[1 - idx];
