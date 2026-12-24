@@ -748,6 +748,28 @@
     },
   };
   HR.EP = EP;
+  // 주민별 장면 (heartscene.js)
+  const HMAP = { cStart: ['A', 'start'], cJeal: ['A', 'jeal'], cGive: ['A', 'give'], aShaky: ['B', 'sway'], aCaught: ['B', 'caught'] };
+  function hscene(ep, c) {
+    const m = HMAP[ep]; if (!c || !m || !c.cast) return;
+    const who = c.cast[m[0]], L = who && FM.HEARTSCENE && FM.HEARTSCENE[who.castId] && FM.HEARTSCENE[who.castId][m[1]]; if (!L) return;
+    const out = [];
+    for (let l of L) {
+      if (l.startsWith('! ')) { out.push({ filter: 'night' }); l = l.slice(2); }
+      if (l[0] === '_') { out.push({ silence: +l.slice(1) || 1600 }); continue; }
+      const k = l[0], t = l.slice(2);
+      if (k === 'N') out.push({ narr: t, who: '' });
+      else if (k === 'T') out.push({ say: m[0], text: t, bubble: 'thought' });
+      else if (k === 'a') out.push({ say: m[0], text: t, bubble: 'small' });
+      else if (k === 'A') out.push({ say: m[0], text: t });
+    }
+    if (out.some(b => b.filter)) out.push({ filter: null });
+    const bs = c.beats; let at;
+    if (ep === 'aCaught') at = Math.min(1, bs.length);
+    else { at = bs.findIndex(b => b.choice); if (at < 0) { at = bs.length; while (at > 0 && !bs[at - 1].outcome) at--; at = at > 0 ? at - 1 : bs.length; } }
+    bs.splice(at, 0, ...out);
+  }
+  HR.hscene = hscene;
   const RESKIND = { cConf: ['cConf', 'watch'], cExpose: ['cExpose', 'watch'], aSaw: ['aSaw', 'ignore'], plSus: ['plSus', 'dodge'], plCaught: ['plCaught', 'excuse'] };
   const MINE = { pLetter: 1, pHope: 1, aSaw: 1, plSus: 1, plCaught: 1 };
   function runQ(force) {
@@ -760,7 +782,7 @@
       const ids = [d.v, d.t, d.a, d.b, d.pt, d.l, d.f].filter(isV);
       if (!force && !MINE[it.ep] && ids.some(id => !awake(byId(id)))) continue;
       x.q.splice(i, 1);
-      let c = null; try { c = EP[it.ep](d); } catch (e) { console.error('heart ep', it.ep, e); }
+      let c = null; try { c = EP[it.ep](d); } catch (e) { console.error('heart ep', it.ep, e); } try { hscene(it.ep, c); } catch (e) {}
       if (!c) return true;
       const rk = RESKIND[it.ep];
       if (play(c, rk && rk[0], d, rk && rk[1])) { if (!MINE[it.ep]) { x.epDay = x.epDay && x.epDay.d === day() ? x.epDay : { d: day(), n: 0 }; x.epDay.n++; } }
